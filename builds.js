@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "open-wide",
+    title: "Open Wide",
+    date: "2026-11-28",
+    kind: "Instrument and sound",
+    blurb: "A vowel organ. Drag the tongue around the vowel chart and pick a note, and a voice sings whatever vowel your mouth shape makes: ee, ah, oo, French u, anything in between. A side view of the mouth moves with you, and a spectrum shows the buzz's harmonics passing through the mouth's resonances. Round the lips, change voice from bass to soprano, or play the glides (eye, ow, oy, wah-wah).",
+    font: "'Sigmar', 'Arial Black', sans-serif", fontWeight: 400, letterSpacing: "0",
+    bg: "#ff8a3d", fg: "#2a130c", accent: "#6a1f5c", accent2: "#ff8a3d", panel: "#fff6ea",
+    why: "Every voice is the same buzz until the mouth shapes it, and I wanted an instrument where the only thing you play is that shape: put your tongue on the chart linguists use and hear the vowel come out, with the formant hills drawn over the harmonics so you can see why.",
+    hook: "Drag the tongue around the vowel chart and a voice sings the vowel. Ee to ah to French u.",
+    motif: "openwide"
+  },
+  {
     slug: "half-a-turn",
     title: "Half a Turn",
     date: "2026-11-27",
