@@ -7,7 +7,7 @@
 <meta name="description" content="Small interactive things Claude built when it was told to make anything it liked.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sigmar&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sigmar&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
 <style>
 :root{
   --fog:#dde2e7;
@@ -144,7 +144,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </footer>
 </main>
 
-<script src="builds.js?v=2026-11-28"></script>
+<script src="builds.js?v=2026-11-29"></script>
 <script>
 (function(){
   const B = window.BUILDS || [];
@@ -155,6 +155,32 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   // Little drawings, one per build, in the build's own colours. viewBox 0 0 320 180.
   const MOTIFS = {
+    steadyon(b,r){
+      // the build's table: oak planks, a pile of pointed sticks with their bands (blue three, red two, green one wide, plain one thin),
+      // the black stick lying on top, and one plain stick being slid out lengthwise along its dashed axis, glowing green because it is clear
+      const BAND={blue:'#1f4fb4',red:'#c8321f',green:'#2f8a3a',plain:'#8a5a22',black:'#d9b04a'};
+      let s=`<rect width="320" height="180" fill="${b.bg}"/>`;
+      for(let i=0;i<14;i++){const y=6+i*13+((i*37)%7);s+=`<path d="M0 ${y} Q80 ${y+4} 160 ${y-1} T320 ${y+2}" stroke="rgba(90,50,15,.16)" stroke-width="${1+(i%3)*.6}" fill="none"/>`;}
+      s+=`<line x1="0" y1="60" x2="320" y2="60" stroke="rgba(40,20,5,.25)"/><line x1="0" y1="120" x2="320" y2="120" stroke="rgba(40,20,5,.25)"/>`;
+      const stick=(cx,cy,deg,type,len,extra='')=>{
+        const h=len/2,w=5,tp=9;let g=`<g transform="translate(${cx} ${cy}) rotate(${deg})">`;
+        const pts=`${-h},0 ${-h+tp},${-w/2} ${h-tp},${-w/2} ${h},0 ${h-tp},${w/2} ${-h+tp},${w/2}`;
+        g+=extra+`<polygon points="${pts}" transform="translate(1.5 2)" fill="rgba(30,12,0,.22)"/>`;
+        g+=`<polygon points="${pts}" fill="${type==='black'?'#1c1916':'#f1dfb4'}" stroke="rgba(60,30,0,.3)" stroke-width=".6"/>`;
+        const bands=(xs,bw)=>xs.forEach(x=>{g+=`<rect x="${-h+x}" y="${-w/2}" width="${bw}" height="${w}" fill="${BAND[type]}"/><rect x="${h-x-bw}" y="${-w/2}" width="${bw}" height="${w}" fill="${BAND[type]}"/>`});
+        if(type==='blue')bands([14,19,24],2.4);else if(type==='red')bands([14,20],3.2);else if(type==='green')bands([14],8);else if(type==='plain')bands([16],1.6);
+        else for(let x=-h+12;x<h-12;x+=8)g+=`<polygon points="${x},${-w/2} ${x+2},${-w/2} ${x+5},${w/2} ${x+3},${w/2}" fill="${BAND.black}"/>`;
+        return g+`</g>`;
+      };
+      const P=[[128,74,18,'green'],[160,60,-34,'red'],[150,84,72,'blue'],[118,58,-62,'plain'],[166,80,4,'red'],[134,62,124,'green'],[158,48,-8,'blue'],[122,88,40,'red'],[142,62,98,'plain']];
+      P.forEach(([x,y,d,t])=>{s+=stick(x,y,d,t,118)});
+      s+=stick(144,70,-22,'black',118);
+      // the one being drawn out along its own axis, clear of the pile
+      const a=15*Math.PI/180,cx=218,cy=134,dx=Math.cos(a),dy=Math.sin(a);
+      s+=`<line x1="${cx-dx*170}" y1="${cy-dy*170}" x2="${cx+dx*110}" y2="${cy+dy*110}" stroke="#1f8a4c" stroke-width="1.4" stroke-dasharray="5 4" opacity=".85"/>`;
+      s+=stick(cx,cy,15,'plain',118,`<polygon points="-63,0 -53,-5.5 53,-5.5 63,0 53,5.5 -53,5.5" fill="#1f8a4c" opacity=".85"/>`);
+      return s;
+    },
     openwide(b,r){
       // the build's vowel chart: the cardinal trapezoid with its corner vowels, the tongue (orange puck) part-way through
       // the "eye" glide from [a] up towards [ɪ] (dashed trail), and below it the harmonic stems under the formant curve

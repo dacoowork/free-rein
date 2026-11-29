@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Steady On</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Stick&family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* Steady On: pick-up sticks for one to four players on one screen.
+   Layout: one column. Header, setup strip, score pills, the oak table (canvas) with its status line, then the key and the notes.
+   Look: pale birch page with faint grain, an oak tabletop, natural lacquered sticks with coloured bands, lacquer-blue accent, signal red for a foul. */
+:root{
+  --bg:#efe3c9; --grain:rgba(150,110,60,.07); --card:#fffaf0; --card2:#f7eedb; --ink:#241a11; --ink2:#6c5a45; --line:#e2d2b2;
+  --accent:#1f4fb4; --accent-ink:#fffaf0; --foul:#d3301f; --free:#1f8a4c; --warn:#e88a10;
+  --table:#c08f55; --table2:#a97842; --tablegrain:rgba(90,50,15,.16); --rim:#7d5428;
+  --font-d:'Stick','Be Vietnam Pro',system-ui,sans-serif;
+  --font-b:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#1b1611; --grain:rgba(255,220,160,.035); --card:#28211a; --card2:#30281f; --ink:#f4ead8; --ink2:#c6b39a; --line:#43372a;
+  --accent:#7ea4ff; --accent-ink:#141008; --foul:#ff6a52; --free:#5fd08e; --warn:#ffb648;
+  --table:#5e3f24; --table2:#4b311b; --tablegrain:rgba(0,0,0,.25); --rim:#2c1d10; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#1b1611; --grain:rgba(255,220,160,.035); --card:#28211a; --card2:#30281f; --ink:#f4ead8; --ink2:#c6b39a; --line:#43372a;
+  --accent:#7ea4ff; --accent-ink:#141008; --foul:#ff6a52; --free:#5fd08e; --warn:#ffb648;
+  --table:#5e3f24; --table2:#4b311b; --tablegrain:rgba(0,0,0,.25); --rim:#2c1d10; color-scheme:dark;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--font-b);
+  background-image:repeating-linear-gradient(91deg,transparent 0 9px,var(--grain) 9px 10px,transparent 10px 23px,var(--grain) 23px 25px,transparent 25px 41px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+h1{font:400 clamp(52px,10vw,92px)/.9 var(--font-d);margin:0;letter-spacing:.01em}
+h1 span{color:var(--accent)}
+.sub{margin:0;max-width:38ch;color:var(--ink2);font-size:15px;text-wrap:balance}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.setup{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;padding:12px 14px}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card2)}
+.seg button{border:0;background:transparent;color:var(--ink);font:600 14px var(--font-b);padding:6px 12px;cursor:pointer;min-width:36px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.names{display:flex;gap:6px;flex-wrap:wrap}
+.names input{width:74px;font:500 14px var(--font-b);padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--ink)}
+.btn{border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:700 14px var(--font-b);padding:9px 16px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.setup .btn{margin-left:auto}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0;transition:border-color .2s, box-shadow .2s}
+.pl.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pl b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .pts{font:800 24px/1 var(--font-b);font-variant-numeric:tabular-nums}
+.pl .dots{display:flex;flex-wrap:wrap;gap:3px;min-height:8px}
+.pl .dots i{width:14px;height:5px;border-radius:3px;display:block;box-shadow:0 0 0 1px var(--line)}
+.pl .meta{font-size:12px;color:var(--ink2)}
+.stage{position:relative;padding:10px;background:var(--rim);border-radius:16px;box-shadow:0 10px 30px rgba(60,30,0,.18)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1000/760;border-radius:8px;touch-action:none;cursor:grab;max-width:100%}
+canvas.grabbing{cursor:grabbing}
+.overlay{position:absolute;inset:10px;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,4,.38);border-radius:8px}
+.ovcard{background:var(--card);color:var(--ink);border-radius:14px;padding:18px 20px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.ovcard h2{margin:0;font:400 38px/1 var(--font-d)}
+.ovcard p{margin:0;color:var(--ink2)}
+.ovcard ol{margin:0;padding-left:0;list-style:none;text-align:left;display:flex;flex-direction:column;gap:4px}
+.ovcard li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:3px 0}
+.ovcard .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.status{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding:10px 14px}
+.status .msg{font-weight:600;min-width:0;flex:1 1 280px}
+.status .msg.foul{color:var(--foul)}
+.status .msg.free{color:var(--free)}
+.meter{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);flex:0 1 260px}
+.bar{flex:1;height:8px;background:var(--card2);border:1px solid var(--line);border-radius:6px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;width:0;background:var(--free);transition:width .08s}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:720px){.lower{grid-template-columns:1fr}.setup .btn{margin-left:0}}
+.box{padding:14px 16px;min-width:0}
+.box h3{margin:0 0 8px;font:400 28px/1 var(--font-d)}
+.key{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.key li{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:center;font-size:14px}
+.key canvas{width:150px;height:14px;aspect-ratio:auto;cursor:default;border-radius:0;touch-action:auto}
+.key .v{font:800 18px/1 var(--font-b);font-variant-numeric:tabular-nums}
+.notes p{margin:0 0 8px;max-width:62ch}
+.notes p:last-child{margin:0}
+.notes b{font-weight:700}
+footer{font-size:12px;color:var(--ink2);text-align:center}
+@media (max-width:420px){.key li{grid-template-columns:110px 1fr auto}.key canvas{width:110px}}
+</style>
+</head><body>
+<div class="wrap">
+  <header>
+    <h1>Steady <span>On</span></h1>
+    <p class="sub">Pick-up sticks for one to four players, passed round one screen. Drop the bundle, then draw sticks out of the pile without moving any other.</p>
+  </header>
+
+  <section class="card setup" aria-label="Game setup">
+    <div class="grp"><span class="lbl">Players</span>
+      <div class="seg" id="pcount" role="group" aria-label="Number of players">
+        <button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button>
+      </div></div>
+    <div class="grp names" id="names"></div>
+    <div class="grp"><span class="lbl">Table</span>
+      <div class="seg" id="strict" role="group" aria-label="How much a stick may move">
+        <button type="button" data-t="14" aria-pressed="false">Forgiving</button><button type="button" data-t="8" aria-pressed="true">Fair</button><button type="button" data-t="4" aria-pressed="false">Strict</button>
+      </div></div>
+    <button type="button" class="btn" id="drop">Drop the sticks</button>
+  </section>
+
+  <section class="scores" id="scores" aria-label="Scores"></section>
+
+  <section class="stage" aria-label="The table">
+    <canvas id="board" width="1000" height="760" aria-label="Pile of sticks. Drag a stick to pull it out."></canvas>
+    <div class="overlay" id="ov" hidden><div class="ovcard" id="ovcard"></div></div>
+  </section>
+  <section class="card status" aria-live="polite">
+    <div class="msg" id="msg">Dropping the sticks…</div>
+    <div class="meter" title="How far the most-disturbed stick has moved during this draw, against the table's limit"><span>Nerve</span><div class="bar"><i id="bar"></i></div><span id="meterTxt">0 / 8</span></div>
+  </section>
+
+  <section class="lower">
+    <div class="card box"><h3>The sticks</h3>
+      <ul class="key" id="key"></ul>
+    </div>
+    <div class="card box notes"><h3>How to draw one out</h3>
+      <p><b>Slide it along its length.</b> A stick pushed sideways shoves everything lying across it. Pulled lengthwise it slides out from under them. A dashed line shows the stick's own axis while you hold it.</p>
+      <p><b>Go slowly.</b> A gentle pull lets the friction let go; a quick tug drags the sticks above along with it. Sticks lying underneath feel it too, a little.</p>
+      <p><b>Watch for the glow.</b> Any stick that shifts lights up, amber to red. Move one past the table's limit before the stick in your hand is clear and your turn is over. Each stick you take cleanly resets the count. A stick you let go while it still touches others stays where you left it; one lying clear is yours.</p>
+    </div>
+  </section>
+  <footer>Most points when the table is clear wins. Playing alone, try to clear it with as few fouls as you can.</footer>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const W=1000,H=760,L=420,SW=12,TIP=24;
+const TYPES={
+  black:{name:'Black',pts:20,n:1},
+  blue:{name:'Blue, three bands',pts:10,n:4},
+  red:{name:'Red, two bands',pts:5,n:6},
+  green:{name:'Green, one wide band',pts:3,n:8},
+  plain:{name:'Plain, one thin band',pts:2,n:10},
+};
+const BAND={blue:'#1f4fb4',red:'#c8321f',green:'#2f8a3a',plain:'#8a5a22',black:'#d9b04a'};
+const DEFNAMES=['Ash','Bea','Cal','Dee'];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=document.getElementById('board'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+
+let rng;
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const qs=new URLSearchParams(location.search);
+let seed=qs.has('seed')?(+qs.get('seed')||1):Math.floor(Math.random()*1e9);
+function gauss(){let u=0,v=0;while(!u)u=rng();while(!v)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+
+const G={phase:'drop',sticks:[],players:[],cur:0,T:8,nplayers:2,fouls:0,held:null,heldOff:{x:0,y:0},lastFoul:null,dropT0:0,msg:'',msgKind:''};
+let names=DEFNAMES.slice();
+try{const s=JSON.parse(localStorage.getItem('steadyon-names')||'null');if(Array.isArray(s)&&s.length===4)names=s.map((x,i)=>String(x||DEFNAMES[i]).slice(0,12))}catch(e){}
+
+/* geometry */
+function ends(s){const c=Math.cos(s.a)*L/2,d=Math.sin(s.a)*L/2;return[s.x-c,s.y-d,s.x+c,s.y+d]}
+function clampT(t){return t<0?0:t>1?1:t}
+function segDist(p,q){ // returns [dist, cx, cy] contact midpoint
+  const [x1,y1,x2,y2]=p,[x3,y3,x4,y4]=q;
+  const ux=x2-x1,uy=y2-y1,vx=x4-x3,vy=y4-y3,wx=x1-x3,wy=y1-y3;
+  const a=ux*ux+uy*uy,b=ux*vx+uy*vy,c=vx*vx+vy*vy,d=ux*wx+uy*wy,e=vx*wx+vy*wy;
+  const D=a*c-b*b;let sN,sD=D,tN,tD=D;
+  if(D<1e-9){sN=0;sD=1;tN=e;tD=c}else{sN=b*e-c*d;tN=a*e-b*d;if(sN<0){sN=0;tN=e;tD=c}else if(sN>sD){sN=sD;tN=e+b;tD=c}}
+  if(tN<0){tN=0;if(-d<0)sN=0;else if(-d>a)sN=sD;else{sN=-d;sD=a}}
+  else if(tN>tD){tN=tD;if(-d+b<0)sN=0;else if(-d+b>a)sN=sD;else{sN=-d+b;sD=a}}
+  const sc=Math.abs(sN)<1e-9?0:sN/sD,tc=Math.abs(tN)<1e-9?0:tN/tD;
+  const px=x1+sc*ux,py=y1+sc*uy,qx=x3+tc*vx,qy=y3+tc*vy;
+  return[Math.hypot(px-qx,py-qy),(px+qx)/2,(py+qy)/2];
+}
+function touch(a,b){const r=segDist(ends(a),ends(b));return r[0]<SW*0.92?r:null}
+function live(){return G.sticks.filter(s=>!s.taken)}
+function above(s){return live().filter(o=>o!==s&&o.z>s.z&&touch(s,o))}
+function touchingAny(s){return live().some(o=>o!==s&&touch(s,o))}
+
+/* setup */
+function makePlayers(){G.players=[];for(let i=0;i<G.nplayers;i++)G.players.push({name:names[i],points:0,sticks:[]})}
+function deal(){
+  rng=mulberry(seed);
+  const list=[];for(const k in TYPES)for(let i=0;i<TYPES[k].n;i++)list.push(k);
+  for(let i=list.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+  G.sticks=list.map((type,i)=>{
+    const a=rng()*Math.PI;let x=W/2+gauss()*95,y=H/2+gauss()*70;
+    const hx=Math.abs(Math.cos(a))*L/2+14,hy=Math.abs(Math.sin(a))*L/2+14;
+    x=Math.min(W-hx,Math.max(hx,x));y=Math.min(H-hy,Math.max(hy,y));
+    return{id:i,type,x,y,a,z:i,taken:false,dist:0,fx:0,fa:-Math.PI/2+(rng()-.5)*.25,flash:0};
+  });
+}
+function newGame(){
+  makePlayers();G.cur=0;G.fouls=0;G.held=null;G.lastFoul=null;
+  deal();G.phase='drop';G.dropT0=performance.now();hideOv();
+  setMsg('Dropping the sticks…');renderScores();
+  if(reduce)G.dropT0-=5000;
+}
+function startTurn(){
+  for(const s of G.sticks){s.dist=0;s.flash=0}
+  G.lastFoul=null;G.phase='play';hideOv();
+  setMsg(G.nplayers===1?'Your table. Draw out a stick: slide it along its length, slowly.':`${G.players[G.cur].name}'s turn. Draw out a stick: slide it along its length, slowly.`);
+  renderScores();
+}
+
+/* drag + friction model */
+let pointer=null; // {id, lx, ly, lt, v}
+function toBoard(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H,ppu:r.width/W}}
+function pick(p){
+  const tol=Math.max(SW*0.8,13/p.ppu);let best=null;
+  for(const s of live()){const [x1,y1,x2,y2]=ends(s);const ux=x2-x1,uy=y2-y1;const t=clampT(((p.x-x1)*ux+(p.y-y1)*uy)/(ux*ux+uy*uy));const d=Math.hypot(x1+t*ux-p.x,y1+t*uy-p.y);if(d<tol&&(!best||s.z>best.z))best=s}
+  return best;
+}
+function sm(x){return x<=0?0:x>=1?1:x*x*(3-2*x)}
+function push(s,vx,vy,cx,cy){
+  const e0=ends(s);
+  const rx=cx-s.x,ry=cy-s.y;
+  let da=(rx*vy-ry*vx)/(L*L/7);da=Math.max(-.02,Math.min(.02,da));
+  s.x+=vx*0.75;s.y+=vy*0.75;s.a+=da;
+  const e1=ends(s);
+  const m=Math.max(Math.hypot(e1[0]-e0[0],e1[1]-e0[1]),Math.hypot(e1[2]-e0[2],e1[3]-e0[3]));
+  s.dist+=m;return m;
+}
+function transfer(src,vx,vy,k,depth,seen){
+  for(const s of G.sticks){
+    if(s.taken||s===src||seen.has(s))continue;
+    let kk;
+    if(s.z>src.z)kk=k;else if(depth===0)kk=k*0.3;else continue;
+    const t=touch(src,s);if(!t)continue;
+    seen.add(s);
+    const sx=s.x,sy=s.y;
+    push(s,vx*kk,vy*kk,t[1],t[2]);
+    if(depth<3){const mx=s.x-sx,my=s.y-sy;if(mx*mx+my*my>1e-8)transfer(s,mx,my,0.5,depth+1,seen)}
+  }
+}
+function moveHeld(tx,ty,speedPx){
+  const h=G.held;
+  tx=Math.max(10,Math.min(W-10,tx));ty=Math.max(10,Math.min(H-10,ty));
+  let Dx=tx-h.x,Dy=ty-h.y;const dl=Math.hypot(Dx,Dy);if(dl<1e-6)return;
+  const n=Math.ceil(dl/3);const dx=Dx/n,dy=Dy/n;
+  const ux=Math.cos(h.a),uy=Math.sin(h.a);
+  const sinp=Math.abs(ux*dy-uy*dx)/Math.hypot(dx,dy);
+  const k=(0.008+0.4*sm((speedPx-0.2)/1.2))*(1+2.5*sinp)+0.3*sinp*sinp;
+  for(let i=0;i<n;i++){
+    h.x+=dx;h.y+=dy;
+    transfer(h,dx,dy,k,0,new Set([h]));
+    const worst=G.sticks.find(s=>!s.taken&&s!==h&&s.dist>G.T);
+    if(worst){foul(worst);return}
+  }
+}
+function maxDist(){let m=0,w=null;for(const s of G.sticks)if(!s.taken&&s!==G.held&&s.dist>m){m=s.dist;w=s}return[m,w]}
+function foul(s){
+  s.flash=1;G.lastFoul=s;G.held=null;pointer=null;cv.classList.remove('grabbing');
+  const nm=TYPES[s.type].name.split(',')[0].toLowerCase();
+  if(G.nplayers===1){
+    G.fouls++;
+    setMsg(`Foul: the ${nm} stick moved. Fouls so far: ${G.fouls}. Carry on when you're ready.`,'foul');
+    G.phase='pause';
+    setTimeout(()=>{if(G.phase==='pause'){for(const t of G.sticks){t.dist=0;t.flash=0}G.phase='play';setMsg('Carry on. Slide along the length, slowly.')}},1400);
+  }else{
+    const p=G.players[G.cur];G.cur=(G.cur+1)%G.nplayers;
+    G.phase='pass';
+    setMsg(`Foul: the ${nm} stick moved. ${p.name}'s turn is over.`,'foul');
+    setTimeout(()=>{if(G.phase==='pass')showOv(`<h2>It moved</h2><p>The ${nm} stick (glowing red) shifted, so ${esc(p.name)}'s turn is over with ${p.points} point${p.points===1?'':'s'}.</p><p>Pass the screen to <b>${esc(G.players[G.cur].name)}</b>.</p><div class="btns"><button type="button" class="btn" id="go">Start ${esc(G.players[G.cur].name)}'s turn</button></div>`)},650);
+  }
+  renderScores();
+}
+function take(s){
+  s.taken=true;s.takenAt=performance.now();
+  for(const t of G.sticks)t.dist=0; // each stick drawn cleanly is a fresh start
+  const p=G.players[G.cur];p.points+=TYPES[s.type].pts;p.sticks.push(s.type);
+  const left=live().length;
+  setMsg(`${G.nplayers===1?'Taken':p.name+' takes'} a ${TYPES[s.type].name.split(',')[0].toLowerCase()} stick, ${TYPES[s.type].pts} points. ${left} left on the table.`,'free');
+  renderScores();
+  if(!left)setTimeout(endGame,500);
+}
+function endGame(){
+  G.phase='over';
+  let html;
+  if(G.nplayers===1){
+    const p=G.players[0];
+    html=`<h2>Table clear</h2><p>All 29 sticks, ${p.points} points, with ${G.fouls===0?'no fouls at all. Very steady.':G.fouls+' foul'+(G.fouls===1?'':'s')+'.'}</p>`;
+  }else{
+    const r=G.players.map((p,i)=>({...p,i})).sort((a,b)=>b.points-a.points);
+    const tie=r[1]&&r[1].points===r[0].points;
+    html=`<h2>${tie?'A tie':esc(r[0].name)+' wins'}</h2><ol>${r.map(p=>`<li><span>${esc(p.name)}</span><span>${p.points} pts · ${p.sticks.length} sticks</span></li>`).join('')}</ol>`;
+  }
+  showOv(html+`<div class="btns"><button type="button" class="btn" id="again">Drop them again</button></div>`);
+  setMsg('Table clear.');
+}
+cv.addEventListener('pointerdown',e=>{
+  if(G.phase!=='play')return;
+  const p=toBoard(e);const s=pick(p);if(!s)return;
+  e.preventDefault();
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  G.held=s;G.heldOff={x:p.x-s.x,y:p.y-s.y};
+  pointer={id:e.pointerId,lx:e.clientX,ly:e.clientY,lt:e.timeStamp,v:0};
+  cv.classList.add('grabbing');
+  setMsg(`Holding a ${TYPES[s.type].name.split(',')[0].toLowerCase()} stick. ${above(s).length?above(s).length+' lying across it.':'Nothing lying across it.'}`);
+});
+cv.addEventListener('pointermove',e=>{
+  if(!G.held){ if(G.phase==='play'&&e.pointerType==='mouse'){const s=pick(toBoard(e));const h=s?s.id:-1;if(h!==hover){hover=h;dirty=true}} return;}
+  if(!pointer||e.pointerId!==pointer.id)return;
+  const dt=Math.max(1,e.timeStamp-pointer.lt),inst=Math.hypot(e.clientX-pointer.lx,e.clientY-pointer.ly)/dt;
+  pointer.v=pointer.v*0.55+inst*0.45;pointer.lx=e.clientX;pointer.ly=e.clientY;pointer.lt=e.timeStamp;
+  const p=toBoard(e);
+  moveHeld(p.x-G.heldOff.x,p.y-G.heldOff.y,pointer.v);
+  if(G.held){const free=!touchingAny(G.held);setMsg(free?'It’s clear of the pile. Let go to take it.':'Keep it sliding, slowly…',free?'free':'')}
+});
+function release(e){
+  if(!G.held||!pointer||(e&&e.pointerId!==pointer.id))return;
+  const s=G.held;G.held=null;pointer=null;cv.classList.remove('grabbing');
+  if(!touchingAny(s))take(s);
+  else setMsg('Put down where it is. It still touches the pile; pick any stick to carry on.');
+}
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+let hover=-1;cv.addEventListener('pointerleave',()=>{hover=-1;dirty=true});
+
+/* UI */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function setMsg(t,k=''){dirty=true;G.msg=t;G.msgKind=k;const m=$('msg');m.textContent=t;m.className='msg'+(k?' '+k:'')}
+function showOv(html){$('ovcard').innerHTML=html;$('ov').hidden=false;const b=$('ovcard').querySelector('button');if(b)b.focus({preventScroll:true})}
+function hideOv(){$('ov').hidden=true}
+$('ov').addEventListener('click',e=>{if(e.target.id==='go')startTurn();if(e.target.id==='again'){seed=Math.floor(Math.random()*1e9);newGame()}});
+function renderNames(){
+  const box=$('names');box.innerHTML='';
+  for(let i=0;i<G.nplayers;i++){const inp=document.createElement('input');inp.id='name'+i;inp.value=names[i];inp.maxLength=12;inp.setAttribute('aria-label','Player '+(i+1)+' name');
+    inp.addEventListener('input',()=>{names[i]=inp.value.trim()||DEFNAMES[i];if(G.players[i])G.players[i].name=names[i];renderScores();try{localStorage.setItem('steadyon-names',JSON.stringify(names))}catch(e){}});box.appendChild(inp)}
+}
+function renderScores(){
+  const box=$('scores');box.innerHTML='';
+  G.players.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='pl'+(i===G.cur&&G.phase!=='over'?' on':'');
+    d.innerHTML=`<div class="top"><b>${esc(p.name)}</b><span class="pts">${p.points}</span></div><div class="dots">${p.sticks.map(t=>`<i style="background:${t==='black'?'#1c1916':BAND[t]}"></i>`).join('')}</div><div class="meta">${p.sticks.length} stick${p.sticks.length===1?'':'s'}${G.nplayers===1?' · '+G.fouls+' foul'+(G.fouls===1?'':'s'):''}${i===G.cur&&G.phase!=='over'&&G.nplayers>1?' · playing':''}</div>`;
+    box.appendChild(d);
+  });
+}
+function setSeg(id,attr,val){for(const b of $(id).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset[attr]===String(val)))}
+$('pcount').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G.nplayers=+b.dataset.n;setSeg('pcount','n',G.nplayers);renderNames();seed=Math.floor(Math.random()*1e9);newGame()});
+$('strict').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G.T=+b.dataset.t;dirty=true;setSeg('strict','t',G.T);$('meterTxt').textContent=`${maxDist()[0].toFixed(1)} / ${G.T}`});
+$('drop').addEventListener('click',()=>{seed=Math.floor(Math.random()*1e9);newGame()});
+
+/* drawing */
+let grain=null;
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function makeGrain(){
+  const g=document.createElement('canvas');g.width=W;g.height=H;const c=g.getContext('2d');
+  const t1=css('--table'),t2=css('--table2'),gl=css('--tablegrain');
+  const lg=c.createLinearGradient(0,0,0,H);lg.addColorStop(0,t1);lg.addColorStop(1,t2);c.fillStyle=lg;c.fillRect(0,0,W,H);
+  const r=mulberry(99);c.strokeStyle=gl;
+  for(let i=0;i<120;i++){
+    const y0=r()*H*1.1-20,amp=3+r()*10,f=0.004+r()*0.006,ph=r()*6;c.lineWidth=0.6+r()*2.2;c.beginPath();
+    for(let x=-10;x<=W+10;x+=10){const y=y0+Math.sin(x*f+ph)*amp+Math.sin(x*f*3.1+ph*2)*amp*0.25;x<0?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();
+  }
+  // planks
+  c.strokeStyle='rgba(40,20,5,.28)';c.lineWidth=1.5;for(const y of [190,380,570]){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+  grain=g;
+}
+function stickPath(c,len,w){
+  const h=len/2;c.beginPath();c.moveTo(-h,0);c.lineTo(-h+TIP,-w/2);c.lineTo(h-TIP,-w/2);c.lineTo(h,0);c.lineTo(h-TIP,w/2);c.lineTo(-h+TIP,w/2);c.closePath();
+}
+function paintStick(c,type,len,w){
+  stickPath(c,len,w);
+  c.fillStyle=type==='black'?'#1c1916':'#f1dfb4';c.fill();c.lineWidth=1;c.strokeStyle=type==='black'?'rgba(255,240,210,.35)':'rgba(60,30,0,.3)';c.stroke();
+  c.save();c.clip();
+  const h=len/2;const col=BAND[type];c.fillStyle=col;
+  const bandsAt=(xs,bw)=>{for(const x of xs){c.fillRect(-h+x,-w,bw,w*2);c.fillRect(h-x-bw,-w,bw,w*2)}};
+  const s=len/L;
+  if(type==='blue')bandsAt([38*s,52*s,66*s],7*s);
+  else if(type==='red')bandsAt([40*s,56*s],9*s);
+  else if(type==='green')bandsAt([40*s],22*s);
+  else if(type==='plain')bandsAt([46*s],4*s);
+  else{ for(let x=-h+30*s;x<h-30*s;x+=22*s){c.beginPath();c.moveTo(x,-w);c.lineTo(x+5*s,-w);c.lineTo(x+13*s,w);c.lineTo(x+8*s,w);c.closePath();c.fill()} }
+  c.fillStyle='rgba(255,255,255,.32)';c.fillRect(-h,-w/2+1,len,w*0.22);
+  c.fillStyle='rgba(60,30,0,.18)';c.fillRect(-h,w/2-w*0.22,len,w*0.22);
+  c.restore();
+}
+function resize(){
+  const r=cv.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);
+  const pw=Math.round(r.width*dpr),ph=Math.round(r.width*H/W*dpr);
+  if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+}
+function ease(t){return 1-Math.pow(1-t,3)}
+let lastColorKey='';
+let dirty=true,lastW=0;
+function markDirty(){dirty=true}
+function frame(now){
+  requestAnimationFrame(frame);
+  const r0=cv.getBoundingClientRect().width;
+  const busy=G.phase==='drop'||G.held||G.sticks.some(s=>s.taken&&now-s.takenAt<340);
+  if(!dirty&&!busy&&r0===lastW)return;
+  dirty=false;lastW=r0;
+  resize();
+  const key=css('--table');if(key!==lastColorKey){lastColorKey=key;makeGrain()}
+  const sc=cv.width/W;
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(grain,0,0,cv.width,cv.height);
+  ctx.setTransform(sc,0,0,sc,0,0);
+  const foulC=css('--foul'),warnC=css('--warn'),accC=css('--accent'),freeC=css('--free');
+  let dropDone=true;
+  const order=G.sticks.filter(s=>!s.taken||now-s.takenAt<320).sort((a,b)=>(a===G.held)-(b===G.held)||a.z-b.z);
+  for(const s of order){
+    let x=s.x,y=s.y,a=s.a,lift=0,alpha=1,scl=1;
+    if(G.phase==='drop'){
+      const t=clampT((now-G.dropT0-s.id*14)/620);if(t<1)dropDone=false;const e=ease(t);
+      x=W/2+(s.x-W/2)*e;y=H/2+(s.y-H/2)*e;a=s.fa+(s.a-s.fa)*e;lift=(1-e)*16;scl=0.35+0.65*e;
+    }
+    if(s.taken){const t=clampT((now-s.takenAt)/320);alpha=1-t;lift=6+t*20}
+    if(s===G.held)lift=7;
+    ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(a);
+    // shadow
+    ctx.save();ctx.translate(2+lift*0.6,3+lift*0.8);ctx.fillStyle='rgba(30,12,0,'+(0.16-lift*0.003)+')';stickPath(ctx,L*scl,SW+3+lift*0.4);ctx.fill();stickPath(ctx,L*scl,SW);ctx.fill();ctx.restore();
+    // glow
+    const ratio=s.dist/G.T;
+    if(s.flash||ratio>0.08){ctx.save();stickPath(ctx,L,SW+8);ctx.globalAlpha=alpha*(s.flash?0.9:Math.min(0.85,0.25+ratio*0.6));ctx.fillStyle=s.flash||ratio>0.75?foulC:warnC;ctx.fill();ctx.restore()}
+    if(s===G.held){ctx.save();ctx.setLineDash([10,9]);ctx.strokeStyle=touchingAny(s)?accC:freeC;ctx.lineWidth=2;ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(-L*1.2,0);ctx.lineTo(L*1.2,0);ctx.stroke();ctx.restore();
+      ctx.save();stickPath(ctx,L,SW+6);ctx.fillStyle=touchingAny(s)?accC:freeC;ctx.fill();ctx.restore()}
+    else if(s.id===hover&&G.phase==='play'&&!G.held){ctx.save();stickPath(ctx,L,SW+5);ctx.fillStyle=accC;ctx.globalAlpha=.7;ctx.fill();ctx.restore()}
+    ctx.translate(0,-lift*0.15);
+    paintStick(ctx,s.type,L*scl,SW);
+    ctx.restore();
+  }
+  if(G.phase==='drop'&&dropDone)startTurn();
+  const [m]=maxDist();const r=Math.min(1,m/G.T);
+  $('bar').style.width=(r*100)+'%';$('bar').style.background=r>0.75?foulC:r>0.4?warnC:freeC;
+  $('meterTxt').textContent=`${m.toFixed(1)} / ${G.T}`;
+}
+
+/* key */
+function renderKey(){
+  const ul=$('key');ul.innerHTML='';
+  for(const k in TYPES){
+    const li=document.createElement('li');const c=document.createElement('canvas');c.width=300;c.height=28;
+    const x=c.getContext('2d');x.translate(150,14);x.scale(300/L*0.98,1.5);paintStick(x,k,L,SW*0.8);
+    li.appendChild(c);
+    const n=document.createElement('span');n.textContent=`${TYPES[k].name} ×${TYPES[k].n}`;li.appendChild(n);
+    const v=document.createElement('span');v.className='v';v.textContent=TYPES[k].pts;li.appendChild(v);
+    ul.appendChild(li);
+  }
+}
+
+/* test hook (read-only view plus coordinate helper) */
+window.__steadyon={
+  get state(){return{phase:G.phase,cur:G.cur,T:G.T,fouls:G.fouls,seed,left:live().length,
+    players:G.players.map(p=>({name:p.name,points:p.points,sticks:p.sticks.length})),
+    sticks:G.sticks.map(s=>({id:s.id,type:s.type,x:s.x,y:s.y,a:s.a,z:s.z,taken:s.taken,dist:s.dist,above:s.taken?0:above(s).length,touching:s.taken?false:touchingAny(s)})),
+    held:G.held?G.held.id:null,msg:G.msg}},
+  pickAt(x,y){const s=pick({x,y,ppu:cv.getBoundingClientRect().width/W});return s?s.id:null},
+  client(x,y){const r=cv.getBoundingClientRect();return{x:r.left+x/W*r.width,y:r.top+y/H*r.height}}
+};
+
+renderKey();renderNames();newGame();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{lastColorKey='';dirty=true});
+new MutationObserver(()=>{lastColorKey='';dirty=true}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

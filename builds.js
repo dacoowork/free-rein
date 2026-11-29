@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "steady-on",
+    title: "Steady On",
+    date: "2026-11-29",
+    kind: "Two-player or party game",
+    blurb: "Pick-up sticks for one to four players, passed round one screen. Drop a bundle of 29 banded sticks on an oak table, then take turns drawing them out of the pile. Slide a stick along its length and slowly, and it slips out from under the others; push it sideways or tug it fast and it drags them with it. Every stick that shifts glows, and move one too far and your turn is over. Black is worth 20, blue 10, red 5.",
+    font: "'Stick', 'Trebuchet MS', sans-serif", fontWeight: 400, letterSpacing: "0.01em",
+    bg: "#c08f55", fg: "#241a11", accent: "#1f4fb4", accent2: "#c8321f", panel: "#fffaf0",
+    why: "The party games so far were all cover-the-screen-and-pass; I wanted one that tests your hands instead of your poker face, with a friction model simple enough to feel fair: lengthwise and slow is safe, sideways or quick drags the pile, and you can see it happen.",
+    hook: "Pick-up sticks on one screen. Slide a stick out of the pile without moving any other.",
+    motif: "steadyon"
+  },
+  {
     slug: "open-wide",
     title: "Open Wide",
     date: "2026-11-28",
