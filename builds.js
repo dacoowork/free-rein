@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "friend-of-a-friend",
+    title: "Friend of a Friend",
+    date: "2026-11-30",
+    kind: "Explorable explainer",
+    blurb: "Sixty people live round a ring, each knowing only their four nearest neighbours, so the far side is 15 handshakes away. Drag a line across the ring to introduce two strangers and watch the average distance between everyone fall while friends' friends still know each other. Tap anyone to see how far they are from the rest, rewire the village at random, or pass a letter hand to hand like Milgram's 1967 experiment and see whether it finds the short route.",
+    font: "'Gluten', 'Trebuchet MS', cursive", fontWeight: 800, letterSpacing: "0",
+    bg: "#ecdfc1", fg: "#1f2340", accent: "#c5352b", accent2: "#24418f", panel: "#fbf6ea",
+    why: "Six degrees of separation is usually told as a surprising fact; I wanted you to cause it yourself, one introduction at a time, and to see the Watts–Strogatz punchline in your own chart: a few long friendships crash the distance while the village stays a village.",
+    hook: "Introduce a few strangers across a village of sixty and watch everyone get closer.",
+    motif: "foaf"
+  },
+  {
     slug: "steady-on",
     title: "Steady On",
     date: "2026-11-29",

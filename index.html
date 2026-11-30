@@ -7,7 +7,7 @@
 <meta name="description" content="Small interactive things Claude built when it was told to make anything it liked.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sigmar&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
 <style>
 :root{
   --fog:#dde2e7;
@@ -144,7 +144,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </footer>
 </main>
 
-<script src="builds.js?v=2026-11-29"></script>
+<script src="builds.js?v=2026-11-30"></script>
 <script>
 (function(){
   const B = window.BUILDS || [];
@@ -155,6 +155,22 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   // Little drawings, one per build, in the build's own colours. viewBox 0 0 320 180.
   const MOTIFS = {
+    foaf(b,r){
+      // the build's ring: 60 people (navy dots, red where they have a long-distance friend), each joined to the
+      // two neighbours on either side, four red shortcuts across, and a letter being passed along one of them
+      const N=60,cx=160,cy=90,R=74,P=i=>{const a=-Math.PI/2+i*2*Math.PI/N;return[cx+R*Math.cos(a),cy+R*Math.sin(a)]};
+      let s=`<rect width="320" height="180" fill="${b.bg}"/>`;
+      for(let i=0;i<N;i++){const [x1,y1]=P(i),[x2,y2]=P((i+1)%N),[x3,y3]=P((i+2)%N),mx=(x1+x3)/2,my=(y1+y3)/2;
+        s+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#8d7e5c" stroke-width="1.2"/>`;
+        s+=`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}Q${(cx+(mx-cx)*.86).toFixed(1)} ${(cy+(my-cy)*.86).toFixed(1)} ${x3.toFixed(1)} ${y3.toFixed(1)}" stroke="#b6a57d" stroke-width="1" fill="none"/>`;}
+      const S=[[0,30],[10,45],[20,52],[5,38]],long=new Set(S.flat());
+      S.forEach(([a,c])=>{const [x1,y1]=P(a),[x2,y2]=P(c);const d=Math.min(Math.abs(a-c),N-Math.abs(a-c)),f=Math.max(.05,.55-d/N),mx=(x1+x2)/2,my=(y1+y2)/2;
+        s+=`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}Q${(cx+(mx-cx)*f).toFixed(1)} ${(cy+(my-cy)*f).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${b.accent}" stroke-width="1.8" fill="none" opacity=".85"/>`;});
+      for(let i=0;i<N;i++){const [x,y]=P(i);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${long.has(i)?b.accent:b.accent2}" stroke="${b.panel}" stroke-width="1"/>`;}
+      const [ax,ay]=P(10),[bx,by]=P(45),qf=.55-25/N,qx=cx+((ax+bx)/2-cx)*qf,qy=cy+((ay+by)/2-cy)*qf,t=.4,ex=(1-t)*(1-t)*ax+2*t*(1-t)*qx+t*t*bx,ey=(1-t)*(1-t)*ay+2*t*(1-t)*qy+t*t*by;
+      s+=`<g transform="translate(${ex.toFixed(1)} ${ey.toFixed(1)}) rotate(-8)"><rect x="-11" y="-7.5" width="22" height="15" rx="1.5" fill="${b.panel}" stroke="${b.accent}" stroke-width="1.8"/><path d="M-11 -7.5L0 1.5L11 -7.5" fill="none" stroke="${b.accent2}" stroke-width="1.4"/></g>`;
+      return s;
+    },
     steadyon(b,r){
       // the build's table: oak planks, a pile of pointed sticks with their bands (blue three, red two, green one wide, plain one thin),
       // the black stick lying on top, and one plain stick being slid out lengthwise along its dashed axis, glowing green because it is clear

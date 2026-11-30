@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Friend of a Friend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gluten:wght@600;800&family=Commissioner:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Friend of a Friend: an explorable of small-world networks.
+   One column: header, four stat tiles, the village ring (SVG), a toolbar, then the two charts and a letter card, then notes. */
+:root{
+  --bg:#ecdfc1; --card:#fbf6ea; --ink:#1f2340; --muted:#5d5a62; --line:#cdbb91;
+  --red:#c5352b; --navy:#24418f; --edge:#8d7e5c; --edge2:#b6a57d; --soft:#f3ead4;
+  --halo:#fbf6ea; --good:#2c7a4b;
+  --display:'Gluten','Trebuchet MS',cursive; --body:'Commissioner',system-ui,sans-serif; --mono:'Courier Prime','Courier New',monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151a2c; --card:#1f2539; --ink:#f2ead7; --muted:#aaa6b6; --line:#353d5c;
+  --red:#ff7565; --navy:#93abff; --edge:#7c7a8f; --edge2:#4e5470; --soft:#272e46; --halo:#1f2539; --good:#6fd39a;
+}}
+:root[data-theme="dark"]{
+  --bg:#151a2c; --card:#1f2539; --ink:#f2ead7; --muted:#aaa6b6; --line:#353d5c;
+  --red:#ff7565; --navy:#93abff; --edge:#7c7a8f; --edge2:#4e5470; --soft:#272e46; --halo:#1f2539; --good:#6fd39a;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.airmail{height:10px;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--card) 14px 22px,var(--navy) 22px 36px,var(--card) 36px 44px)}
+main{max-width:980px;margin:0 auto;padding:22px 16px 56px}
+header h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,8vw,72px);line-height:1;margin:6px 0 8px;letter-spacing:.005em}
+header h1 span{color:var(--red)}
+.lede{max-width:62ch;margin:0 0 18px;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:14px;padding:10px 14px;border:1.5px solid var(--line)}
+.stat b{display:block;font-family:var(--display);font-weight:800;font-size:34px;line-height:1.05}
+.stat small{display:block;font-size:13px;color:var(--muted);line-height:1.3}
+.stat .was{font-family:var(--mono);font-size:12px;color:var(--muted)}
+#sL b{color:var(--red)} #sC b{color:var(--navy)}
+.stage{background:var(--card);border-radius:20px;border:1.5px solid var(--line);padding:12px;position:relative}
+.ringwrap{max-width:540px;margin:0 auto;position:relative}
+svg#ring{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.hint{text-align:center;font-size:14px;color:var(--muted);margin:2px 0 8px}
+.msg{min-height:3em;text-align:center;font-size:15px;margin:4px auto 6px;max-width:60ch}
+.msg strong{color:var(--red)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:600 14px/1 var(--body);color:var(--ink);background:var(--soft);border:1.5px solid var(--line);border-radius:999px;padding:10px 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+:root[data-theme="dark"] button.primary{color:#1a1020}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.primary{color:#1a1020}}
+button:disabled{opacity:.45;cursor:default}
+.below{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-top:12px}
+.card{background:var(--card);border-radius:16px;border:1.5px solid var(--line);padding:14px 16px}
+.card h2{font-family:var(--display);font-weight:800;font-size:24px;margin:0 0 2px;line-height:1.15}
+.card p.sub{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.card svg{display:block;width:100%;height:auto}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:4px}
+.key i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.letter{margin-top:12px;position:relative;overflow:hidden}
+.letter::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:repeating-linear-gradient(-45deg,var(--red) 0 10px,var(--card) 10px 15px,var(--navy) 15px 25px,var(--card) 25px 30px)}
+.letter .row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-top:6px}
+.letter .txt{flex:1 1 280px}
+.postmark{font-family:var(--mono);font-size:14px;border:2px solid var(--navy);color:var(--navy);border-radius:50%;width:96px;height:96px;display:grid;place-items:center;text-align:center;line-height:1.15;transform:rotate(-12deg);flex:none;margin:4px 8px}
+.letter .result{font-family:var(--mono);font-size:15px;background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:6px}
+.notes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:22px}
+.notes h3{font-family:var(--display);font-weight:800;font-size:22px;margin:0 0 4px;line-height:1.15}
+.notes .yr{font-family:var(--mono);font-size:13px;color:var(--red);display:block}
+.notes p{margin:0;font-size:15px}
+footer{margin-top:22px;font-size:13px;color:var(--muted);text-align:center}
+.mode{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.mode button{border:0;border-radius:0;background:transparent}
+.mode button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+/* svg bits */
+.e-ring{stroke:var(--edge);stroke-width:2;fill:none}
+.e-ring2{stroke:var(--edge2);stroke-width:1.6;fill:none}
+.e-short{stroke:var(--red);stroke-width:2.4;fill:none;opacity:.8}
+.e-path{stroke:var(--ink);stroke-width:5;fill:none;stroke-linecap:round;opacity:.9}
+.e-letter{stroke:var(--red);stroke-width:5;fill:none;stroke-linecap:round;stroke-dasharray:2 9}
+.e-best{stroke:var(--navy);stroke-width:4;fill:none;stroke-linecap:round;opacity:.85}
+.e-drag{stroke:var(--red);stroke-width:3;stroke-dasharray:6 6;fill:none}
+.node circle{stroke:var(--card);stroke-width:2.5}
+.node text{font:700 11px var(--body);fill:#fff;pointer-events:none;text-anchor:middle;dominant-baseline:central}
+.node.sel circle{stroke:var(--ink);stroke-width:4}
+.node.end circle{stroke:var(--red);stroke-width:4}
+.name{font:600 13px var(--body);fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.centre1{font:800 34px var(--display);fill:var(--ink);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--card);stroke-width:7px;stroke-linejoin:round}
+.centre2{font:500 15px var(--body);fill:var(--muted);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--card);stroke-width:6px;stroke-linejoin:round}
+.ax{stroke:var(--line);stroke-width:1}
+.axt{font:12px var(--mono);fill:var(--muted)}
+.lab{font:600 12px var(--body)}
+@media (max-width:760px){
+  .stats{grid-template-columns:repeat(2,1fr);gap:8px}
+  .stat{padding:8px 12px}
+  .stat b{font-size:28px}
+  .below,.notes{grid-template-columns:1fr}
+  .stage{padding:8px 6px}
+  .node text,.name.small{display:none}
+  .centre1{font-size:44px} .centre2{font-size:21px} .name{font-size:22px;stroke-width:6px}
+  .lede{font-size:16px}
+}
+</style>
+</head><body>
+<div class="airmail"></div>
+<main>
+<header>
+  <h1>Friend of a <span>Friend</span></h1>
+  <p class="lede">Sixty people live round a ring, and each knows only the two neighbours on either side. To get a message to the far side it has to go hand to hand, round the ring. Now introduce a few people who live far apart, and watch what happens to the distance between <em>everyone</em>.</p>
+</header>
+
+<section class="stats" aria-live="polite">
+  <div class="stat" id="sL"><small>Average separation</small><b>–</b><span class="was"></span></div>
+  <div class="stat" id="sD"><small>Furthest apart</small><b>–</b><span class="was"></span></div>
+  <div class="stat" id="sC"><small>Friends who know each other</small><b>–</b><span class="was"></span></div>
+  <div class="stat" id="sS"><small>Long-distance friendships</small><b>0</b><span class="was"></span></div>
+</section>
+
+<section class="stage">
+  <p class="hint" id="hint">Drag from one person to another to introduce them. Tap someone to see how far they are from everyone else.</p>
+  <div class="ringwrap"><svg id="ring" viewBox="0 0 600 600" role="img" aria-label="Sixty people in a ring, lines between people who know each other"></svg></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <div class="tools">
+    <button id="bRand">Introduce two at random</button>
+    <button id="bUndo" disabled>Undo</button>
+    <button id="bRewire">Rewire 10%</button>
+    <button id="bReset">Back to the village</button>
+  </div>
+</section>
+
+<section class="below">
+  <div class="card">
+    <h2>Small world, still a village</h2>
+    <p class="sub">Each point is the network after one of your changes, compared with the village it started as (100%).</p>
+    <svg id="chart" viewBox="0 0 420 230" role="img" aria-label="Chart of separation and clustering against number of long-distance friendships"></svg>
+    <div class="key"><span><i style="background:var(--red)"></i>Average separation</span><span><i style="background:var(--navy)"></i>Friends who know each other</span></div>
+  </div>
+  <div class="card">
+    <h2 id="hTitle">How far is everyone?</h2>
+    <p class="sub" id="hSub">Number of pairs at each distance, across the whole village.</p>
+    <svg id="hist" viewBox="0 0 320 230" role="img" aria-label="Bar chart of distances"></svg>
+  </div>
+</section>
+
+<section class="card letter">
+  <div class="row">
+    <div class="postmark" aria-hidden="true">BY HAND<br>NOT POST</div>
+    <div class="txt">
+      <h2>Pass a letter</h2>
+      <p class="sub" style="margin-bottom:4px">Like Milgram's 1967 letters: nobody can see the whole network, so each holder passes the letter to whichever friend lives <em>closest round the ring</em> to the person it's for. Do the shortcuts help when nobody knows where they lead?</p>
+      <button class="primary" id="bLetter">Post a letter</button>
+      <div class="result" id="letterOut">Tap someone first to make them the addressee, or post one to a stranger.</div>
+    </div>
+  </div>
+</section>
+
+<section class="notes">
+  <div class="card"><span class="yr">1929</span><h3>Chains</h3><p>Frigyes Karinthy's short story "Láncszemek" has a character bet that he can reach any person on Earth through no more than five acquaintances. The guess sat as fiction for forty years before anyone tested it.</p></div>
+  <div class="card"><span class="yr">1967</span><h3>Letters to Boston</h3><p>Stanley Milgram asked people in Nebraska to get a folder to a stockbroker near Boston, passing it only to someone they knew by first name. In the fuller 1969 write-up, 64 of 296 chains arrived, with about 5.2 people in between. John Guare's 1990 play turned that into "six degrees of separation".</p></div>
+  <div class="card"><span class="yr">1998</span><h3>A few shortcuts are enough</h3><p>Duncan Watts and Steven Strogatz rewired a ring lattice like this one and found that a handful of random long links collapses the distance between everyone while almost every friend-of-a-friend still knows each other. That's the chart above: the red line drops at once, the blue barely moves.</p></div>
+  <div class="card"><span class="yr">2000 &amp; 2016</span><h3>Finding the path</h3><p>Jon Kleinberg asked why Milgram's letters found short chains at all: random shortcuts exist, but a person passing on a letter can't see them. Greedy passing only finds short routes when long links are skewed towards nearby people. Facebook's 2016 count put its users an average of 4.57 hops apart, or 3.57 people in between.</p></div>
+</section>
+<footer>Sixty people, each knowing four neighbours to begin with. Distances are counted exactly, by searching outward from every person.</footer>
+</main>
+
+<script>
+(()=>{
+const N=60, K=2, CX=300, CY=300, R=252;
+const NAMES=["Ada","Bram","Chidi","Dot","Esme","Farid","Greta","Hugo","Ines","Jun","Kofi","Lena","Mo","Nell","Oskar","Priya","Quinn","Rosa","Sami","Tess","Uma","Vik","Wren","Xia","Yusuf","Zoe","Alba","Bilal","Cleo","Dev","Elif","Finn","Gus","Hana","Ivo","Jade","Kai","Lior","Maya","Nico","Ola","Pip","Rafa","Sun","Theo","Ugo","Vera","Wes","Yara","Zak","Amir","Bea","Cass","Dara","Eko","Flo","Gil","Hal","Isla","Juno"];
+const svg=document.getElementById('ring'), NS='http://www.w3.org/2000/svg';
+const pos=[...Array(N)].map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/N;return [CX+R*Math.cos(a),CY+R*Math.sin(a)]});
+const ringD=(a,b)=>{const d=Math.abs(a-b)%N;return Math.min(d,N-d)};
+const key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+
+let adj, history, undoStack, sel=null, base=null, letter=null, best=null, dragPath=null, lastMsg='';
+function village(){adj=[...Array(N)].map(()=>new Set());for(let i=0;i<N;i++)for(let j=1;j<=K;j++){adj[i].add((i+j)%N);adj[(i+j)%N].add(i)}}
+function edges(){const out=[];for(let a=0;a<N;a++)for(const b of adj[a])if(a<b)out.push([a,b]);return out}
+function shortcuts(){return edges().filter(([a,b])=>ringD(a,b)>K).length}
+function bfs(s){const d=new Array(N).fill(-1),prev=new Array(N).fill(-1);d[s]=0;const q=[s];for(let h=0;h<q.length;h++){const u=q[h];for(const v of adj[u])if(d[v]<0){d[v]=d[u]+1;prev[v]=u;q.push(v)}}return{d,prev}}
+function metrics(){
+  let sum=0,cnt=0,diam=0,cut=0;const hist=[];
+  for(let s=0;s<N;s++){const {d}=bfs(s);for(let t=s+1;t<N;t++){if(d[t]<0){cut++;continue}sum+=d[t];cnt++;diam=Math.max(diam,d[t]);hist[d[t]]=(hist[d[t]]||0)+1}}
+  let cc=0;for(let i=0;i<N;i++){const nb=[...adj[i]],k=nb.length;if(k<2)continue;let l=0;for(let x=0;x<k;x++)for(let y=x+1;y<k;y++)if(adj[nb[x]].has(nb[y]))l++;cc+=l/(k*(k-1)/2)}
+  return{L:cnt?sum/cnt:0,D:diam,C:cc/N,cut,hist:[...hist].map(v=>v||0),S:shortcuts()}
+}
+let M;
+function recompute(push=true){M=metrics();if(push)history.push({S:M.S,L:M.L,C:M.C});if(M.L<4&&M.S>0&&!M.cut&&!rewired){if(best===null||M.S<best){best=M.S;try{localStorage.setItem('foaf-best',best)}catch(e){}}}}
+let rewired=false;
+try{const b=localStorage.getItem('foaf-best');if(b)best=+b}catch(e){}
+
+function reset(){village();rewired=false;history=[];undoStack=[];letter=null;recompute();base={L:M.L,C:M.C,D:M.D};}
+
+function addEdge(a,b,src){
+  if(a===b)return false;
+  if(adj[a].has(b)){say(`${NAMES[a]} and ${NAMES[b]} already know each other.`);return false}
+  const before=M.L;adj[a].add(b);adj[b].add(a);undoStack.push(['add',a,b]);letter=null;recompute();
+  say(`Introduced <strong>${NAMES[a]}</strong> and <strong>${NAMES[b]}</strong>${ringD(a,b)<=K?' (near neighbours already, so it barely helps)':''}. Average separation ${fmt(before)} → <strong>${fmt(M.L)}</strong>.`);
+  render();return true;
+}
+function undo(){const u=undoStack.pop();if(!u)return;if(u[0]==='add'){adj[u[1]].delete(u[2]);adj[u[2]].delete(u[1]);history.pop();recompute(false);letter=null;say(`Took back the introduction of ${NAMES[u[1]]} and ${NAMES[u[2]]}.`)}render()}
+function randomPair(){for(let t=0;t<500;t++){const a=Math.floor(Math.random()*N),b=Math.floor(Math.random()*N);if(a!==b&&!adj[a].has(b)&&ringD(a,b)>K)return[a,b]}return null}
+function rewire(p=0.1){
+  village();rewired=true;undoStack=[];letter=null;let moved=0;
+  for(let i=0;i<N;i++)for(let j=1;j<=K;j++){const b=(i+j)%N;if(Math.random()<p&&adj[i].has(b)){const cand=[];for(let c=0;c<N;c++)if(c!==i&&!adj[i].has(c))cand.push(c);if(!cand.length)continue;const c=cand[Math.floor(Math.random()*cand.length)];adj[i].delete(b);adj[b].delete(i);adj[i].add(c);adj[c].add(i);moved++}}
+  history=[{S:0,L:base.L,C:base.C}];recompute();
+  say(`Watts–Strogatz: each friendship had a 1 in 10 chance of being swapped for one with a random stranger. ${moved} moved. Average separation ${fmt(base.L)} → <strong>${fmt(M.L)}</strong>${M.cut?`, though ${M.cut} pairs are now cut off completely`:''}.`);
+  render();
+}
+const fmt=x=>x.toFixed(1);
+function say(h){lastMsg=h;document.getElementById('msg').innerHTML=h}
+
+// letters
+function greedy(s,t){const path=[s];let u=s,lost=false;const seen=new Set([s]);while(u!==t&&path.length<N+1){let bestV=-1,bd=ringD(u,t);for(const v of adj[u]){const dv=ringD(v,t);if(dv<bd||(dv===bd&&bestV<0&&false)){bd=dv;bestV=v}}if(bestV<0||seen.has(bestV)){lost=true;break}u=bestV;seen.add(u);path.push(u)}return{path,lost:lost||u!==t}}
+function shortest(s,t){const {d,prev}=bfs(s);if(d[t]<0)return null;const p=[t];let u=t;while(u!==s){u=prev[u];p.push(u)}return p.reverse()}
+let anim=null;
+function postLetter(){
+  const t=sel!==null?sel:Math.floor(Math.random()*N);
+  let s;do{s=(t+N/2+Math.floor(Math.random()*13)-6+N)%N}while(s===t);
+  const g=greedy(s,t),sp=shortest(s,t);
+  letter={from:s,to:t,path:g.path,lost:g.lost,hops:g.path.length-1,best:sp?sp.length-1:null,bestPath:sp,shown:0};
+  cancelAnimationFrame(anim);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start=performance.now(),per=reduce?0:380;
+  document.getElementById('letterOut').textContent=`Posting from ${NAMES[s]} to ${NAMES[t]}…`;
+  const step=now=>{const k=per?Math.min(letter.path.length-1,(now-start)/per):letter.path.length-1;letter.shown=k;render();if(k<letter.path.length-1)anim=requestAnimationFrame(step);else finishLetter()};
+  anim=requestAnimationFrame(step);
+}
+function finishLetter(){
+  const L=letter,o=document.getElementById('letterOut');
+  if(L.lost){o.innerHTML=`From ${NAMES[L.from]} to ${NAMES[L.to]}: <b>lost</b> after ${L.hops} hands. ${NAMES[L.path[L.path.length-1]]} had no friend any closer round the ring. (Rewiring cut some neighbour links.)${L.best!==null?` A chain of ${L.best} existed.`:''}`;}
+  else{const extra=L.hops-L.best;o.innerHTML=`From ${NAMES[L.from]} to ${NAMES[L.to]}: arrived after <b>${L.hops}</b> hands (${Math.max(0,L.hops-1)} people in between). Shortest possible: <b>${L.best}</b>. ${extra===0?'Greedy passing found the best route.':extra<=2?'Close to the best.':`The short route was there, but nobody passing it on could see it.`}`}
+  say(L.lost?'The red dots are the letter’s route until it got stuck; the blue line is a chain that would have worked.':'Red dots: the route the letter took. Blue line: the shortest chain that existed.');
+}
+
+// drawing
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+function edgePath(a,b){const [x1,y1]=pos[a],[x2,y2]=pos[b];const rd=ringD(a,b);
+  if(rd===1)return`M${x1} ${y1}L${x2} ${y2}`;
+  const mx=(x1+x2)/2,my=(y1+y2)/2,f=rd===2?0.86:Math.max(0.05,0.55-rd/N);
+  return`M${x1} ${y1}Q${CX+(mx-CX)*f} ${CY+(my-CY)*f} ${x2} ${y2}`}
+const RAMP=[[200,55,42],[214,150,52],[64,96,170],[30,46,110]];
+function distColour(d,max){if(d<0)return'#999';if(d===0)return'var(--ink)';const t=max<=1?0:(d-1)/(max-1),x=t*(RAMP.length-1),i=Math.min(RAMP.length-2,Math.floor(x)),f=x-i,c=RAMP[i].map((v,k)=>Math.round(v+(RAMP[i+1][k]-v)*f));return`rgb(${c})`}
+function render(){
+  svg.textContent='';
+  const gE=el('g',{}),gS=el('g',{}),gP=el('g',{}),gN=el('g',{}),gT=el('g',{});
+  for(const [a,b] of edges()){const rd=ringD(a,b);el('path',{d:edgePath(a,b),class:rd===1?'e-ring':rd<=K?'e-ring2':'e-short'},rd<=K?gE:gS)}
+  let dist=null;
+  if(sel!==null)dist=bfs(sel).d;
+  const max=dist?Math.max(...dist):0;
+  if(letter){
+    if(letter.bestPath&&letter.shown>=letter.path.length-1){const p=letter.bestPath;for(let i=0;i<p.length-1;i++)el('path',{d:edgePath(p[i],p[i+1]),class:'e-best'},gP)}
+    const k=letter.shown,p=letter.path;for(let i=0;i<Math.floor(k);i++)el('path',{d:edgePath(p[i],p[i+1]),class:'e-letter'},gP);
+    // envelope
+    const i=Math.min(Math.floor(k),p.length-1),f=k-i;let x=pos[p[i]][0],y=pos[p[i]][1];
+    if(i<p.length-1){x+= (pos[p[i+1]][0]-x)*f;y+=(pos[p[i+1]][1]-y)*f}
+    const env=el('g',{transform:`translate(${x} ${y})`},gT);
+    el('rect',{x:-15,y:-10,width:30,height:20,rx:2,style:'fill:var(--card);stroke:var(--red);stroke-width:2.5'},env);
+    el('path',{d:'M-15 -10 L0 2 L15 -10',style:'fill:none;stroke:var(--navy);stroke-width:2'},env);
+  }
+  for(let i=0;i<N;i++){
+    const g=el('g',{class:'node'+(i===sel?' sel':'')+(letter&&(i===letter.from||i===letter.to)?' end':''),'data-i':i},gN);
+    const [x,y]=pos[i];
+    const fill=dist?distColour(dist[i],max):(adj[i].size>2*K||[...adj[i]].some(v=>ringD(i,v)>K)?'var(--red)':'var(--navy)');
+    el('circle',{cx:x,cy:y,r:i===sel?14:11.5,style:`fill:${fill}`},g);
+    const t=el('text',{x,y},g);t.textContent=dist&&i!==sel?(dist[i]<0?'×':dist[i]):NAMES[i][0];
+  }
+  // names on the outside for selected / letter ends
+  const label=(i,cls)=>{const a=-Math.PI/2+i*2*Math.PI/N,rx=CX+(R-30)*Math.cos(a),ry=CY+(R-30)*Math.sin(a)+6*Math.sin(a)+5;const t=el('text',{x:rx,y:ry,class:'name '+(cls||''),'text-anchor':Math.cos(a)>0.3?'end':Math.cos(a)<-0.3?'start':'middle'},gT);t.textContent=NAMES[i]};
+  if(sel!==null)label(sel);
+  if(letter){label(letter.from);if(letter.to!==sel)label(letter.to)}
+  // centre text
+  if(sel!==null){
+    const reach=dist.filter(d=>d>0),avg=reach.reduce((a,b)=>a+b,0)/Math.max(1,reach.length);
+    el('text',{x:CX,y:CY-6,class:'centre1'},gT).textContent=NAMES[sel];
+    el('text',{x:CX,y:CY+22,class:'centre2'},gT).textContent=`${fmt(avg)} away on average · ${max} at most`;
+  } else if(!letter){
+    el('text',{x:CX,y:CY-6,class:'centre1'},gT).textContent=fmt(M.L);
+    el('text',{x:CX,y:CY+22,class:'centre2'},gT).textContent='handshakes between two people, on average';
+  }
+  if(dragPath)el('path',{d:dragPath,class:'e-drag'},gT);
+  stats();chart();hist(dist,max);
+  document.getElementById('bUndo').disabled=!undoStack.length;
+}
+function stats(){
+  const set=(id,v,w)=>{const e=document.getElementById(id);e.querySelector('b').textContent=v;e.querySelector('.was').textContent=w};
+  set('sL',fmt(M.L),M.S?`village: ${fmt(base.L)}`:'handshakes');
+  set('sD',M.cut?'cut off':M.D,M.S?`village: ${base.D}`:'handshakes');
+  set('sC',Math.round(M.C*100)+'%',M.S?`village: ${Math.round(base.C*100)}%`:'of your friends’ pairs');
+  set('sS',M.S,best!==null?`under 4 with ${best}: your best`:'get the average under 4');
+}
+function chart(){
+  const c=document.getElementById('chart');c.textContent='';const E=(t,a)=>el(t,a,c);
+  const x0=40,x1=405,y0=200,y1=14,maxS=Math.max(10,...history.map(h=>h.S));
+  const X=s=>x0+(x1-x0)*s/maxS,Y=v=>y0-(y0-y1)*Math.min(1.05,v);
+  for(const v of [0,.25,.5,.75,1]){E('line',{x1:x0,x2:x1,y1:Y(v),y2:Y(v),class:'ax'});E('text',{x:x0-6,y:Y(v)+4,class:'axt','text-anchor':'end'}).textContent=Math.round(v*100)+'%'}
+  const step=maxS<=12?2:maxS<=30?5:10;
+  for(let s=0;s<=maxS;s+=step)E('text',{x:X(s),y:y0+16,class:'axt','text-anchor':'middle'}).textContent=s;
+  E('text',{x:(x0+x1)/2,y:y0+30,class:'axt','text-anchor':'middle'}).textContent='long-distance friendships';
+  const ser=(k,col)=>{const pts=history.map(h=>[X(h.S),Y(h[k]/base[k])]);if(pts.length>1)E('polyline',{points:pts.map(p=>p.join(',')).join(' '),style:`fill:none;stroke:${col};stroke-width:2.5;stroke-linejoin:round`});pts.forEach((p,i)=>E('circle',{cx:p[0],cy:p[1],r:i===pts.length-1?5:3,style:`fill:${col}`}));
+    const l=pts[pts.length-1];E('text',{x:Math.min(l[0]+8,x1-4),y:l[1]+(k==='L'?16:-9),class:'lab','text-anchor':l[0]>x1-60?'end':'start',style:`fill:${col}`}).textContent=Math.round(history[history.length-1][k]/base[k]*100)+'%'};
+  ser('C','var(--navy)');ser('L','var(--red)');
+}
+function hist(dist,max){
+  const c=document.getElementById('hist');c.textContent='';const E=(t,a)=>el(t,a,c);
+  let data,title,sub;
+  if(dist){data=[];dist.forEach((d,i)=>{if(i!==sel&&d>0)data[d]=(data[d]||0)+1});data=[...data].map(v=>v||0);title=`How far is ${NAMES[sel]}?`;sub=`People at each distance from ${NAMES[sel]}, coloured as on the ring.`}
+  else{data=M.hist;title='How far is everyone?';sub=`All ${N*(N-1)/2} pairs, by the length of their shortest chain.`}
+  document.getElementById('hTitle').textContent=title;document.getElementById('hSub').textContent=sub;
+  const n=Math.max(data.length-1,1),top=Math.max(1,...data),x0=30,x1=310,y0=196,y1=16,bw=(x1-x0)/n;
+  E('line',{x1:x0,x2:x1,y1:y0,y2:y0,class:'ax'});
+  E('text',{x:x0-4,y:y1+8,class:'axt','text-anchor':'end'}).textContent=top;
+  for(let d=1;d<data.length;d++){const h=(y0-y1)*data[d]/top,x=x0+(d-1)*bw;
+    E('rect',{x:x+1.5,y:y0-h,width:Math.max(1,bw-3),height:h,rx:2,style:`fill:${dist?distColour(d,max):'var(--red)'}`});
+    if(n<=20||d%2===1)E('text',{x:x+bw/2,y:y0+16,class:'axt','text-anchor':'middle'}).textContent=d}
+  E('text',{x:(x0+x1)/2,y:y0+30,class:'axt','text-anchor':'middle'}).textContent='handshakes apart';
+}
+
+// pointer: tap selects, drag introduces
+function svgPt(e){const r=svg.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]}
+function nearest(p,tol){let bi=-1,bd=tol*tol;for(let i=0;i<N;i++){const dx=pos[i][0]-p[0],dy=pos[i][1]-p[1],d=dx*dx+dy*dy;if(d<bd){bd=d;bi=i}}return bi}
+let down=null;
+svg.addEventListener('pointerdown',e=>{const p=svgPt(e);const tol=svg.getBoundingClientRect().width<500?30:20;const i=nearest(p,tol);down={i,p,moved:false};if(i>=0){svg.setPointerCapture(e.pointerId);e.preventDefault()}});
+svg.addEventListener('pointermove',e=>{if(!down||down.i<0)return;const p=svgPt(e);if(Math.hypot(p[0]-down.p[0],p[1]-down.p[1])>12)down.moved=true;if(down.moved){const [x,y]=pos[down.i];dragPath=`M${x} ${y}L${p[0]} ${p[1]}`;render()}});
+svg.addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;dragPath=null;
+  if(d.i<0){if(sel!==null||letter){sel=null;letter=null;cancelAnimationFrame(anim);render()}return}
+  if(!d.moved){sel=sel===d.i?null:d.i;letter=null;cancelAnimationFrame(anim);if(sel!==null)say(`${NAMES[sel]}: the numbers are handshakes from them. Tap them again to go back.`);render();return}
+  const tol=svg.getBoundingClientRect().width<500?30:22;const j=nearest(svgPt(e),tol);
+  if(j<0||j===d.i){say('Let go on another person to introduce them.');render();return}
+  addEdge(d.i,j);});
+svg.addEventListener('pointercancel',()=>{down=null;dragPath=null;render()});
+
+document.getElementById('bRand').onclick=()=>{if(rewired){village();rewired=false;history=[{S:0,L:base.L,C:base.C}];recompute(false)}const p=randomPair();if(p)addEdge(p[0],p[1])};
+document.getElementById('bUndo').onclick=undo;
+document.getElementById('bRewire').onclick=()=>rewire(0.1);
+document.getElementById('bReset').onclick=()=>{reset();sel=null;cancelAnimationFrame(anim);say('Back to the village: everyone knows only their four nearest neighbours.');render()};
+document.getElementById('bLetter').onclick=postLetter;
+
+reset();say('Everyone knows only their four nearest neighbours. Drag a line across the ring to introduce two people.');render();
+
+window.__foaf={
+  get state(){return{n:N,edges:edges().length,shortcuts:M.S,avg:+M.L.toFixed(3),diameter:M.D,clustering:+M.C.toFixed(3),cut:M.cut,selected:sel,rewired,history:history.length,
+    letter:letter?{from:letter.from,to:letter.to,hops:letter.hops,best:letter.best,lost:letter.lost,done:letter.shown>=letter.path.length-1}:null,msg:lastMsg}},
+  pos:i=>pos[i]
+};
+})();
+</script>
+</body></html>
