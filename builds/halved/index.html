@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Halved</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Kumbh+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Halved: a picture round of fruit and vegetables cut straight through.
+   VOICE everyday, a pub-quiz picture round with a greengrocer's knowledge
+   IDEA a kitchen marble slab with one fresh half laid on a white tile, named from its cut face
+   PICTURE the cross-section, drawn in code, first in black and white, then in colour
+   COLOUR white marble with grey veins (nero marble at night), blackcurrant ink and accent, kiwi green for right, tomato red for wrong
+   TYPE Titan One display + Kumbh Sans
+   LAYOUT laptop: tile left, stages, options and verdict right; phone: title, tile, options, actions */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f1ed,#141316);--ink:light-dark(#2a1230,#f1e7f1);--ink2:light-dark(#6a5870,#b9a9bd);
+  --tile:light-dark(#ffffff,#221f25);--tile2:light-dark(#f7f4f6,#2b2730);--line:light-dark(#ddd3dc,#3b3540);
+  --acc:light-dark(#6e1d55,#e48ac4);--acc-ink:light-dark(#ffffff,#1a0b16);
+  --ok:light-dark(#3f7a12,#9fd560);--okbg:light-dark(#e8f3d6,#24351a);--no:light-dark(#b8321f,#ff8a73);--nobg:light-dark(#fbe4df,#3a1d19);
+  --veins:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='700' viewBox='0 0 900 700'%3E%3Cg fill='none' stroke='%23a9a2a8' stroke-linecap='round'%3E%3Cpath d='M-20 120 C120 90 180 210 300 180 S470 60 560 140 S760 300 930 240' stroke-width='1.4' opacity='.45'/%3E%3Cpath d='M300 180 C330 260 280 330 340 420 S300 600 380 720' stroke-width='.9' opacity='.35'/%3E%3Cpath d='M-30 520 C90 470 200 560 330 500 S560 430 640 520 S820 640 940 600' stroke-width='1.2' opacity='.4'/%3E%3Cpath d='M640 520 C660 440 740 400 760 300' stroke-width='.7' opacity='.35'/%3E%3Cpath d='M120 -20 C140 60 90 120 130 200' stroke-width='.6' opacity='.3'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--veins:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='700' viewBox='0 0 900 700'%3E%3Cg fill='none' stroke='%23d8d2dc' stroke-linecap='round'%3E%3Cpath d='M-20 120 C120 90 180 210 300 180 S470 60 560 140 S760 300 930 240' stroke-width='1.4' opacity='.2'/%3E%3Cpath d='M300 180 C330 260 280 330 340 420 S300 600 380 720' stroke-width='.9' opacity='.16'/%3E%3Cpath d='M-30 520 C90 470 200 560 330 500 S560 430 640 520 S820 640 940 600' stroke-width='1.2' opacity='.2'/%3E%3Cpath d='M640 520 C660 440 740 400 760 300' stroke-width='.7' opacity='.15'/%3E%3C/g%3E%3C/svg%3E")}}
+:root[data-theme=dark]{--veins:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='700' viewBox='0 0 900 700'%3E%3Cg fill='none' stroke='%23d8d2dc' stroke-linecap='round'%3E%3Cpath d='M-20 120 C120 90 180 210 300 180 S470 60 560 140 S760 300 930 240' stroke-width='1.4' opacity='.2'/%3E%3Cpath d='M300 180 C330 260 280 330 340 420 S300 600 380 720' stroke-width='.9' opacity='.16'/%3E%3Cpath d='M-30 520 C90 470 200 560 330 500 S560 430 640 520 S820 640 940 600' stroke-width='1.2' opacity='.2'/%3E%3Cpath d='M640 520 C660 440 740 400 760 300' stroke-width='.7' opacity='.15'/%3E%3C/g%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg) var(--veins);background-size:900px 700px;color:var(--ink);font:16px/1.55 'Kumbh Sans',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{padding-bottom:0}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px}
+h1{font:400 clamp(44px,7vw,72px)/1 'Titan One','Arial Black',sans-serif;letter-spacing:-.01em;margin:0;color:var(--acc)}
+.lede{margin:6px 0 0;max-width:60ch;color:var(--ink2);font-size:17px}
+.tally{display:flex;gap:10px}
+.tally div{background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:8px 14px;text-align:center;min-width:76px}
+.tally span{display:block;font:400 28px/1.1 'Titan One',sans-serif;font-variant-numeric:tabular-nums}
+.tally small{font-size:13px;color:var(--ink2)}
+.game{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+.board{background:var(--tile);border:1px solid var(--line);border-radius:22px;padding:clamp(10px,2vw,22px);box-shadow:0 2px 0 var(--line)}
+.cut{aspect-ratio:1;width:100%;max-width:min(540px,calc(100svh - 320px));margin:0 auto;position:relative}
+.cut svg{position:absolute;inset:0;width:100%;height:100%;transition:filter .7s ease}
+.cut.grey svg{filter:grayscale(1) contrast(1.08)}
+.cut.fresh svg{animation:lay .5s ease-out}
+@keyframes lay{from{transform:scale(.93) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.cut svg{transition:none}.cut.fresh svg{animation:none}}
+.cap{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink2);margin-top:8px}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.stg{border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--tile);font-size:14px;line-height:1.25;color:var(--ink2)}
+.stg b{display:block;font:400 22px/1.1 'Titan One',sans-serif;color:var(--ink2)}
+.stg.on{border-color:var(--acc);background:var(--acc);color:var(--acc-ink)}
+.stg.on b{color:var(--acc-ink)}
+.stg.gone{opacity:.45;text-decoration:line-through}
+.clue{min-height:3.1em;margin:0 0 14px;font-size:17px}
+.clue em{font-style:normal;color:var(--ink2)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{min-height:56px;border-radius:14px;border:2px solid var(--ink);background:var(--tile);font-weight:700;font-size:17px;padding:8px 12px;text-align:left;display:flex;gap:10px;align-items:center;transition:transform .08s}
+.opt kbd{font:700 13px 'Kumbh Sans',sans-serif;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink2)}
+.opt:hover:not(:disabled){transform:translateY(-1px);background:var(--tile2)}
+.opt:focus-visible,.act:focus-visible,.go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt.struck{border-color:var(--no);background:var(--nobg);color:var(--no);text-decoration:line-through}
+.opt.right{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.act{border:1px solid var(--line);background:var(--tile);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:600;min-height:44px}
+.act:disabled{opacity:.45;cursor:default}
+.trail{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:16px 0 0}
+.trail li{width:34px;height:34px;border-radius:50%;border:1.5px dashed var(--line);display:grid;place-items:center;font:400 15px 'Titan One',sans-serif;color:var(--ink2)}
+.trail li.now{border:2px solid var(--acc);color:var(--acc)}
+.trail li.p3,.trail li.p2,.trail li.p1{border:0;background:var(--okbg);color:var(--ok)}
+.trail li.p0{border:0;background:var(--nobg);color:var(--no)}
+.result{margin-top:16px;border-radius:18px;padding:16px 18px;background:var(--tile);border:2px solid var(--ok)}
+.result.miss{border-color:var(--no)}
+.result h2{font:400 30px/1.1 'Titan One',sans-serif;margin:0 0 2px}
+.result .pts{font-weight:800;color:var(--ok)}
+.result.miss .pts{color:var(--no)}
+.result p{margin:8px 0 12px}
+.go{background:var(--acc);color:var(--acc-ink);border:0;border-radius:999px;padding:11px 22px;font-weight:800;font-size:16px;min-height:46px}
+.end{background:var(--tile);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,32px)}
+.end h2{font:400 clamp(30px,5vw,46px)/1.05 'Titan One',sans-serif;margin:0;color:var(--acc)}
+.end .sum{font-size:18px;margin:8px 0 18px}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.th{background:var(--tile2);border-radius:14px;padding:8px;text-align:center;font-size:14px}
+.th svg{width:100%;aspect-ratio:1;display:block}
+.th b{display:block;font-size:15px}
+.th span{color:var(--ink2)}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.5vw,32px)}
+.notes h3{font:400 22px/1.15 'Titan One',sans-serif;margin:0 0 6px;color:var(--acc)}
+.notes p{margin:0;color:var(--ink2)}
+.foot{font-size:14px;color:var(--ink2);padding-top:0}.foot p{margin:0 auto}
+@media (max-width:820px){.game{grid-template-columns:minmax(0,1fr)}.cut{max-width:min(100%,36svh)}.board{padding:8px 10px}.notes{grid-template-columns:minmax(0,1fr)}.thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.head{gap:10px 12px}h1{font-size:40px}.tally{gap:5px}.tally div{min-width:0;padding:4px 9px}.tally span{font-size:20px}.tally small{font-size:12.5px}.lede{font-size:15px}.lede{font-size:16px}.opt{font-size:16px;min-height:52px}.stg{font-size:13px;padding:5px 8px}}
+</style>
+</head><body>
+<header class="band top"><div class="wrap">
+  <div class="head"><h1>Halved</h1>
+  <div class="tally" aria-live="polite"><div><span id="rnd">1</span><small>of 8</small></div><div><span id="pts">0</span><small>points</small></div><div><span id="best">–</span><small>best of 24</small></div></div></div>
+  <p class="lede">Twenty fruit and vegetables, cut straight through. Name each one from its cut face: 3 points in black and white, 2 once you see the colour, 1 with a clue.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="game" id="game">
+    <section class="board" aria-label="The cut face">
+      <div class="cut grey" id="cut"></div>
+      <div class="cap"><span id="capL">Shown in black and white</span><span id="capR">Cut across</span></div>
+    </section>
+    <section>
+      <div class="stages" id="stages">
+        <div class="stg"><b>3</b>Black and white</div>
+        <div class="stg"><b>2</b>In colour</div>
+        <div class="stg"><b>1</b>With a clue</div>
+      </div>
+      <p class="clue" id="clue"></p>
+      <div class="opts" id="opts"></div>
+      <div class="acts"><button class="act" id="colour">Show the colour</button><button class="act" id="hint">Give me the clue</button></div>
+      <ol class="trail" id="trail" aria-label="Points per fruit"></ol>
+      <div class="result" id="result" hidden>
+        <h2 id="rname"></h2><span class="pts" id="rpts"></span>
+        <p id="rfact"></p>
+        <button class="go" id="next">Next one</button>
+      </div>
+    </section>
+  </div>
+  <section class="end" id="end" hidden>
+    <h2 id="endTitle"></h2>
+    <p class="sum" id="endSum"></p>
+    <div class="thumbs" id="thumbs"></div>
+    <button class="go" id="again">Cut eight more</button>
+  </section>
+</div></main>
+
+<section class="band"><div class="wrap notes">
+  <div><h3>The segments are leaves</h3><p>An orange's wedges, an apple's star and a tomato's jelly chambers are all carpels: the folded leaves a flower makes to hold its seeds. Count them and you know how the flower was built.</p></div>
+  <div><h3>Not all rings are years</h3><p>An onion's rings are leaves wrapped round each other. A beetroot's rings are bands of plumbing laid down as the root swells, and a carrot has just two: a pale water-carrying core inside a sweeter sugar store.</p></div>
+  <div><h3>Some aren't one fruit</h3><p>A fig is a hollow stem lined with hundreds of tiny flowers, and every jewel in a pomegranate is a separate seed in its own juicy coat. Both are cut across a crowd.</p></div>
+</div></section>
+<div class="band foot"><p class="wrap">Every cut face is drawn in code from its real anatomy. Keys 1 to 4 pick an answer; C shows the colour, H gives the clue.</p></div>
+
+<script>
+{
+const TAU=Math.PI*2;
+const f=n=>Math.round(n*10)/10;
+function rng(seed){let s=Math.abs(seed|0)%2147483647;if(!s)s=1234567;return()=>(s=s*16807%2147483647)/2147483647;}
+function hash(t){let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)+1;}
+const pol=(r,a)=>[r*Math.cos(a),r*Math.sin(a)];
+function smooth(p){const n=p.length,z=p[n-1];let d=`M${f((z[0]+p[0][0])/2)} ${f((z[1]+p[0][1])/2)}`;for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];d+=`Q${f(a[0])} ${f(a[1])} ${f((a[0]+b[0])/2)} ${f((a[1]+b[1])/2)}`;}return d+'Z';}
+function radial(rf,n=120,sx=1,sy=1,cx=0,cy=0){const p=[];for(let i=0;i<n;i++){const a=i/n*TAU,r=rf(a);p.push([cx+r*Math.cos(a)*sx,cy+r*Math.sin(a)*sy]);}return smooth(p);}
+const C=(r,fill,x='')=>`<circle r="${f(r)}" fill="${fill}" ${x}/>`;
+const Cx=(cx,cy,r,fill,x='')=>`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="${fill}" ${x}/>`;
+const E=(cx,cy,rx,ry,rot,fill,x='')=>`<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" transform="rotate(${f(rot)} ${f(cx)} ${f(cy)})" fill="${fill}" ${x}/>`;
+const P=(d,fill,x='')=>`<path d="${d}" fill="${fill}" ${x}/>`;
+const L=(a,b,stroke,w,x='')=>`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" ${x}/>`;
+const deg=a=>a*180/Math.PI;
+// a plump segment between two radii, with a membrane gap g (px) on each side
+function seg(r0,r1,a0,a1,g){const am=(a0+a1)/2,p=[pol(r0,am)];
+  for(const t of[.2,.5,.85])p.push(pol(r0+(r1-r0)*t,a1-g/(r0+(r1-r0)*t)));
+  for(let k=0;k<=5;k++){const a=a1-g/r1-(a1-a0-2*g/r1)*k/5;p.push(pol(r1,a));}
+  for(const t of[.85,.5,.2])p.push(pol(r0+(r1-r0)*t,a0+g/(r0+(r1-r0)*t)));return smooth(p);}
+function inSeg(R,r0,r1,a0,a1,g){const r=r0+(r1-r0)*(.15+.8*R());const m=(g+3)/r;return[r,a0+m+(a1-a0-2*m)*R()];}
+function scatter(R,n,rmax,minD,ok=()=>true){const pts=[];let tries=0;while(pts.length<n&&tries<n*60){tries++;const r=rmax*Math.sqrt(R()),a=R()*TAU,p=pol(r,a);if(!ok(p))continue;if(pts.every(q=>(q[0]-p[0])**2+(q[1]-p[1])**2>minD*minD))pts.push(p);}return pts;}
+
+function pear(sc,top,bot,W,cy){const p=[],n=60;for(let side of[1,-1])for(let i=0;i<=n;i++){const u=side>0?i/n:1-i/n;if((i===0||i===n)&&side<0)continue;const w=W*Math.pow(u,.5)*Math.pow(1-u,.45);const y=top+(bot-top)*u;p.push([side*w*sc,cy+(y-cy)*sc]);}return smooth(p);}
+function citrus(R,o){let s=C(o.r,o.peel);
+  for(let i=0;i<70;i++){const[x,y]=pol(o.r-o.pt*(.25+.5*R()),R()*TAU);s+=Cx(x,y,.7+R()*.7,o.gland,'opacity=".6"');}
+  s+=C(o.r-o.pt,o.pith);const r1=o.r-o.pt-o.ht,r0=7,rot=R()*TAU;const cuts=[0];
+  for(let i=1;i<o.n;i++)cuts.push(i/o.n*TAU+(R()-.5)*.12);cuts.push(TAU);
+  for(let i=0;i<o.n;i++){const a0=cuts[i]+rot,a1=cuts[i+1]+rot;s+=P(seg(r0,r1,a0,a1,1.4),o.flesh);
+    for(let k=0;k<26;k++){const[r,a]=inSeg(R,r0+4,r1-3,a0,a1,1.4);const[x,y]=pol(r,a);s+=E(x,y,2.6+R()*2.2,1+R()*.6,deg(a),o.ves,'opacity=".55"');}}
+  s+=P(radial(a=>6+R()*2.5,12),o.pith);
+  for(let i=0;i<o.seeds;i++){const a=rot+((i*3)%o.n+.5)/o.n*TAU;const[x,y]=pol(15+R()*8,a);s+=E(x,y,5.5,2.8,deg(a),'#f2ead0','stroke="#c9b98a" stroke-width=".8"');}
+  return s;}
+
+const FRUIT=[
+{id:'kiwi',name:'Kiwi',fam:'seedy',clue:'Brown and furry outside, and named after a bird.',fact:'The white core is the columella. The tiny black seeds sit in a ring of jelly chambers around it, one ring per fruit, hundreds of seeds in all.',draw(R){
+  let s=E(0,0,90,82,0,'#6c4b29')+E(0,0,86,78,0,'#79a81c')+E(0,0,58,52,0,'#9cc63a');
+  for(let i=0;i<110;i++){const a=i/110*TAU+R()*.03;s+=L([28*Math.cos(a),25*Math.sin(a)],[(76-R()*16)*Math.cos(a),(68-R()*14)*Math.sin(a)],'#c8e27a',.8,'opacity=".55"');}
+  for(let i=0;i<74;i++){const a=i/74*TAU+R()*.04,r=37+R()*9;s+=E(r*Math.cos(a),r*.92*Math.sin(a),3.4,1.6,deg(a),'#1a130b');}
+  s+=E(0,0,24,20,0,'#eef0c6');for(let i=0;i<14;i++){const a=i/14*TAU;s+=L([0,0],[20*Math.cos(a),16*Math.sin(a)],'#dfe5a8',1);}return s;}},
+{id:'orange',name:'Orange',fam:'citrus',clue:'The colour was named after it, not the other way round.',fact:'Each wedge is a carpel packed with juice sacs called vesicles. The white pith is the albedo; the oily coloured skin is the flavedo.',draw:R=>citrus(R,{r:86,peel:'#ec7f0e',gland:'#c96506',pith:'#fbe7c6',flesh:'#f59a22',ves:'#ffc061',n:11,pt:5,ht:5,seeds:2})},
+{id:'lemon',name:'Lemon',fam:'citrus',clue:'Sour and yellow, and squeezed over pancakes.',fact:'Lemons usually have eight to ten segments and a thick white pith. The dots in the yellow rim are oil glands, which is why zest smells so strong.',draw:R=>citrus(R,{r:80,peel:'#f1cf17',gland:'#c9a90a',pith:'#fbf4d8',flesh:'#f6e374',ves:'#fff5b3',n:9,pt:4,ht:9,seeds:4})},
+{id:'lime',k:1.18,name:'Lime',fam:'citrus',clue:'Small, green and sour; it goes in the neck of the bottle.',fact:'The Persian lime, the usual shop kind, is seedless. Its thin skin hugs the flesh with hardly any pith at all.',draw:R=>citrus(R,{r:72,peel:'#3f7d17',gland:'#2b5e0b',pith:'#e9f0c8',flesh:'#bcd65a',ves:'#e2f09a',n:10,pt:3,ht:3,seeds:0})},
+{id:'grapefruit',name:'Pink grapefruit',fam:'citrus',clue:'Bigger than an orange; eaten in halves at breakfast with a serrated spoon.',fact:'It began as a chance cross of pomelo and sweet orange in Barbados in the 1700s. The pink comes from lycopene, the same pigment as in tomatoes.',draw:R=>citrus(R,{r:92,peel:'#efb24b',gland:'#c98a2a',pith:'#fbe8cf',flesh:'#ee6e66',ves:'#ffa79c',n:13,pt:5,ht:8,seeds:1})},
+{id:'tomato',k:1.05,name:'Tomato',fam:'chamber',clue:'Botanically a fruit, cooked as a vegetable, and the start of most pasta sauces.',fact:'The jelly-filled chambers are locules, divided by walls called septa. Cherry tomatoes usually have two; big beefsteaks can have ten or more.',draw(R){
+  let s=C(84,'#b5150e')+C(81,'#dd3a2b');const rot=R()*TAU,n=4;
+  for(let i=0;i<24;i++){const[x,y]=pol(72,i/24*TAU);s+=Cx(x,y,1.6,'#f27e6c');}
+  for(let i=0;i<n;i++){const a0=rot+i/n*TAU,a1=a0+TAU/n;s+=P(seg(24,64,a0,a1,7),'#e5b343');
+    for(let k=0;k<11;k++){const a=a0+.35+(a1-a0-.7)*R(),r=30+R()*16;const[x,y]=pol(r,a);s+=E(x,y,4.2,2.6,deg(a)+R()*40,'#f6e4a3','stroke="#c7892b" stroke-width=".8"');}}
+  s+=P(radial(a=>22+3*Math.cos(n*(a-rot-Math.PI/4)),60),'#ee5d4c');return s;}},
+{id:'pepper',name:'Green pepper',fam:'chamber',clue:'Hollow and crunchy, and sold in traffic-light packs.',fact:'The seeds hang from a pale central placenta. Green peppers are just unripe: left on the plant most turn red, yellow or orange.',draw(R){
+  const rot=R()*TAU,rf=a=>78+8*Math.cos(4*(a-rot));let s=P(radial(rf),'#2b7420')+P(radial(a=>rf(a)-9),'#eef3dd')+P(radial(a=>rf(a)-13),'#f6f8ec');
+  for(let i=0;i<4;i++){const a=rot+(i+.5)/4*TAU;s+=L(pol(rf(a)-11,a),pol(20,a),'#e3ecc6',5);}
+  s+=P(radial(a=>22+R()*3,20),'#efeac8');for(let i=0;i<26;i++){const r=6+R()*19,a=R()*TAU;const[x,y]=pol(r,a);s+=Cx(x,y,3.6,'#f6eab2','stroke="#cbb873" stroke-width=".8"');}return s;}},
+{id:'cucumber',k:1.2,name:'Cucumber',fam:'chamber',clue:'Long, green and mostly water; sliced thin into sandwiches.',fact:'The three-armed seed pattern shows it grew from three fused carpels, just like a melon or a courgette.',draw(R){
+  const rot=R()*TAU;let s=C(74,'#1e481b')+C(71,'#4c8a2d')+C(68,'#cfe39c')+C(50,'#dcecb2');
+  s+=P(radial(a=>30+9*Math.cos(3*(a-rot)),90),'#eaf3cc');
+  for(let k=0;k<3;k++){const a=rot+k/3*TAU;for(const o of[-.32,.32])for(const r of[15,24,33]){const b=a+o*14/r;const[x,y]=pol(r,b);s+=E(x,y,4.6,2.1,deg(b),'#fbf8e2','stroke="#b5c78a" stroke-width=".8"');}
+    s+=L([0,0],pol(34,a),'#d3e3a8',2);}return s;}},
+{id:'okra',k:1.2,name:'Okra',fam:'star',clue:'Green pods also called ladies’ fingers; the thickener in gumbo.',fact:'Cut across, okra shows five chambers, each with a row of round seeds. The slime is mucilage, which is why it thickens a stew.',draw(R){
+  const rot=R()*TAU,rf=a=>70*(1+.1*Math.cos(5*(a-rot)));let s=P(radial(rf),'#3c7a20')+P(radial(a=>rf(a)-5),'#d3e6a6');
+  for(let k=0;k<5;k++){const a=rot+k/5*TAU;const[x,y]=pol(36,a);s+=Cx(x,y,15,'#eaf2d0')+Cx(x,y,10,'#a3c262','stroke="#6f9640" stroke-width="1.2"')+Cx(x-3,y-3,3,'#d8e8ae');s+=L([0,0],pol(52,a+TAU/10),'#c2d98e',2);}return s;}},
+{id:'starfruit',k:1.05,name:'Starfruit',fam:'star',clue:'Waxy, yellow and ridged; every slice is a star.',fact:'The five ridges of the carambola each hold a chamber, and the brown seeds sit near the centre of the star.',draw(R){
+  const rot=R()*TAU,rf=a=>46+40*Math.pow(.5+.5*Math.cos(5*(a-rot)),1.5);let s=P(radial(rf,200),'#cf9a10')+P(radial(a=>rf(a)-3.5,200),'#f3cf35')+P(radial(a=>(rf(a)-3.5)*.72,200),'#f6dc63');
+  for(let k=0;k<5;k++){const a=rot+k/5*TAU;s+=L(pol(10,a),pol(78,a),'#fbe999',1.4);const[x,y]=pol(19,a);s+=E(x,y,6,3,deg(a),'#7c4d1d');}
+  s+=P(radial(a=>8+5*Math.pow(.5+.5*Math.cos(5*(a-rot)),2),60),'#e9c23e');return s;}},
+{id:'apple',k:1.06,name:'Apple',fam:'star',clue:'One a day keeps the doctor away.',fact:'Cut across the core, an apple shows a five-pointed star of carpels, each holding up to two pips. The faint dotted ring is its vascular bundles.',draw(R){
+  const rot=R()*TAU;let s=P(radial(a=>82+2.5*Math.sin(5*a+1)+1.5*Math.cos(3*a),90),'#b51b23')+P(radial(a=>79+2.5*Math.sin(5*a+1)+1.5*Math.cos(3*a),90),'#f6edc8');
+  s+=C(47,'none','stroke="#e3d6a2" stroke-width="1.3" stroke-dasharray="2 4"');
+  for(let k=0;k<10;k++){const[x,y]=pol(47,rot+k/10*TAU);s+=Cx(x,y,2.2,'#d5c487');}
+  for(let k=0;k<5;k++){const a=rot+k/5*TAU;const[x,y]=pol(19,a);s+=E(x,y,14,5.5,deg(a),'#ebdfaa','stroke="#cbb87c" stroke-width="1"')+E(x+2*Math.cos(a),y+2*Math.sin(a),6.5,3.2,deg(a),'#4a2812');}return s;}},
+{id:'pomegranate',name:'Pomegranate',fam:'seedy',clue:'A leathery red globe with a little crown; Persephone ate its seeds.',fact:'Each jewel is an aril: one seed in a juice-filled coat, several hundred to a fruit. The bitter cream membranes split it into chambers.',draw(R){
+  const ph=R()*TAU;let s=P(radial(a=>87+3*Math.sin(5*a+ph)),'#94202a')+P(radial(a=>83+3*Math.sin(5*a+ph)),'#b8343b')+C(76,'#f1ddb0');
+  const mem=[];for(let k=0;k<6;k++){const a=ph+k/6*TAU+(R()-.5)*.3;mem.push(a);s+=L(pol(6,a),pol(74,a+.12),'#f8e8c2',4);}
+  const ok=p=>mem.every(a=>{const b=a+.06,ux=Math.cos(b),uy=Math.sin(b),t=p[0]*ux+p[1]*uy;return t<0||Math.abs(p[0]*uy-p[1]*ux)>7.5;});
+  for(const[x,y]of scatter(R,170,70,11.2,ok)){const r=R()*180;s+=E(x,y,6.2,5.1,r,'#c0102d')+E(x-1.4,y-1.6,2.6,1.6,r,'#f0707e','opacity=".75"')+Cx(x+.8,y+.8,1.4,'#f5d9c4');}return s;}},
+{id:'avocado',name:'Avocado',fam:'stone',clue:'Ripe when it gives a little; mashed into guacamole.',cut:'Cut lengthways',fact:'Botanically a berry with a single huge seed. The flesh shades from green at the skin to buttery yellow at the stone.',draw(R,u){
+  let s=`<defs><radialGradient id="av${u}" cx="0" cy="22" r="96" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#ece88f"/><stop offset=".75" stop-color="#b3cc4f"/><stop offset="1" stop-color="#5c8a22"/></radialGradient></defs>`;
+  s+=P(pear(1,-92,90,112,20),'#253514')+P(pear(.95,-92,90,112,20),`url(#av${u})`);
+  s+=E(0,34,34,38,0,'#f3eca6')+E(0,34,30,34,0,'#7e4a22')+E(-7,25,12,16,-15,'#a0683a','opacity=".8"')+E(-10,19,4,6,-15,'#c89466','opacity=".6"');return s;}},
+{id:'onion',k:1.03,name:'Red onion',fam:'ring',clue:'Layers that make you cry when you cut them.',fact:'Every ring is a leaf base, swollen with stored food and wrapped around the next. A red onion keeps its colour in the thin skin of each layer.',draw(R){
+  let s='';for(let i=0;i<10;i++){const r=86-i*8.1;s+=E(i*.9,i*.5,r,r*.95,0,i?'#f6e6ee':'#5c1631',`stroke="${i?'#8c2357':'#3e0d21'}" stroke-width="${i?Math.max(1.2,3.6-i*.25):3}"`);}
+  s+=E(9,4.6,6,4.5,30,'#f6e6ee','stroke="#8c2357" stroke-width="1.2"')+E(14,7.5,3,2.4,0,'#e9c9d9');return s;}},
+{id:'beetroot',k:1.08,name:'Beetroot',fam:'ring',clue:'An earthy root that stains your fingers and the chopping board.',fact:'The rings are bands of vascular tissue laid down as the root swells, alternating dark and pale. The red is betanin, a pigment so strong it was once used as a dye.',draw(R){
+  let s=P(radial(a=>80+2*Math.sin(3*a)+R()*1.2,80),'#3a0d1d');for(let i=0;i<9;i++){const r=76-i*8.2;s+=E(i*.4,0,r,r*.97,0,i%2?'#a91a52':'#7c0d3b');}
+  for(let i=0;i<40;i++){const a=i/40*TAU;s+=L(pol(6,a),pol(74,a),'#c84a7a',.6,'opacity=".35"');}return s+E(3,0,6,5,0,'#c33a6d');}},
+{id:'carrot',k:1.38,name:'Carrot',fam:'ring',clue:'An orange root said to help you see in the dark.',fact:'The pale centre is the xylem core, which carries water up. The deeper orange ring around it is phloem, where the sugar is stored.',draw(R){
+  let s=P(radial(a=>64+1.5*Math.sin(4*a),80),'#cc520a')+C(61,'#ee7716')+C(31,'#f6a33b','stroke="#f9c57a" stroke-width="2"');
+  for(let i=0;i<22;i++){const a=i/22*TAU;s+=L([0,0],pol(28,a),'#fac77e',1.2,'opacity=".8"');}
+  for(let i=0;i<44;i++){const a=i/44*TAU;s+=L(pol(34,a),pol(58,a),'#f59a3a',.8);}return s;}},
+{id:'banana',k:1.55,name:'Banana',fam:'ring',clue:'Yellow, curved, and peels in strips.',fact:'The brown specks in the middle are what is left of the seeds. The Cavendish banana is sterile and grown from cuttings, every one a clone.',draw(R){
+  const rot=R()*TAU,rf=a=>50*(1+.05*Math.cos(5*(a-rot)));let s=P(radial(a=>rf(a)+9),'#e3be1c','stroke="#9e830c" stroke-width="1.5"')+P(radial(a=>rf(a)+2),'#f2e4a4')+P(radial(rf),'#f7f0cb')+C(22,'#efe3ae');
+  for(let k=0;k<3;k++){const a=rot+k/3*TAU;s+=L([0,0],pol(15,a),'#ddc98a',3);for(const r of[6,10,13]){const[x,y]=pol(r,a+.35);s+=Cx(x,y,1.3,'#6a4820');}}return s;}},
+{id:'dragon',name:'Dragon fruit',fam:'seedy',clue:'Hot pink with green-tipped flaps; the fruit of a cactus.',fact:'Pitaya grows on a climbing cactus that flowers for a single night. The black specks are its tiny seeds, eaten with the flesh.',draw(R){
+  let s='';const ph=R()*TAU;for(let k=0;k<11;k++){const a=ph+k/11*TAU;const b=pol(79,a-.15),c=pol(79,a+.15),t=pol(99,a+.08),t2=pol(91,a+.06);s+=P(`M${f(b[0])} ${f(b[1])}Q${f(t[0])} ${f(t[1])} ${f(c[0])} ${f(c[1])}Z`,'#d81f6a')+P(`M${f(t2[0]*.98)} ${f(t2[1]*.98)}L${f(t[0])} ${f(t[1])}L${f(t2[0]*1.02+3*Math.cos(a+1.6))} ${f(t2[1]*1.02+3*Math.sin(a+1.6))}Z`,'#8dbd38');}
+  s+=P(radial(a=>82+2*Math.sin(7*a+ph)),'#d81f6a')+C(74,'#f8f5f1');for(const[x,y]of scatter(R,300,70,4.2))s+=E(x,y,1.7,1.1,R()*180,'#151015');return s;}},
+{id:'passion',k:1.06,name:'Passion fruit',fam:'seedy',clue:'A wrinkly purple shell; scoop out the tangy seeds with a spoon.',fact:'Each black seed sits in its own juice sac, an aril. The purple kind’s shell wrinkles as it ripens, so the ugly ones are the sweet ones.',draw(R){
+  let s=C(84,'#47193b');for(let i=0;i<40;i++){const[x,y]=pol(80+R()*2,R()*TAU);s+=Cx(x,y,1.2,'#7a3a68');}
+  s+=C(77,'#efe0c6')+C(71,'#e7cfa2')+C(67,'#f4b425');for(const[x,y]of scatter(R,80,61,11.5)){s+=Cx(x,y,6.8,'#f39c0c','opacity=".9"')+E(x,y,3.3,2.4,R()*180,'#1d1410');}return s;}},
+{id:'fig',name:'Fig',fam:'seedy',clue:'Soft, purple and pear-shaped; Adam and Eve wore its leaves.',cut:'Cut lengthways',fact:'A fig is a flower turned inside out: the strands are hundreds of tiny flowers lining a hollow, each leaving a crunchy seed.',draw(R,u){
+  let s=E(0,-88,4,9,0,'#5b3a1d')+P(pear(1,-84,82,118,14),'#4b1f3e')+P(pear(.95,-84,82,118,14),'#efe2c9')+`<clipPath id="fg${u}"><path d="${pear(.85,-84,82,118,14)}"/></clipPath>`+P(pear(.86,-84,82,118,14),'#c8324f')+`<g clip-path="url(#fg${u})">`;
+  const cav=a=>24+3*Math.sin(a);s+=P(radial(cav,80,1,1.15,0,26),'#eaa7a2');
+  for(let i=0;i<110;i++){const a=i/110*TAU+R()*.03,r0=cav(a),r1=r0+(18+R()*22)*(Math.sin(a)<0?1.5:1);const p0=[r0*Math.cos(a),26+r0*1.15*Math.sin(a)],p1=[r1*Math.cos(a),26+r1*1.15*Math.sin(a)];s+=L(p0,p1,'#f0bdb0',1,'opacity=".55"')+Cx(p0[0]+(p1[0]-p0[0])*.75,p0[1]+(p1[1]-p0[1])*.75,1.3,'#f7ebc8');}
+  s+='</g>'+E(0,79,3,4,0,'#efe2c9');return s;}}
+];
+const BY=Object.fromEntries(FRUIT.map(x=>[x.id,x]));
+let uid=0;
+function svg(fr,label){const R=rng(hash(fr.id)),u=++uid;return`<svg viewBox="-100 -100 200 200" role="img" aria-label="${label}"><g transform="scale(${fr.k||1})">${fr.draw(R,u)}</g></svg>`;}
+
+const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);
+let seed=+qs.get('seed')||((Date.now()%1e9)+1),games=0;
+const S={round:0,order:[],id:null,stage:0,options:[],struck:[],score:0,results:[],answered:false,done:false};
+let best=null;try{const b=localStorage.getItem('halved-best');if(b!==null)best=+b;}catch(e){}
+
+function shuffle(a,R){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newGame(){const R=rng(seed+games*7919);games++;S.order=shuffle(FRUIT.map(x=>x.id),R).slice(0,8);S.round=0;S.score=0;S.results=[];S.done=false;S.R=R;
+  $('end').hidden=true;$('game').hidden=false;startRound();}
+function startRound(){const fr=BY[S.order[S.round]],R=S.R;S.id=fr.id;S.stage=0;S.struck=[];S.answered=false;
+  const same=shuffle(FRUIT.filter(x=>x.fam===fr.fam&&x.id!==fr.id),R),rest=shuffle(FRUIT.filter(x=>x.fam!==fr.fam),R);
+  const dec=same.slice(0,2).concat(rest).slice(0,3);S.options=shuffle([fr,...dec].map(x=>x.id),R);
+  const cut=$('cut');cut.classList.remove('fresh');cut.innerHTML=svg(fr,'A mystery fruit or vegetable, cut open');void cut.offsetWidth;cut.classList.add('fresh');
+  $('capR').textContent=fr.cut||'Cut across';$('result').hidden=true;render();
+  if(S.round>0&&cut.getBoundingClientRect().top<0)cut.closest('.board').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
+function render(){const fr=BY[S.id];
+  $('rnd').textContent=Math.min(S.round+1,8);$('pts').textContent=S.score;$('best').textContent=best===null?'–':best;
+  $('cut').classList.toggle('grey',S.stage===0&&!S.answered);
+  $('capL').textContent=S.stage===0&&!S.answered?'Shown in black and white':'In colour';
+  [...$('stages').children].forEach((el,i)=>{el.classList.toggle('on',!S.answered&&i===S.stage);el.classList.toggle('gone',i<S.stage);});
+  $('clue').innerHTML=S.stage>=2||S.answered?`<b>Clue:</b> ${fr.clue}`:`<em>${S.stage===0?'Look at the pattern: rings, chambers, seeds, the thickness of the skin.':'Now you can see the colour. Still worth 2.'}</em>`;
+  $('opts').innerHTML=S.options.map((id,i)=>{const cls=S.struck.includes(id)?'struck':(S.answered&&id===S.id?'right':'');return`<button class="opt ${cls}" data-id="${id}" ${S.answered||S.struck.includes(id)?'disabled':''}><kbd>${i+1}</kbd>${BY[id].name}</button>`;}).join('');
+  $('trail').innerHTML=S.order.map((id,i)=>{const r=S.results[i];return r?`<li class="p${r.p}" title="${BY[r.id].name}">${r.p}</li>`:`<li class="${i===S.round?'now':''}">${i===S.round?'?':''}</li>`;}).join('');
+  $('colour').disabled=S.answered||S.stage>0;$('hint').disabled=S.answered||S.stage>1;}
+function advance(to){if(S.answered)return;S.stage=Math.max(S.stage,to);render();}
+function guess(id){if(S.answered||S.struck.includes(id)||!S.options.includes(id))return false;
+  if(id===S.id)return finish(3-S.stage);
+  S.struck.push(id);if(S.stage>=2)return finish(0);S.stage++;render();return false;}
+function finish(p){const fr=BY[S.id];S.answered=true;S.score+=p;S.results.push({id:S.id,p});render();
+  const r=$('result');r.hidden=false;r.classList.toggle('miss',p===0);$('rname').textContent=fr.name;
+  $('rpts').textContent=p===0?'No points this time':`+${p} point${p>1?'s':''}`;$('rfact').textContent=fr.fact;
+  $('next').textContent=S.round===7?'See your eight':'Next one';$('next').focus({preventScroll:true});return true;}
+function next(){if(!S.answered)return;if(S.round<7){S.round++;startRound();}else end();}
+function end(){S.done=true;if(best===null||S.score>best){best=S.score;try{localStorage.setItem('halved-best',best);}catch(e){}}
+  $('game').hidden=true;$('end').hidden=false;if($('end').getBoundingClientRect().top<0)$('end').scrollIntoView({block:'start'});$('pts').textContent=S.score;$('best').textContent=best;
+  const full=S.results.filter(r=>r.p===3).length;
+  $('endTitle').textContent=S.score>=20?'Sharp knife':S.score>=14?'Good eye':S.score>=8?'Getting the cut of it':'Back to the greengrocer';
+  $('endSum').textContent=`${S.score} of 24 points. ${full} named in black and white.`;
+  $('thumbs').innerHTML=S.results.map(r=>`<div class="th">${svg(BY[r.id],BY[r.id].name)}<b>${BY[r.id].name}</b><span>${r.p} point${r.p===1?'':'s'}</span></div>`).join('');}
+
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)guess(b.dataset.id);});
+$('colour').onclick=()=>advance(1);$('hint').onclick=()=>advance(2);$('next').onclick=next;$('again').onclick=newGame;
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
+  if(/^[1-4]$/.test(k)&&!S.answered&&!S.done){const id=S.options[+k-1];if(id)guess(id);}
+  else if(k==='c')advance(1);else if(k==='h')advance(2);
+  else if((k==='enter'||k===' ')&&S.answered&&!S.done&&document.activeElement===document.body){e.preventDefault();next();}});
+
+window.__halved={get state(){return JSON.parse(JSON.stringify({round:S.round,order:S.order,id:S.id,stage:S.stage,options:S.options,struck:S.struck,score:S.score,results:S.results,answered:S.answered,done:S.done,best}));},fruit:FRUIT.map(x=>x.id),draw:id=>BY[id]?svg(BY[id],BY[id].name):""};
+newGame();
+}
+</script>
+</body></html>

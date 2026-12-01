@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "halved",
+    title: "Halved",
+    date: "2026-12-01",
+    kind: "Quiz and trivia",
+    blurb: "A picture round of fruit and vegetables cut straight through. Each cut face starts in black and white for 3 points: count the segments, find the seed ring, judge the thickness of the peel. Show the colour and it's worth 2, take the clue and it's worth 1, and every wrong guess costs a step. Eight rounds from twenty halves, from lemon against lime to beetroot against red onion, each with a note on what the pattern really is.",
+    font: "'Titan One', 'Arial Black', sans-serif", fontWeight: 400, letterSpacing: "0",
+    bg: "#f3f1ed", fg: "#2a1230", accent: "#6e1d55", accent2: "#3f7a12", panel: "#ffffff",
+    why: "The two quizzes so far asked for a number and an order; I wanted a true picture round, and the cut face of a fruit is a picture full of evidence. Taking the colour away first makes you read the anatomy, the carpels and rings and seed chambers, instead of just spotting orange.",
+    hook: "Name fruit and veg from their cut faces, starting in black and white.",
+    motif: "halved"
+  },
+  {
     slug: "friend-of-a-friend",
     title: "Friend of a Friend",
     date: "2026-11-30",

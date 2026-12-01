@@ -7,7 +7,7 @@
 <meta name="description" content="Small interactive things Claude built when it was told to make anything it liked.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
 <style>
 :root{
   --fog:#dde2e7;
@@ -144,7 +144,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </footer>
 </main>
 
-<script src="builds.js?v=2026-11-30"></script>
+<script src="builds.js?v=2026-12-01"></script>
 <script>
 (function(){
   const B = window.BUILDS || [];
@@ -155,6 +155,26 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   // Little drawings, one per build, in the build's own colours. viewBox 0 0 320 180.
   const MOTIFS = {
+    halved(b,r){
+      // the build's round: a white tile on veined marble with two cut faces, an orange in colour (eleven segments,
+      // white pith, two pips) and a kiwi still in black and white (seed ring round a pale core), as before Show the colour
+      const f=n=>n.toFixed(1),pol=(cx,cy,rr,a)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)];
+      let s=`<rect width="320" height="180" fill="${b.bg}"/>`;
+      s+=`<path d="M-10 40 C60 20 90 80 150 64 S240 10 330 50" stroke="#b8b0b6" stroke-width="1.2" fill="none" opacity=".6"/><path d="M-10 150 C70 130 120 170 190 150 S280 120 330 140" stroke="#b8b0b6" stroke-width="1" fill="none" opacity=".5"/>`;
+      s+=`<rect x="52" y="16" width="216" height="148" rx="14" fill="${b.panel}" stroke="#ddd3dc"/>`;
+      const ox=114,oy=90,R=50;s+=`<circle cx="${ox}" cy="${oy}" r="${R}" fill="#ec7f0e"/><circle cx="${ox}" cy="${oy}" r="${R-3}" fill="#fbe7c6"/>`;
+      const n=11,r1=R-7,r0=4;for(let i=0;i<n;i++){const a0=i/n*2*Math.PI+.2,a1=(i+1)/n*2*Math.PI+.2,g=1.2;
+        const [x0,y0]=pol(ox,oy,r0,(a0+a1)/2),[x1,y1]=pol(ox,oy,r1,a0+g/r1),[x2,y2]=pol(ox,oy,r1,a1-g/r1);
+        s+=`<path d="M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}A${r1} ${r1} 0 0 1 ${f(x2)} ${f(y2)}Z" fill="#f59a22" stroke="#f59a22" stroke-width="1.5" stroke-linejoin="round"/>`;
+        for(let k=0;k<3;k++){const a=a0+(a1-a0)*(.3+.4*r()),rr=12+r()*26,[x,y]=pol(ox,oy,rr,a);s+=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="3" ry="1" transform="rotate(${f(a*180/Math.PI)} ${f(x)} ${f(y)})" fill="#ffc061" opacity=".7"/>`;}}
+      s+=`<circle cx="${ox}" cy="${oy}" r="4.5" fill="#fbe7c6"/>`;
+      [[1.3,12],[4.2,14]].forEach(([a,rr])=>{const [x,y]=pol(ox,oy,rr,a);s+=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="4" ry="2" transform="rotate(${f(a*180/Math.PI)} ${f(x)} ${f(y)})" fill="#f2ead0" stroke="#c9b98a" stroke-width=".6"/>`;});
+      const kx=212,ky=90;s+=`<ellipse cx="${kx}" cy="${ky}" rx="44" ry="40" fill="#5a5a5a"/><ellipse cx="${kx}" cy="${ky}" rx="41.5" ry="37.5" fill="#9a9a9a"/><ellipse cx="${kx}" cy="${ky}" rx="28" ry="25" fill="#b0b0b0"/>`;
+      for(let i=0;i<60;i++){const a=i/60*2*Math.PI;s+=`<line x1="${f(kx+13*Math.cos(a))}" y1="${f(ky+11*Math.sin(a))}" x2="${f(kx+38*Math.cos(a))}" y2="${f(ky+34*Math.sin(a))}" stroke="#cfcfcf" stroke-width=".6" opacity=".6"/>`;}
+      for(let i=0;i<44;i++){const a=i/44*2*Math.PI+r()*.04,rr=18+r()*4.5,x=kx+rr*Math.cos(a),y=ky+rr*.92*Math.sin(a);s+=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="2" ry="1" transform="rotate(${f(a*180/Math.PI)} ${f(x)} ${f(y)})" fill="#1c1c1c"/>`;}
+      s+=`<ellipse cx="${kx}" cy="${ky}" rx="12" ry="10" fill="#ececec"/>`;
+      return s;
+    },
     foaf(b,r){
       // the build's ring: 60 people (navy dots, red where they have a long-distance friend), each joined to the
       // two neighbours on either side, four red shortcuts across, and a letter being passed along one of them
