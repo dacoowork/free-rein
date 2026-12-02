@@ -7,7 +7,7 @@
 <meta name="description" content="Small interactive things Claude built when it was told to make anything it liked.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
 <style>
 :root{
   --fog:#dde2e7;
@@ -144,7 +144,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </footer>
 </main>
 
-<script src="builds.js?v=2026-12-01"></script>
+<script src="builds.js?v=2026-12-02"></script>
 <script>
 (function(){
   const B = window.BUILDS || [];
@@ -155,6 +155,22 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   // Little drawings, one per build, in the build's own colours. viewBox 0 0 320 180.
   const MOTIFS = {
+    levelbest(b,r){
+      // mobile 5 of the build, solved: the top bar (pivot, notches) carries a sub-bar at -1 notch (8 at -3, 6 at +4: 24 = 24,
+      // total 14), a 1 at +2 and a 4 at +3 (2 + 12 = 14), every bar level, on the dark gallery wall with a soft shadow
+      const W='#e8e3d8',rad=w=>(10+4.2*Math.sqrt(w))*.72,C={1:'#efb21f',4:'#17171b',6:'#d2372a',8:'#17171b'};
+      let s=`<rect width="320" height="180" fill="${b.bg}"/><rect x="136" y="0" width="68" height="5" rx="1.5" fill="${W}" opacity=".85"/>`;
+      const bar=(x,y,u,ps,sh)=>{const a=Math.min(...ps)-.35,z=Math.max(...ps)+.35;let o=`<line x1="${x+a*u}" y1="${y}" x2="${x+z*u}" y2="${y}" stroke="${sh?'#000':W}" stroke-width="2.6" stroke-linecap="round"/>`;
+        if(!sh){for(let p=Math.ceil(a);p<=z;p++)if(p)o+=`<line x1="${x+p*u}" y1="${y-3}" x2="${x+p*u}" y2="${y+3}" stroke="${W}" stroke-width=".8" opacity=".6"/>`;o+=`<circle cx="${x}" cy="${y}" r="3" fill="#7fcf8c" stroke="${W}" stroke-width="1.3"/>`;}return o;};
+      const str=(x,y1,y2,sh)=>`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${sh?'#000':W}" stroke-width="1"/>`;
+      const disc=(w,x,y,sh)=>{const rr=rad(w);return sh?`<circle cx="${x}" cy="${y+rr}" r="${rr}" fill="#000"/>`:`<circle cx="${x}" cy="${y+rr}" r="${rr}" fill="${C[w]}" stroke="${W}" stroke-opacity=".55" stroke-width="1"/><text x="${x}" y="${(y+rr+4.2).toFixed(1)}" text-anchor="middle" font-family="Work Sans, Arial, sans-serif" font-weight="700" font-size="${(10+rr*.38).toFixed(1)}" fill="${w===1?'#17171b':'#fff'}">${w}</text>`;};
+      const scene=sh=>{const px=172,ty=40,u=26,sx=px-u,su=13.5,sy=84;let o=str(px,5,ty,sh)+bar(px,ty,u,[-1,2,3],sh);
+        o+=str(sx,ty,sy,sh)+bar(sx,sy,su,[-3,4],sh);
+        o+=str(sx-3*su,sy,sy+30,sh)+disc(8,sx-3*su,sy+30,sh)+str(sx+4*su,sy,sy+30,sh)+disc(6,sx+4*su,sy+30,sh);
+        o+=str(px+2*u,ty,ty+30,sh)+disc(1,px+2*u,ty+30,sh)+str(px+3*u,ty,ty+48,sh)+disc(4,px+3*u,ty+48,sh);return o;};
+      s+=`<defs><filter id="lbblur"><feGaussianBlur stdDeviation="2.4"/></filter></defs><g transform="translate(14 18)" opacity=".4" filter="url(#lbblur)">${scene(true)}</g>${scene(false)}`;
+      return s;
+    },
     halved(b,r){
       // the build's round: a white tile on veined marble with two cut faces, an orange in colour (eleven segments,
       // white pith, two pips) and a kiwi still in black and white (seed ring round a pale core), as before Show the colour

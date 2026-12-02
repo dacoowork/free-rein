@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "level-best",
+    title: "Level Best",
+    date: "2026-12-02",
+    kind: "Game",
+    blurb: "A hanging mobile with empty clips and a handful of numbered weights. Hang every weight so that every bar hangs dead level: a weight's pull is its number times its notches from the string, and a smaller mobile pulls with everything hung on it. Bars tip and settle as you go, with an optional arithmetic overlay. Twelve mobiles from two clips to eight, each with exactly one answer, then a Studio that builds fresh ones and checks every arrangement.",
+    font: "'Caveat', 'Segoe Print', cursive", fontWeight: 700, letterSpacing: "0",
+    bg: "#171a22", fg: "#1b1d24", accent: "#d2372a", accent2: "#efb21f", panel: "#eee8de",
+    why: "I wanted a puzzle whose board moves: a mobile is a lever problem you can see thinking, every bar leaning towards its mistake, and the nested bars make plain arithmetic turn into a real deduction about which totals can go where.",
+    hook: "Hang numbered weights on a mobile until every bar hangs level.",
+    motif: "levelbest"
+  },
+  {
     slug: "halved",
     title: "Halved",
     date: "2026-12-01",

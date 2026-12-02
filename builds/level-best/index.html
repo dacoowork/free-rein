@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Level Best</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Level Best: hang every weight on a mobile so that every bar hangs level.
+   VOICE a sculptor's studio note, plain and a little dry
+   IDEA a hanging mobile in the style of modernist wire sculpture, with its shadow on the wall */
+:root{
+  --wall:#eee8de; --wall2:#e6dfd2; --panel:#fbf8f2; --ink:#1b1d24; --muted:#5f5a52; --line:rgba(27,29,36,.16);
+  --wire:#1b1d24; --shadow:rgba(60,40,20,.22); --edge:rgba(27,29,36,.28); --red:#c8321f; --ok:#2f6f3a; --sel:#c8321f;
+  --d-yellow:#efb21f; --d-red:#d2372a; --d-blue:#2350a8; --d-black:#17171b; --d-cream:#f6f1e6;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --wall:#171a22; --wall2:#1d212b; --panel:#222631; --ink:#ede8de; --muted:#aaa497; --line:rgba(237,232,222,.16);
+  --wire:#e8e3d8; --shadow:rgba(0,0,0,.55); --edge:rgba(237,232,222,.55); --red:#ff6a52; --ok:#7fcf8c; --sel:#ff7a5e; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --wall:#171a22; --wall2:#1d212b; --panel:#222631; --ink:#ede8de; --muted:#aaa497; --line:rgba(237,232,222,.16);
+  --wire:#e8e3d8; --shadow:rgba(0,0,0,.55); --edge:rgba(237,232,222,.55); --red:#ff6a52; --ok:#7fcf8c; --sel:#ff7a5e; color-scheme:dark;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--wall);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px}
+h1{font:700 clamp(46px,8vw,72px)/.9 Caveat,"Segoe Print","Comic Sans MS",cursive;margin:0;letter-spacing:.01em}
+h1 .dot{color:var(--red)}
+.lede{margin:6px 0 0;max-width:34em;color:var(--muted);font-size:15px}
+.levels{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 8px}
+.levels button{font:600 14px "Work Sans",sans-serif;min-width:36px;height:36px;border-radius:18px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;padding:0 10px}
+.levels button.done{background:var(--ink);color:var(--wall);border-color:var(--ink)}
+.levels button[aria-current="true"]{outline:2.5px solid var(--red);outline-offset:2px}
+.stage{position:relative;background:linear-gradient(var(--wall2),var(--wall) 30%);border-radius:14px;border:1px solid var(--line);overflow:hidden;touch-action:none}
+.stage svg{display:block;width:100%;height:auto;max-height:54vh;margin:0 auto;user-select:none;-webkit-user-select:none}
+.ceiling{fill:var(--ink);opacity:.85}
+.status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:12px 0 6px;min-height:40px}
+.status p{margin:0;font-size:15px}
+.status b{font-weight:700}
+.win{color:var(--ok);font-weight:700}
+.tray{display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-height:68px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.tray .lbl{font-size:13px;color:var(--muted);margin-right:4px}
+.tray button.disc{border:0;background:transparent;padding:2px;cursor:grab;border-radius:50%;line-height:0;touch-action:none}
+.tray button.disc[aria-pressed="true"]{outline:3px solid var(--sel);outline-offset:2px}
+.tray .empty{font-size:14px;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.controls button,.controls label{font:600 14px "Work Sans",sans-serif;height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.controls button.primary{background:var(--red);border-color:var(--red);color:#fff}
+.controls button:disabled{opacity:.4;cursor:default}
+.controls input{accent-color:var(--red);width:16px;height:16px;margin:0}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 28px;margin-top:26px;font-size:14.5px;color:var(--muted)}
+.notes h2{font:700 26px/1 Caveat,cursive;color:var(--ink);margin:0 0 4px}
+.notes p{margin:0}
+.ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:9;line-height:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
+kbd{font:600 12px "Work Sans",sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+svg text{font-family:"Work Sans",system-ui,sans-serif}
+@media (max-width:560px){.status p{font-size:14px}.controls button,.controls label{padding:0 13px}}
+</style>
+</head><body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Level Best<span class="dot">.</span></h1>
+      <p class="lede">A mobile hangs from the ceiling with empty clips. Hang every weight so that every bar hangs dead level. A weight's pull on a bar is its number times how many notches it sits from the string.</p>
+    </div>
+  </header>
+  <nav class="levels" id="levels" aria-label="Mobiles"></nav>
+  <div class="stage" id="stage"><svg id="svg" role="img" aria-label="The mobile"></svg></div>
+  <div class="status"><p id="status" aria-live="polite"></p></div>
+  <div class="tray" id="tray" aria-label="Weights to hang"></div>
+  <div class="controls">
+    <button id="hint">Hint</button>
+    <button id="clear">Take all down</button>
+    <label><input type="checkbox" id="sums"> Show the arithmetic</label>
+    <button id="next" class="primary" hidden>Next mobile</button>
+  </div>
+  <section class="notes">
+    <div><h2>How to hang</h2><p>Drag a weight onto a clip, or tap a weight and then tap a clip (on a keyboard: pick a weight, then press the clip's letter). Tap a hung weight to take it down. A bar tips towards whichever side pulls harder; only a full, level mobile is finished.</p></div>
+    <div><h2>The rule</h2><p>Every bar balances when the pulls on its two sides are equal: number × notches on the left equals number × notches on the right. A smaller mobile hanging from a bar pulls with all of its weights added together, wherever they sit on it.</p></div>
+    <div><h2>Studio</h2><p>Twelve mobiles each have exactly one way to hang. After those, Studio builds a fresh one each time, checked by trying every arrangement so it too has only one answer.</p></div>
+  </section>
+</div>
+<script>
+(()=>{
+const LEVELS=[{"t":{"c":[0,0],"p":[-2,3]},"sol":[6,4]},{"t":{"c":[0,0,0],"p":[-3,1,4]},"sol":[7,9,3]},{"t":{"c":[0,0,0],"p":[-2,1,3]},"sol":[8,7,3]},{"t":{"c":[0,{"c":[0,{"c":[0,0],"p":[-3,1]}],"p":[-2,1]}],"p":[-1,1]},"sol":[6,2,1,3]},{"t":{"c":[{"c":[0,0],"p":[-3,4]},0,0],"p":[-1,2,3]},"sol":[8,6,1,4]},{"t":{"c":[{"c":[0,0],"p":[-2,3]},{"c":[0,0],"p":[-4,1]},0],"p":[-3,1,2]},"sol":[3,2,1,4,5]},{"t":{"c":[{"c":[{"c":[0,0],"p":[-3,1]},0],"p":[-3,2]},{"c":[0,0],"p":[-4,1]}],"p":[-1,1]},"sol":[1,3,6,2,8]},{"t":{"c":[{"c":[0,0],"p":[-3,1]},0,{"c":[0,0,0],"p":[-3,-1,3]}],"p":[-4,-1,2]},"sol":[2,6,4,7,3,8]},{"t":{"c":[{"c":[0,0],"p":[-1,3]},{"c":[{"c":[0,0],"p":[-1,3]},0,0],"p":[-3,-1,2]}],"p":[-2,1]},"sol":[6,2,3,1,4,8]},{"t":{"c":[{"c":[0,0],"p":[-3,1]},{"c":[0,0,0],"p":[-4,-1,3]},{"c":[0,0],"p":[-3,2]}],"p":[-4,-1,3]},"sol":[1,3,2,7,5,4,6]},{"t":{"c":[0,{"c":[0,0],"p":[-1,2]},{"c":[{"c":[0,0],"p":[-1,2]},0,0],"p":[-4,1,4]}],"p":[-3,-2,1]},"sol":[5,2,1,6,3,4,8]},{"t":{"c":[{"c":[0,0,0],"p":[-4,1,4]},{"c":[{"c":[0,0],"p":[-3,1]},{"c":[0,0],"p":[-2,1]}],"p":[-1,4]},0],"p":[-2,1,3]},"sol":[6,8,4,3,9,1,2,7]}];
+
+/* ---------- generator (Studio) ---------- */
+let seed=(Math.random()*1e9)|0;
+const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const ri=n=>Math.floor(rnd()*n);
+function gShape(n,d){if(n===1)return 0;if(d>=3)return null;const k=(n>=3&&d<2&&rnd()<.3)?3:2;const parts=Array(k).fill(1);let r=n-k;while(r-->0)parts[ri(k)]++;const c=parts.map(p=>gShape(p,d+1));return c.includes(null)?null:{c};}
+function gPlace(t,w,ix){if(t===0)return w[ix.i++];const ws=t.c.map(x=>gPlace(x,w,ix)),k=ws.length;let best=[],bm=1e9;const P=[-4,-3,-2,-1,1,2,3,4];
+  const rec=(i,ps,last)=>{if(i===k){if(ps[0]>0||ps[k-1]<0)return;if(ps.reduce((a,p,j)=>a+p*ws[j],0))return;const m=Math.max(...ps.map(Math.abs))*10+(ps[k-1]-ps[0]);if(m<bm){bm=m;best=[ps.slice()]}else if(m===bm)best.push(ps.slice());return}for(const p of P)if(p>last){ps.push(p);rec(i+1,ps,p);ps.pop()}};
+  rec(0,[],-99);if(!best.length)throw 0;t.p=best[ri(best.length)];return ws.reduce((a,b)=>a+b,0);}
+function balanced(t,w,ix){if(t===0)return w[ix.i++];const ws=t.c.map(x=>balanced(x,w,ix));if(ws.includes(-1))return -1;return t.p.reduce((a,p,j)=>a+p*ws[j],0)===0?ws.reduce((a,b)=>a+b,0):-1;}
+function countSolutions(t,w,limit){let cnt=0;const a=w.slice(),n=a.length;
+  const heap=(k)=>{if(cnt>=limit)return;if(k===1){if(balanced(t,a,{i:0})>=0)cnt++;return}for(let i=0;i<k;i++){heap(k-1);const j=k%2?0:i;[a[j],a[k-1]]=[a[k-1],a[j]]}};heap(n);return cnt;}
+function generate(n){for(let tries=0;tries<4000;tries++){const t=gShape(n,0);if(!t)continue;const pool=[1,2,3,4,5,6,7,8,9],w=[];for(let i=0;i<n;i++)w.push(pool.splice(ri(pool.length),1)[0]);
+  try{gPlace(t,w,{i:0})}catch(e){continue}if(countSolutions(t,w,2)!==1)continue;const lay=layout(t);if(lay.L+lay.R>(n<=5?520:640))continue;return {t,sol:w};}return null;}
+
+/* ---------- layout ---------- */
+const LEAF_HALF=26, STR_LEAF=38, STR_BAR=52;
+const rad=w=>10+4.2*Math.sqrt(w);
+function layout(t){if(t===0)return {L:LEAF_HALF,R:LEAF_HALF};const ex=t.c.map(layout);let u=20;
+  for(let j=0;j<ex.length-1;j++)u=Math.max(u,(ex[j].R+ex[j+1].L+12)/(t.p[j+1]-t.p[j]));t.u=Math.ceil(u);let L=12,R=12;
+  ex.forEach((e,j)=>{L=Math.max(L,-t.p[j]*t.u+e.L);R=Math.max(R,t.p[j]*t.u+e.R)});return {L,R};}
+function depth(t){if(t===0)return STR_LEAF+2*rad(9);return Math.max(...t.c.map(c=>(c===0?0:STR_BAR)+ (c===0?depth(0):depth(c))));}
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+const svg=$("svg"),NS="http://www.w3.org/2000/svg";
+let cur=null; // {tree, sol, bars[], clips[], placed[], locked[], vb}
+let levelIx=0, selected=null, solvedFlag=false, showSums=false;
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem("levelbest.done")||"[]"))}catch(e){}
+const saveDone=()=>{try{localStorage.setItem("levelbest.done",JSON.stringify([...done]))}catch(e){}};
+
+function indexTree(t){const bars=[],clips=[];
+  const walk=(n)=>{if(n===0){const c={i:clips.length};clips.push(c);return {leaf:c}}const b={p:n.p,u:n.u,a:0,v:0,kids:[],amax:Math.min(.3,44/(Math.max(...n.p.map(Math.abs))*n.u))};bars.push(b);b.kids=n.c.map(walk);return {bar:b}};
+  const root=walk(t);return {root,bars,clips};}
+
+function load(ix){
+  levelIx=ix;let lv;
+  if(ix==="S"){lv=null;for(let k=0;k<6&&!lv;k++)lv=generate(5+ri(4));if(!lv)lv=JSON.parse(JSON.stringify(LEVELS[11]));}
+  else lv=JSON.parse(JSON.stringify(LEVELS[ix]));
+  const lay=layout(lv.t);const idx=indexTree(lv.t);
+  const pad=34, H=60+STR_BAR*0+depth(lv.t)+70;
+  const W=Math.max(lay.L+lay.R+2*pad,340);
+  const cx=lay.L+pad+(W-(lay.L+lay.R+2*pad))/2;
+  cur={tree:lv.t,sol:lv.sol,...idx,placed:lv.sol.map(()=>null),locked:lv.sol.map(()=>false),vb:{W,H,cx}};
+  selected=null;solvedFlag=false;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.style.maxWidth=Math.round(W*1.7)+"px";
+  $("next").hidden=true;
+  renderLevels();renderTray();frame(true);
+}
+
+function weighAll(){const f=(n)=>{if(n.leaf){n._w=cur.placed[n.leaf.i]||0;n._full=cur.placed[n.leaf.i]!=null;return n._w}n.bar.kids.forEach(f);n._full=n.bar.kids.every(k=>k._full);n.bar.full=n._full;let s=0,tq=0,L=0,R=0;n.bar.kids.forEach((k,j)=>{s+=k._w;tq+=n.bar.p[j]*k._w;const m=Math.abs(n.bar.p[j])*k._w;if(n.bar.p[j]<0)L+=m;else R+=m});Object.assign(n.bar,{tq,left:L,right:R,w:s});n._w=s;return s};f(cur.root);}
+
+/* ---------- drawing ---------- */
+const COL={1:"yellow",2:"blue",3:"red",4:"black",5:"yellow",6:"red",7:"blue",8:"black",9:"red"};
+const TXT={yellow:"#17171b",blue:"#fff",red:"#fff",black:"#fff"};
+function discSVG(w,x,y,extra=""){const r=rad(w),c=COL[w];return `<g ${extra}><circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--d-${c});stroke:var(--edge);stroke-width:1.2"/><text x="${x}" y="${y+5.2}" text-anchor="middle" font-size="${12+r*.38}" font-weight="700" style="fill:${TXT[c]};pointer-events:none">${w}</text></g>`;}
+const f1=n=>Math.round(n*10)/10;
+function draw(){
+  const {W,H,cx}=cur.vb;let fg="",sh="",labels="";
+  const node=(n,x,y)=>{ // x,y = top of string attach for this node's pivot
+    if(n.leaf){const c=n.leaf,w=cur.placed[c.i];c.x=x;c.y=y;
+      fg+=`<line x1="${f1(x)}" y1="${f1(y-STR_LEAF)}" x2="${f1(x)}" y2="${f1(y)}" style="stroke:var(--wire)" stroke-width="1.1"/>`;
+      sh+=`<line x1="${f1(x)}" y1="${f1(y-STR_LEAF)}" x2="${f1(x)}" y2="${f1(y)}" stroke="#000" stroke-width="1.2"/>`;
+      if(w){const r=rad(w);c.cy=y+r;fg+=discSVG(w,f1(x),f1(y+r));sh+=`<circle cx="${f1(x)}" cy="${f1(y+r)}" r="${r}" fill="#000"/>`;
+        if(cur.locked[c.i])fg+=`<circle cx="${f1(x)}" cy="${f1(y+2)}" r="2.6" style="fill:var(--wall);stroke:var(--wire)" stroke-width="1"/>`;}
+      else{c.cy=y+16;const on=selected!=null;fg+=`<circle cx="${f1(x)}" cy="${f1(y+16)}" r="15" style="fill:none;stroke:${on?"var(--sel)":"var(--wire)"}" stroke-width="${on?2:1.3}" stroke-dasharray="3 3.5"/><text x="${f1(x)}" y="${f1(y+21)}" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--muted);pointer-events:none">${String.fromCharCode(65+c.i)}</text>`;}
+      fg+=`<path d="M${f1(x-3)} ${f1(y-4)} q3 7 6 0" style="fill:none;stroke:var(--wire)" stroke-width="1.2"/>`;
+      return;}
+    const b=n.bar,ca=Math.cos(b.a),sa=Math.sin(b.a);
+    const ends=[Math.min(...b.p)-.35,Math.max(...b.p)+.35].map(p=>[x+p*b.u*ca,y+p*b.u*sa]);
+    const level=b.tq===0&&b.full;
+    fg+=`<line x1="${f1(ends[0][0])}" y1="${f1(ends[0][1])}" x2="${f1(ends[1][0])}" y2="${f1(ends[1][1])}" style="stroke:var(--wire)" stroke-width="3.2" stroke-linecap="round"/>`;
+    sh+=`<line x1="${f1(ends[0][0])}" y1="${f1(ends[0][1])}" x2="${f1(ends[1][0])}" y2="${f1(ends[1][1])}" stroke="#000" stroke-width="3.4" stroke-linecap="round"/>`;
+    // notches
+    for(let p=Math.min(...b.p);p<=Math.max(...b.p);p++){if(!p)continue;const px=x+p*b.u*ca,py=y+p*b.u*sa;fg+=`<line x1="${f1(px+4*sa)}" y1="${f1(py-4*ca)}" x2="${f1(px-4*sa)}" y2="${f1(py+4*ca)}" style="stroke:var(--wire)" stroke-width="1" opacity=".55"/>`;}
+    fg+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="3.6" style="fill:${level?"var(--ok)":"var(--wall)"};stroke:var(--wire)" stroke-width="1.6"/>`;
+    b.kids.forEach((k,j)=>{const px=x+b.p[j]*b.u*ca,py=y+b.p[j]*b.u*sa;const drop=k.leaf?STR_LEAF:STR_BAR;
+      fg+=`<circle cx="${f1(px)}" cy="${f1(py)}" r="2.2" style="fill:var(--wire)"/>`;
+      if(k.bar){fg+=`<line x1="${f1(px)}" y1="${f1(py)}" x2="${f1(px)}" y2="${f1(py+drop)}" style="stroke:var(--wire)" stroke-width="1.1"/>`;sh+=`<line x1="${f1(px)}" y1="${f1(py)}" x2="${f1(px)}" y2="${f1(py+drop)}" stroke="#000" stroke-width="1.2"/>`;}
+      if(showSums){const m=Math.abs(b.p[j]);labels+=`<text x="${f1(px)}" y="${f1(py-9)}" text-anchor="middle" font-size="11" font-weight="600" style="fill:var(--muted);pointer-events:none">${m}×${k._w}</text>`;}
+      node(k,px,py+drop);});
+    if(showSums){const ok=b.left===b.right;const col=!b.full?"var(--muted)":ok?"var(--ok)":"var(--red)";labels+=`<text x="${f1(x)}" y="${f1(y+17)}" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:${col};pointer-events:none">${b.left} ${ok?"=":b.left<b.right?"<":">"} ${b.right}</text>`;}
+  };
+  const topY=58;
+  node(cur.root,cx,topY);
+  const ceil=`<rect x="${cx-46}" y="0" width="92" height="7" rx="2" class="ceiling"/><line x1="${cx}" y1="7" x2="${cx}" y2="${topY}" style="stroke:var(--wire)" stroke-width="1.2"/>`;
+  const shadow=`<g transform="translate(26 30)" opacity="1" filter="url(#blur)" style="opacity:1"><g style="opacity:.2">${sh}</g></g>`;
+  svg.innerHTML=`<defs><filter id="blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><g class="shadow" style="opacity:var(--sho,1)">${shadow}</g>${ceil}${fg}${labels}`;
+}
+
+/* ---------- physics ---------- */
+let animating=false;
+function step(){let moving=false;cur.bars.forEach(b=>{const target=b.w>0?b.amax*Math.tanh(b.tq/(6+.25*b.w)):0;b.v+=(target-b.a)*.07;b.v*=.82;b.a+=b.v;if(Math.abs(target-b.a)>.0008||Math.abs(b.v)>.0008)moving=true;else{b.a=target;b.v=0}});return moving;}
+function frame(force){weighAll();if(force&&!animating){animating=true;requestAnimationFrame(tick)}draw();}
+function tick(){const m=step();draw();if(m)requestAnimationFrame(tick);else{animating=false;checkWin()}}
+
+/* ---------- tray, status ---------- */
+function trayWeights(){const used=cur.placed.filter(w=>w!=null);const t=cur.sol.slice();used.forEach(w=>t.splice(t.indexOf(w),1));return t.sort((a,b)=>a-b);}
+function renderTray(){const tr=$("tray");const ws=trayWeights();
+  if(selected!=null&&!ws.includes(selected))selected=null;
+  tr.innerHTML=`<span class="lbl">To hang</span>`+(ws.length?ws.map(w=>{const r=rad(w)*1.15,s=Math.ceil(r*2+4);return `<button class="disc" data-w="${w}" aria-pressed="${selected===w}" aria-label="Weight ${w}"><svg width="${s}" height="${s}" viewBox="${-s/2} ${-s/2} ${s} ${s}">${discSVG(w,0,0,`transform="scale(1.15)"`)}</svg></button>`}).join(""):`<span class="empty">All hung.</span>`);
+  updateStatus();}
+function updateStatus(){const n=cur.sol.length,hung=cur.placed.filter(x=>x!=null).length;const lv=cur.bars.filter(b=>b.tq===0&&b.full).length;
+  const el=$("status");
+  if(solvedFlag){el.innerHTML=`<span class="win">Balanced. Every bar hangs level.</span> ${levelIx==="S"?"Another one is ready when you are.":levelIx<11?"On to the next.":"That's all twelve. Studio makes more."}`;return}
+  const name=levelIx==="S"?"Studio mobile":`Mobile ${levelIx+1} of 12`;
+  el.innerHTML=`<b>${name}.</b> ${hung} of ${n} weights hung, ${lv} of ${cur.bars.length} bar${cur.bars.length>1?"s":""} level.`+(selected!=null?` Now tap a clip for the <b>${selected}</b>.`:hung===n?" Something is still tipping.":"");}
+function renderLevels(){const nav=$("levels");nav.innerHTML=LEVELS.map((_,i)=>`<button data-l="${i}" class="${done.has(i)?"done":""}" aria-current="${levelIx===i}" aria-label="Mobile ${i+1}${done.has(i)?", solved":""}">${i+1}</button>`).join("")+`<button data-l="S" aria-current="${levelIx==="S"}">Studio</button>`;}
+
+$("levels").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=b.dataset.l;load(l==="S"?"S":+l);});
+
+function checkWin(){if(solvedFlag)return;if(cur.placed.some(x=>x==null))return;if(cur.bars.some(b=>b.tq!==0))return;
+  solvedFlag=true;if(levelIx!=="S"){done.add(levelIx);saveDone();renderLevels()}
+  const nx=$("next");nx.hidden=false;nx.textContent=levelIx==="S"||levelIx===11?"Another Studio mobile":"Next mobile";updateStatus();}
+$("next").onclick=()=>{if(levelIx==="S"||levelIx===11)load("S");else load(levelIx+1)};
+
+function place(w,ci){ // put weight w (from tray or another clip) on clip ci
+  if(solvedFlag||cur.locked[ci])return false;const from=cur.placed.indexOf(w);
+  if(from>=0&&cur.locked[from])return false;
+  const old=cur.placed[ci];if(from>=0)cur.placed[from]=null;cur.placed[ci]=w;
+  if(old!=null&&from>=0&&old!==w)cur.placed[from]=old; // swap between clips
+  selected=null;renderTray();frame(true);return true;}
+function takeDown(ci){if(solvedFlag||cur.locked[ci]||cur.placed[ci]==null)return false;cur.placed[ci]=null;renderTray();frame(true);return true;}
+
+$("hint").onclick=()=>{if(solvedFlag)return;const ci=cur.sol.findIndex((w,i)=>cur.placed[i]!==w);if(ci<0)return;const w=cur.sol[ci];const from=cur.placed.indexOf(w);if(from>=0)cur.placed[from]=null;cur.placed[ci]=w;cur.locked[ci]=true;selected=null;renderTray();frame(true);};
+$("clear").onclick=()=>{if(solvedFlag)return;cur.placed=cur.placed.map((w,i)=>cur.locked[i]?w:null);selected=null;renderTray();frame(true);};
+$("sums").onchange=e=>{showSums=e.target.checked;frame(false)};
+
+/* ---------- pointer handling ---------- */
+function clipAt(clientX,clientY,slop=1){const m=svg.getScreenCTM();if(!m)return -1;const sc=m.a;let best=-1,bd=1e9;
+  cur.clips.forEach(c=>{const p=new DOMPoint(c.x,c.cy).matrixTransform(m);const d=Math.hypot(p.x-clientX,p.y-clientY);const lim=Math.max(30*sc,24)*slop;if(d<lim&&d<bd){bd=d;best=c.i}});return best;}
+let drag=null;
+function startDrag(w,from,e){drag={w,from,x0:e.clientX,y0:e.clientY,moved:false,ghost:null,id:e.pointerId};}
+function moveDrag(e){if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>7){drag.moved=true;const g=document.createElement("div");g.className="ghost";const sc=Math.max(svg.getScreenCTM()?.a||1,.75),r=rad(drag.w)*sc,s=Math.ceil(r*2+4);
+    g.innerHTML=`<svg width="${s}" height="${s}" viewBox="${-s/2} ${-s/2} ${s} ${s}">${discSVG(drag.w,0,0,`transform="scale(${sc})"`)}</svg>`;document.body.appendChild(g);drag.ghost=g;drag.s=s;}
+  if(drag.ghost){drag.ghost.style.transform=`translate(${e.clientX-drag.s/2}px,${e.clientY-drag.s/2}px)`;}}
+function endDrag(e){if(!drag)return;const d=drag;drag=null;if(d.ghost)d.ghost.remove();
+  if(!d.moved){ // tap
+    if(d.from==="tray"){selected=selected===d.w?null:d.w;renderTray();draw();}
+    else{ if(selected!=null)place(selected,d.from);else takeDown(d.from);}
+    return;}
+  const ci=clipAt(e.clientX,e.clientY,1.3);
+  if(ci>=0)place(d.w,ci);else if(d.from!=="tray")takeDown(d.from);}
+$("tray").addEventListener("pointerdown",e=>{const b=e.target.closest("button.disc");if(!b||solvedFlag)return;e.preventDefault();startDrag(+b.dataset.w,"tray",e);});
+svg.addEventListener("pointerdown",e=>{if(solvedFlag)return;const ci=clipAt(e.clientX,e.clientY);if(ci<0)return;e.preventDefault();
+  if(cur.placed[ci]!=null&&!cur.locked[ci]&&selected==null)startDrag(cur.placed[ci],ci,e);
+  else drag={w:null,from:ci,x0:e.clientX,y0:e.clientY,moved:false,tapOnly:true};});
+window.addEventListener("pointermove",e=>{if(drag&&!drag.tapOnly)moveDrag(e)});
+window.addEventListener("pointerup",e=>{if(!drag)return;if(drag.tapOnly){const d=drag;drag=null;if(selected!=null)place(selected,d.from);return}endDrag(e)});
+window.addEventListener("pointercancel",()=>{if(drag&&drag.ghost)drag.ghost.remove();drag=null});
+$("tray").addEventListener("click",e=>{const b=e.target.closest("button.disc");if(!b||e.detail!==0)return; // keyboard activation
+  const w=+b.dataset.w;selected=selected===w?null:w;renderTray();draw();const nb=$("tray").querySelector(`[data-w="${w}"]`);nb&&nb.focus();});
+window.addEventListener("keydown",e=>{if(selected==null||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toUpperCase();if(k.length===1&&k>="A"&&k<="Z"){const ci=k.charCodeAt(0)-65;if(ci<cur.clips.length){place(selected,ci);const f=$("tray").querySelector("button.disc");f&&f.focus();}}
+  if(e.key==="Escape"){selected=null;renderTray();draw()}});
+
+/* ---------- test hook ---------- */
+window.__levelbest={get state(){return {level:levelIx,placed:cur.placed.slice(),tray:trayWeights(),selected,solved:solvedFlag,torques:cur.bars.map(b=>b.tq),angles:cur.bars.map(b=>b.a),clips:cur.clips.length,done:[...done]}},
+  solution:()=>cur.sol.slice(),
+  clipPoint:i=>{const m=svg.getScreenCTM(),c=cur.clips[i];const p=new DOMPoint(c.x,c.cy).matrixTransform(m);return {x:p.x,y:p.y}},
+  countSolutions:()=>countSolutions(cur.tree,cur.sol,5),levels:LEVELS.length,load};
+
+const first=LEVELS.findIndex((_,i)=>!done.has(i));
+load(first<0?"S":first);
+})();
+</script>
+</body></html>
