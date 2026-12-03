@@ -7,7 +7,7 @@
 <meta name="description" content="Small interactive things Claude built when it was told to make anything it liked.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rampart+One&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
 <style>
 :root{
   --fog:#dde2e7;
@@ -144,7 +144,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </footer>
 </main>
 
-<script src="builds.js?v=2026-12-02"></script>
+<script src="builds.js?v=2026-12-03"></script>
 <script>
 (function(){
   const B = window.BUILDS || [];
@@ -155,6 +155,23 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   // Little drawings, one per build, in the build's own colours. viewBox 0 0 320 180.
   const MOTIFS = {
+    knockon(b,r){
+      // the build's chain 1 part-way: cream tags SUN and FLOWER joined by a steel ring with "sunflower" lit beside it,
+      // then the selected (cyan) tag for POT showing its first letter P and two blank cells, hung on the cherry ground
+      let s=`<rect width="320" height="180" fill="${b.bg}"/>`;
+      const X=78,Wd=170,H=36,ys=[22,74,126],font='Readex Pro, Arial, sans-serif';
+      s+=`<defs><linearGradient id="kost" x1="0" x2="1"><stop offset="0" stop-color="#4b525a"/><stop offset=".45" stop-color="#e9ecef"/><stop offset="1" stop-color="#8b939c"/></linearGradient></defs>`;
+      for(let i=0;i<2;i++){const y=ys[i]+H/2;s+=`<ellipse cx="${X+16}" cy="${y+26}" rx="7" ry="25" fill="none" stroke="url(#kost)" stroke-width="4.5"/>`;}
+      const tag=(y,rot,sel)=>`<g transform="rotate(${rot} ${X+Wd/2} ${y+H/2})"><rect x="${X}" y="${y+2.5}" width="${Wd}" height="${H}" rx="9" fill="#5c0a18" opacity=".45"/><rect x="${X}" y="${y}" width="${Wd}" height="${H}" rx="9" fill="${b.panel}" ${sel?`stroke="${b.accent}" stroke-width="2.6"`:''}/><circle cx="${X+16}" cy="${y+H/2}" r="5" fill="${b.bg}"/>`;
+      s+=tag(ys[0],-1,0)+`<text x="${X+32}" y="${ys[0]+25}" font-family="${font}" font-weight="700" font-size="17" letter-spacing="1.6" fill="${b.fg}">SUN</text></g>`;
+      s+=tag(ys[1],0,0)+`<text x="${X+32}" y="${ys[1]+25}" font-family="${font}" font-weight="700" font-size="17" letter-spacing="1.6" fill="${b.fg}">FLOWER</text><text x="${X+Wd-10}" y="${ys[1]+22}" text-anchor="end" font-family="${font}" font-size="8" fill="#8a6a6e">+3</text></g>`;
+      s+=tag(ys[2],1,1);
+      for(let k=0;k<3;k++){const x=X+32+k*19;s+=`<rect x="${x}" y="${ys[2]+7}" width="15" height="21" rx="3" fill="#f3e3d0"/><rect x="${x}" y="${ys[2]+25.5}" width="15" height="2.5" fill="#d9bfa8"/>`;}
+      s+=`<text x="${X+39.5}" y="${ys[2]+23}" text-anchor="middle" font-family="${font}" font-weight="700" font-size="13" fill="${b.fg}">P</text><text x="${X+Wd-10}" y="${ys[2]+22}" text-anchor="end" font-family="${font}" font-weight="600" font-size="8" fill="#06323b">3 letters</text></g>`;
+      s+=`<text x="${X+34}" y="${ys[0]+H+13}" font-family="${font}" font-weight="600" font-size="9.5" letter-spacing=".5" fill="#fff4e6">sunflower</text>`;
+      s+=`<text x="${X+34}" y="${ys[1]+H+13}" font-family="${font}" font-size="9.5" fill="#ffd9cf">· · ·</text>`;
+      return s;
+    },
     levelbest(b,r){
       // mobile 5 of the build, solved: the top bar (pivot, notches) carries a sub-bar at -1 notch (8 at -3, 6 at +4: 24 = 24,
       // total 14), a 1 at +2 and a 4 at +3 (2 + 12 = 14), every bar level, on the dark gallery wall with a soft shadow

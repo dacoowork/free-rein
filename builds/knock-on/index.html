@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Knock-On</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rampart+One&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Knock-On: compound-word chains. Each word joins the next to make a compound
+   (SUN FLOWER POT HOLE ...). Only the two ends are shown; solve inward, one link at a time. */
+[hidden]{display:none!important}
+:root{
+  --ground:#a3182f; --ground2:#8c1228; --onground:#fff4e6; --onground2:#ffd9cf;
+  --tag:#fff6ea; --tagink:#2b0c13; --tagmuted:#8a6a6e; --cell:#f3e3d0; --cellline:#d9bfa8;
+  --steel1:#e9ecef; --steel2:#8b939c; --steel3:#4b525a;
+  --accent:#27c3df; --accentink:#06323b; --good:#1e9e62; --bad:#ffb4a2;
+  --panel:#fff6ea; --panelink:#2b0c13; --line:rgba(43,12,19,.14);
+  --shadow:0 3px 0 rgba(60,0,10,.35);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#1c0a0e; --ground2:#2a0f15; --onground:#ffe9dc; --onground2:#d9a9a2;
+  --tag:#f4e7d6; --tagink:#2b0c13; --tagmuted:#7d6064; --cell:#e7d3bd; --cellline:#c6a98f;
+  --panel:#2c1218; --panelink:#ffe9dc; --line:rgba(255,233,220,.14);
+  --bad:#ff9d86; --shadow:0 3px 0 rgba(0,0,0,.5);
+}}
+:root[data-theme="dark"]{
+  --ground:#1c0a0e; --ground2:#2a0f15; --onground:#ffe9dc; --onground2:#d9a9a2;
+  --tag:#f4e7d6; --tagink:#2b0c13; --tagmuted:#7d6064; --cell:#e7d3bd; --cellline:#c6a98f;
+  --panel:#2c1218; --panelink:#ffe9dc; --line:rgba(255,233,220,.14);
+  --bad:#ff9d86; --shadow:0 3px 0 rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--onground);font-family:'Readex Pro',system-ui,sans-serif;
+  background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.06) 1px, transparent 1.5px);background-size:14px 14px;
+  min-height:100vh;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+h1{font-family:'Rampart One','Arial Black',sans-serif;font-weight:400;font-size:clamp(44px,8vw,76px);line-height:.95;margin:0;letter-spacing:.01em;color:var(--onground)}
+.sub{margin:6px 0 0;max-width:34em;color:var(--onground2);font-size:15px;line-height:1.45}
+.total{font-size:14px;color:var(--onground2);text-align:right}
+.total b{display:block;font-size:28px;color:var(--onground);font-weight:700;line-height:1.1}
+.picker{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-bottom:20px}
+.picker button{border:2px solid rgba(255,244,230,.35);background:transparent;color:var(--onground);border-radius:999px;height:38px;font-weight:600;font-size:15px;position:relative}
+.picker button.done{background:var(--onground);color:var(--ground);border-color:var(--onground)}
+.picker button.part{border-color:var(--onground)}
+.picker button[aria-current="true"]{outline:3px solid var(--accent);outline-offset:2px}
+.picker button .pts{position:absolute;right:-3px;top:-7px;font-size:10px;background:var(--accent);color:var(--accentink);border-radius:6px;padding:0 4px;font-weight:700}
+main{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:36px;align-items:start}
+/* chain */
+.chain{display:flex;flex-direction:column;align-items:stretch;padding:4px 0}
+.tag{position:relative;background:var(--tag);color:var(--tagink);border-radius:14px;min-height:58px;padding:9px 16px 9px 44px;display:flex;align-items:center;gap:10px;border:3px solid transparent;box-shadow:var(--shadow);transition:transform .25s, border-color .2s, opacity .2s;text-align:left;width:100%}
+.tag:nth-child(4n+1){transform:rotate(-1deg)} .tag:nth-child(4n+3){transform:rotate(1deg)}
+.tag::before{content:"";position:absolute;left:14px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--ground);box-shadow:inset 0 2px 2px rgba(0,0,0,.35)}
+.tag .word{font-weight:700;font-size:24px;letter-spacing:.08em}
+.tag .num{margin-left:auto;font-size:12px;color:var(--tagmuted);white-space:nowrap}
+.tag.hidden{cursor:pointer}
+.tag.locked{opacity:.62;cursor:default}
+.tag.sel{border-color:var(--accent)}
+.tag.sel .num{color:var(--accentink);font-weight:600}
+.tag.justsolved{animation:pop .5s}
+.tag.shake{animation:shake .4s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{translate:0}20%{translate:-7px}40%{translate:6px}60%{translate:-4px}80%{translate:3px}}
+.cells{display:flex;gap:4px;flex-wrap:nowrap}
+.cells span{width:26px;height:32px;border-radius:5px;background:var(--cell);border-bottom:3px solid var(--cellline);display:grid;place-items:center;font-weight:700;font-size:18px;color:var(--tagink)}
+.cells span.given{color:var(--tagink)} .cells span.bought{color:#b0452f}
+.join{position:relative;height:34px;display:flex;align-items:center}
+.join svg{position:absolute;left:12px;top:-14px;width:20px;height:62px;overflow:visible;z-index:0;pointer-events:none}
+.tag{z-index:1}
+.join .cmp{margin-left:52px;font-size:13px;letter-spacing:.06em;color:var(--onground2);text-transform:lowercase;transition:color .3s}
+.join .cmp b{color:var(--onground);font-weight:600;letter-spacing:.04em}
+.join.lit .cmp{color:var(--onground)}
+.join.flash .cmp b{animation:glow 1s}
+@keyframes glow{0%{color:var(--accent)}100%{color:var(--onground)}}
+/* panel */
+.panel{background:var(--panel);color:var(--panelink);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 4px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--tagmuted);font-weight:600}
+:root[data-theme="dark"] .panel h2{color:var(--onground2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .panel h2{color:var(--onground2)}}
+.clue{font-size:17px;line-height:1.45;margin:0 0 12px}
+.clue b{letter-spacing:.06em}
+.entry{display:flex;gap:8px}
+.entry input{flex:1;min-width:0;font:inherit;font-size:20px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:transparent;color:inherit}
+.entry input:focus{outline:none;border-color:var(--accent)}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;font-size:15px}
+.btn.go{background:var(--accent);color:var(--accentink)}
+.btn.quiet{background:transparent;border:2px solid var(--line);color:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.msg{min-height:22px;margin:10px 0 0;font-size:15px;line-height:1.4}
+.msg.bad{color:#b0452f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .msg.bad{color:var(--bad)}}
+:root[data-theme="dark"] .msg.bad{color:var(--bad)}
+.msg.good{color:var(--good)}
+.score{display:flex;gap:18px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14px}
+.score b{display:block;font-size:22px}
+.rules{margin-top:18px;font-size:14px;line-height:1.55;color:inherit;opacity:.85}
+.rules p{margin:0 0 8px}
+.done-card{margin-top:4px}
+.done-card h3{font-family:'Rampart One','Arial Black',sans-serif;font-weight:400;font-size:34px;margin:0 0 6px;line-height:1}
+.joins{columns:2;column-gap:18px;font-size:15px;margin:10px 0 4px;padding:0;list-style:none}
+.joins li{padding:2px 0;break-inside:avoid}
+.joins i{font-style:normal;opacity:.6;font-size:12px;margin-left:4px}
+.reset{background:none;border:0;color:var(--onground2);text-decoration:underline;font-size:13px;margin-top:22px;padding:0}
+@media (max-width:760px){
+  main{grid-template-columns:1fr;gap:20px}
+  .picker{grid-template-columns:repeat(6,1fr)}
+  .total{text-align:left}
+  header{align-items:flex-start;flex-direction:column}
+  .tag{padding:6px 12px 6px 40px}
+  .tag .word{font-size:21px}
+  .cells span{width:23px;height:29px;font-size:16px}
+  .tag .num{font-size:11px}
+  .panel{position:sticky;bottom:8px;padding:12px 14px;z-index:5}
+  .rules{display:none}
+  .score{display:none}
+  .panel h2{font-size:11px;margin-bottom:2px}
+  .clue{font-size:15px;margin-bottom:8px;line-height:1.35}
+  .entry input{font-size:18px;padding:8px 10px}
+  .btn{padding:8px 12px;font-size:14px}
+  .row{margin-top:8px}
+  .msg{min-height:0;margin-top:6px;font-size:14px}
+  .msg:empty{display:none}
+  .tag{min-height:46px}
+  .join{height:24px}
+  .join svg{top:-14px;height:52px}
+  .join .cmp{font-size:12px}
+  .joins{font-size:14px}
+}
+@media (max-width:360px){ .cells span{width:20px} .tag .num{display:none} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Knock-On</h1>
+      <p class="sub">Every word in a chain joins the next one to make a compound: <b>sun</b>·<b>flower</b> makes sunflower, <b>flower</b>·<b>pot</b> makes flowerpot. You get the two ends. Work inwards, one link at a time.</p>
+    </div>
+    <div class="total"><b id="total">0</b>points of <span id="max">216</span></div>
+  </header>
+  <nav class="picker" id="picker" aria-label="Chains"></nav>
+  <main>
+    <section class="chain" id="chain" aria-label="Chain"></section>
+    <section class="panel" id="panel" aria-live="polite">
+      <div id="play">
+        <h2 id="ptitle">Chain 1</h2>
+        <p class="clue" id="clue"></p>
+        <form class="entry" id="form" autocomplete="off">
+          <input id="guess" aria-label="Your word" maxlength="12" spellcheck="false" autocapitalize="characters" enterkeyhint="go">
+          <button class="btn go" type="submit">Link</button>
+        </form>
+        <div class="row">
+          <button class="btn quiet" id="letter" type="button">Give me a letter</button>
+          <button class="btn quiet" id="other" type="button">Other end</button>
+        </div>
+        <p class="msg" id="msg"></p>
+      </div>
+      <div id="finish" class="done-card" hidden>
+        <h3 id="ftitle">Linked!</h3>
+        <p class="clue" id="fline"></p>
+        <ul class="joins" id="joins"></ul>
+        <div class="row"><button class="btn go" id="next" type="button">Next chain</button><button class="btn quiet" id="replay" type="button">Play it again</button></div>
+      </div>
+      <div class="score">
+        <div><b id="cscore">0</b>this chain</div>
+        <div><b id="cmax">18</b>possible</div>
+        <div><b id="cleft">6</b>links to find</div>
+      </div>
+      <div class="rules">
+        <p>A hidden word can be guessed once a word next to it is known, so each answer knocks on to the next. Work down from the top, up from the bottom, or both.</p>
+        <p>Each hidden word scores 3 with just its first letter, 2 after one extra letter, 1 after two. Wrong guesses cost nothing. Some joins are written as two words (bow tie, cast iron) and that still counts.</p>
+      </div>
+    </section>
+  </main>
+  <button class="reset" id="reset" type="button">Clear all progress</button>
+</div>
+
+<script>
+(() => {
+const CHAINS = [
+  "SUN FLOWER POT HOLE PUNCH LINE DANCE FLOOR",
+  "FORE HEAD LIGHT HOUSE BOAT YARD STICK INSECT",
+  "CAMP FIRE WORK SHOP LIFT OFF SIDE BURNS",
+  "SNOW BALL PARK BENCH MARK DOWN TOWN HALL",
+  "RACE HORSE SHOE STRING BEAN BAG PIPE DREAM",
+  "TEA SPOON FEED BACK BONE DRY CLEAN SWEEP",
+  "EAR RING LEADER BOARD WALK OVER TIME TABLE",
+  "BLACK BIRD SONG BOOK SHELF LIFE GUARD RAIL",
+  "PASS WORD PLAY GROUND NUT SHELL SUIT CASE",
+  "DEEP SEA SHELL FISH TANK TOP COAT HANGER",
+  "COW BOY FRIEND SHIP SHAPE SHIFT KEY RING",
+  "BARE FOOT NOTE PAD LOCK OUT CAST IRON"
+].map(s => s.split(" "));
+// how each join is usually written: "" = one word, " " = two words, "-" = hyphen
+const JOINS = {
+  "HOLE PUNCH":" ","LINE DANCE":" ","DANCE FLOOR":" ","STICK INSECT":" ","LIFT OFF":"-",
+  "PARK BENCH":" ","TOWN HALL":" ","STRING BEAN":" ","PIPE DREAM":" ","SPOON FEED":"-","BONE DRY":"-",
+  "DRY CLEAN":" ","CLEAN SWEEP":" ","SHELL SUIT":" ","DEEP SEA":"-","FISH TANK":" ","TANK TOP":" ",
+  "COAT HANGER":" ","SHIFT KEY":" ","CAST IRON":" ","SHIP SHAPE":"","BOARD WALK":"","SHAPE SHIFT":"-"
+};
+const joinText = (a,b) => { const k=a+" "+b, s=JOINS[k]??""; return (a+s+b).toLowerCase(); };
+const NOTES = [
+  "From garden to dance hall in seven joins.",
+  "A lighthouse, a boatyard and something that pretends to be a twig.",
+  "Starts at the campfire and ends at the barber's.",
+  "From a winter street to the council's front door.",
+  "From the racecourse to a pipe dream, by way of the vegetable patch.",
+  "Breakfast table to a clean sweep.",
+  "Jewellery to the railway timetable.",
+  "A garden bird ends up on the poolside.",
+  "Login screen to luggage carousel.",
+  "Down to the seabed and back up to the wardrobe.",
+  "The Wild West to a pocketful of keys.",
+  "Barefoot to the foundry."
+];
+const N = CHAINS.length, H = 6;
+const KEY = "knockon.v1";
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { store = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e) {} };
+
+// per chain state: words[i] = {solved, shown (letters revealed count incl. first), pts}
+function fresh(ci){ return { cur:ci, words: CHAINS[ci].map((w,i)=>({solved: i===0||i===7, shown: (i===0||i===7)? w.length:1, pts:0, extra:0})), sel:1 }; }
+function get(ci){ if(!store["c"+ci]) store["c"+ci] = fresh(ci); return store["c"+ci]; }
+let cur = Number.isInteger(store.cur) && store.cur>=0 && store.cur<N ? store.cur : 0;
+
+const $ = id => document.getElementById(id);
+const chainEl=$("chain"), picker=$("picker"), msg=$("msg"), guess=$("guess");
+
+function reachable(st,i){ const w=st.words; return !w[i].solved && ((i>0&&w[i-1].solved)||(i<7&&w[i+1].solved)); }
+function chainScore(st){ return st.words.reduce((a,w)=>a+w.pts,0); }
+function chainDone(st){ return st.words.every(w=>w.solved); }
+function totalScore(){ let t=0; for(let i=0;i<N;i++){ const s=store["c"+i]; if(s) t+=chainScore(s);} return t; }
+function solvedCount(st){ return st.words.filter((w,i)=>w.solved&&i>0&&i<7).length; }
+
+function pickSel(st, prefer){
+  if (st.sel!=null && reachable(st,st.sel)) return;
+  const cands=[]; for(let i=1;i<7;i++) if(reachable(st,i)) cands.push(i);
+  if(!cands.length){ st.sel=null; return; }
+  if(prefer!=null){ cands.sort((a,b)=>Math.abs(a-prefer)-Math.abs(b-prefer)); }
+  st.sel=cands[0];
+}
+
+function renderPicker(){
+  picker.innerHTML="";
+  for(let i=0;i<N;i++){
+    const s=store["c"+i], b=document.createElement("button");
+    b.type="button"; b.textContent=i+1; b.setAttribute("aria-label","Chain "+(i+1));
+    if(s && chainDone(s)){ b.classList.add("done"); const p=document.createElement("span"); p.className="pts"; p.textContent=chainScore(s); b.appendChild(p); }
+    else if(s && solvedCount(s)>0) b.classList.add("part");
+    if(i===cur) b.setAttribute("aria-current","true");
+    b.onclick=()=>{ cur=i; store.cur=i; save(); msg.textContent=""; render(); };
+    picker.appendChild(b);
+  }
+}
+
+function ringSVG(lit){
+  return `<svg viewBox="0 0 20 58" aria-hidden="true"><defs><linearGradient id="st" x1="0" x2="1"><stop offset="0" style="stop-color:var(--steel3)"/><stop offset=".45" style="stop-color:var(--steel1)"/><stop offset="1" style="stop-color:var(--steel2)"/></linearGradient></defs>
+  <ellipse cx="10" cy="31" rx="6.5" ry="27" fill="none" stroke="url(#st)" stroke-width="5"/></svg>`;
+}
+
+let lastSolved=null, shakeIdx=null;
+function render(){
+  const st=get(cur); const words=CHAINS[cur];
+  pickSel(st);
+  renderPicker();
+  chainEl.innerHTML="";
+  words.forEach((w,i)=>{
+    const ws=st.words[i];
+    const t=document.createElement(ws.solved?"div":"button");
+    t.className="tag"+(ws.solved?"":" hidden")+(!ws.solved&&!reachable(st,i)?" locked":"")+(st.sel===i?" sel":"");
+    t.dataset.i=i;
+    if(ws.solved){
+      t.innerHTML=`<span class="word">${w}</span>`+(i===0?'<span class="num">start</span>':i===7?'<span class="num">end</span>':ws.pts?`<span class="num">+${ws.pts}</span>`:'<span class="num">given</span>');
+    } else {
+      t.type="button";
+      const cells=[...w].map((c,k)=>`<span class="${k<ws.shown?(k===0?'given':'bought'):''}">${k<ws.shown?c:''}</span>`).join("");
+      t.innerHTML=`<span class="cells" aria-label="${w.length} letters, starts ${w[0]}">${cells}</span><span class="num">${reachable(st,i)?w.length+' letters':'out of reach'}</span>`;
+      t.onclick=()=>{ if(!reachable(st,i)){ msg.className="msg"; msg.textContent="Find a word next to that one first."; return; } st.sel=i; save(); msg.textContent=""; render(); guess.focus({preventScroll:true}); };
+    }
+    if(i===lastSolved) t.classList.add("justsolved");
+    if(i===shakeIdx) t.classList.add("shake");
+    chainEl.appendChild(t);
+    if(i<7){
+      const j=document.createElement("div"); const lit=ws.solved&&st.words[i+1].solved;
+      j.className="join"+(lit?" lit":"")+((lastSolved===i||lastSolved===i+1)&&lit?" flash":"");
+      j.innerHTML=ringSVG(lit)+`<span class="cmp">${lit?'<b>'+joinText(w,words[i+1])+'</b>':'· · ·'}</span>`;
+      chainEl.appendChild(j);
+    }
+  });
+  lastSolved=null; shakeIdx=null;
+  // panel
+  const done=chainDone(st);
+  $("play").hidden=done; $("finish").hidden=!done;
+  $("ptitle").textContent="Chain "+(cur+1)+" of "+N;
+  if(!done && st.sel!=null){
+    const i=st.sel, w=words[i], ws=st.words[i];
+    const nb=[]; if(st.words[i-1].solved) nb.push(`<b>${words[i-1]}</b> ___`); if(st.words[i+1].solved) nb.push(`___ <b>${words[i+1]}</b>`);
+    $("clue").innerHTML=`${nb.join(" &nbsp;and&nbsp; ")}<br>${w.length} letters, starting <b>${w.slice(0,ws.shown)}</b>. Worth ${Math.max(0,3-ws.extra)}.`;
+    const both=reachable(st,i)&&[...Array(6)].map((_,k)=>k+1).filter(k=>reachable(st,k)).length>1;
+    $("other").hidden=!both;
+    $("letter").disabled=false;
+  }
+  if(done){
+    const sc=chainScore(st);
+    $("ftitle").textContent= sc===18?"Perfect chain":sc>=12?"Linked!":"Linked, just";
+    $("fline").innerHTML=`${sc} of 18. ${NOTES[cur]}`;
+    $("joins").innerHTML=words.slice(0,7).map((w,i)=>`<li>${joinText(w,words[i+1])}</li>`).join("");
+    const allDone=[...Array(N)].every((_,k)=>store["c"+k]&&chainDone(store["c"+k]));
+    $("next").textContent= allDone? "All twelve linked" : "Next chain";
+    $("next").disabled=allDone;
+  }
+  $("cscore").textContent=chainScore(st);
+  $("cleft").textContent=6-solvedCount(st);
+  $("total").textContent=totalScore();
+  $("max").textContent=N*18;
+}
+
+function keepInView(){
+  if(!matchMedia("(max-width:760px)").matches) return;
+  const t=document.querySelector(".tag.sel"), p=$("panel"); if(!t) return;
+  const r=t.getBoundingClientRect(), top=p.getBoundingClientRect().top;
+  if(r.bottom>top-8 || r.top<0) window.scrollBy({top:r.bottom-(top-16), behavior:"smooth"});
+}
+function norm(s){ return s.toUpperCase().replace(/[^A-Z]/g,""); }
+function submit(){
+  const st=get(cur), i=st.sel; if(i==null) return;
+  const w=CHAINS[cur][i], ws=st.words[i], g=norm(guess.value);
+  msg.className="msg";
+  if(!g){ msg.textContent="Type a word first."; return; }
+  if(g===w){
+    ws.solved=true; ws.pts=Math.max(0,3-ws.extra); ws.shown=w.length;
+    lastSolved=i; guess.value="";
+    const parts=[]; if(st.words[i-1].solved) parts.push(joinText(CHAINS[cur][i-1],w)); if(st.words[i+1].solved) parts.push(joinText(w,CHAINS[cur][i+1]));
+    msg.className="msg good"; msg.textContent=`Yes: ${parts.join(" and ")}. +${ws.pts}`;
+    st.sel=null; pickSel(st,i); save(); render(); keepInView(); return;
+  }
+  shakeIdx=i;
+  if(g.length!==w.length) msg.textContent=`${g} has ${g.length} letters; this one has ${w.length}.`;
+  else if(!g.startsWith(w.slice(0,ws.shown))) msg.textContent=`It starts ${w.slice(0,ws.shown)}.`;
+  else {
+    const fitsL=st.words[i-1].solved, fitsR=st.words[i+1].solved;
+    msg.textContent = fitsL&&fitsR ? `Not ${g}. It has to join both neighbours.` : `Not ${g}. Think of what else could follow or lead.`;
+  }
+  msg.className="msg bad"; render();
+}
+function giveLetter(){
+  const st=get(cur), i=st.sel; if(i==null) return;
+  const w=CHAINS[cur][i], ws=st.words[i];
+  ws.shown++; ws.extra++;
+  msg.className="msg";
+  if(ws.shown>=w.length){ ws.solved=true; ws.pts=0; ws.shown=w.length; lastSolved=i; msg.textContent=`That was the last letter: ${w}. No points for this one.`; st.sel=null; pickSel(st,i); }
+  else msg.textContent=`Letter ${ws.shown}: ${w[ws.shown-1]}.`;
+  save(); render(); guess.focus({preventScroll:true});
+}
+$("form").addEventListener("submit",e=>{e.preventDefault(); submit();});
+$("letter").onclick=giveLetter;
+$("other").onclick=()=>{ const st=get(cur); const c=[]; for(let k=1;k<7;k++) if(reachable(st,k)) c.push(k); if(c.length>1){ st.sel=c.find(k=>k!==st.sel); save(); msg.textContent=""; render(); } };
+$("next").onclick=()=>{ for(let k=1;k<=N;k++){ const n=(cur+k)%N; const s=store["c"+n]; if(!s||!chainDone(s)){ cur=n; break; } } store.cur=cur; save(); msg.textContent=""; render(); window.scrollTo({top:0,behavior:"smooth"}); };
+$("replay").onclick=()=>{ store["c"+cur]=fresh(cur); save(); msg.textContent=""; render(); };
+let armed=false;
+$("reset").onclick=()=>{ if(!armed){ armed=true; $("reset").textContent="Tap again to clear every chain"; setTimeout(()=>{armed=false;$("reset").textContent="Clear all progress";},3000); return; } store={}; cur=0; save(); armed=false; $("reset").textContent="Clear all progress"; msg.textContent=""; render(); };
+document.addEventListener("keydown",e=>{ if(e.target===guess||e.ctrlKey||e.metaKey||e.altKey) return; if(/^[a-zA-Z]$/.test(e.key) && !$("play").hidden){ guess.focus({preventScroll:true}); } });
+
+window.__knockon = {
+  get state(){ const st=get(cur); return { chain:cur, sel:st.sel, words:st.words.map((w,i)=>({word:w.solved?CHAINS[cur][i]:null, solved:w.solved, pts:w.pts, shown:w.shown})), score:chainScore(st), total:totalScore(), done:chainDone(st) }; },
+  answer(i){ return CHAINS[cur][i]; },
+  chains: CHAINS.map(c=>c.join(" ")),
+  joinText
+};
+render();
+})();
+</script>
+</body></html>

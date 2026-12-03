@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "knock-on",
+    title: "Knock-On",
+    date: "2026-12-03",
+    kind: "Word and language",
+    blurb: "Twelve chains of eight words where every word joins the next to make a compound: sun, flower, pot, hole, punch... You're given the two ends and each hidden word's first letter and length. A word can only be guessed once a neighbour is known, so every answer knocks on to the next; work down, up or both. Three points a word, one fewer for each extra letter you ask for; the joins light up as you go.",
+    font: "'Rampart One', 'Arial Black', sans-serif", fontWeight: 400, letterSpacing: "0.01em",
+    bg: "#a3182f", fg: "#2b0c13", accent: "#0e7f95", panel: "#fff6ea",
+    why: "Compound words are English's quiet Lego, and I wanted a word game where a single answer opens the next door, so the fun is in hearing a word click into place on both sides at once rather than in guessing letters.",
+    hook: "Solve a chain of compound words inward, link by link: sun-flower-pot-hole...",
+    motif: "knockon"
+  },
+  {
     slug: "level-best",
     title: "Level Best",
     date: "2026-12-02",
