@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "threshold",
+    title: "Threshold",
+    date: "2026-12-04",
+    kind: "Generative art",
+    blurb: "A kolam is drawn on a Tamil doorstep at dawn in rice flour: a grid of dots, then one line that winds round every dot and ends where it began. This floor generates a new one each time, symmetric and closed, and pours it on stroke by stroke. Tap a gap between two dots to make the line cross, turn back or slip past there; if it splits, each line shows in its own chalk colour until you join them again.",
+    font: "'Arima', Georgia, serif", fontWeight: 700, letterSpacing: "-0.01em",
+    bg: "#9c3d2b", bg2: "#7e2c1e", fg: "#3b1309", accent: "#9a5800", panel: "#fff4e4",
+    why: "I wanted a generative piece whose rules came from a real daily practice rather than from code, and the kolam is exactly that: a whole drawing that hangs on one choice per gap, where flipping a single gap can split one line into two or knit two into one.",
+    hook: "One rice-flour line looping round a grid of dots, redrawn each dawn",
+    motif: "threshold"
+  },
+  {
     slug: "knock-on",
     title: "Knock-On",
     date: "2026-12-03",

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Threshold</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Arima:wght@500;700&family=Catamaran:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a morning ritual drawn in rice flour
+   IDEA a kolam on a red-oxide threshold floor: dots first, then one line that loops round them
+   PICTURE the floor slab, with the line poured on stroke by stroke, editable at every gap between dots
+   COLOUR red-oxide floor ground, rice-flour white, turmeric for selection, chalk colours only when the line splits
+   TYPE Arima 700 (Tamil-Latin display) + Catamaran
+   LAYOUT title row with the count and New button, the slab large beneath, settings bar, then three drawn rules and notes */
+[hidden]{display:none!important}
+:root{color-scheme:light dark;
+  --bg:light-dark(#9c3d2b,#3a1611);
+  --bg2:light-dark(#8a3323,#2c100c);
+  --slab:light-dark(#7e2c1e,#250d09);
+  --slab2:light-dark(#93392a,#331410);
+  --ink:light-dark(#fff4e4,#f6e7d2);
+  --soft:light-dark(#f6d9c4,#d9b8a2);
+  --chip:light-dark(#fff1de,#4c2019);
+  --chipink:light-dark(#5a1d12,#f6e7d2);
+  --turmeric:#f5bf3c;
+  --rice:#fbf6ea}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Catamaran,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+header.wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 28px}
+h1{font:700 clamp(40px,6vw,58px)/1.02 Arima,Georgia,serif;letter-spacing:-.02em;margin:0}
+h1 span{font-weight:500;font-size:.5em;letter-spacing:0;opacity:.8;margin-left:.35em}
+.lede{margin:6px 0 0;max-width:34em;color:var(--soft)}
+.status{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#count{font:700 22px/1.1 Arima,Georgia,serif;white-space:nowrap}
+#count small{display:block;font:400 14px/1.3 Catamaran,sans-serif;color:var(--soft)}
+button{font:600 16px/1 Catamaran,sans-serif;border:0;border-radius:999px;cursor:pointer;min-height:44px;padding:0 20px;background:var(--chip);color:var(--chipink);transition:transform .12s,background .15s}
+button:hover{transform:translateY(-1px)}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--turmeric);outline-offset:2px}
+button.main{background:var(--turmeric);color:#3b1309;font-weight:800}
+.floorwrap{display:flex;justify-content:center;margin-top:clamp(14px,2.4vw,26px)}
+.floor{position:relative;width:min(100%,560px,max(320px,calc(100svh - 250px)));aspect-ratio:1;border-radius:6px;background:radial-gradient(120% 90% at 30% 15%,var(--slab2),var(--slab) 60%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 10px 0 -2px var(--bg2),0 12px 0 -2px rgba(0,0,0,.25)}
+.floor canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer;border-radius:6px}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 26px;margin-top:22px}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.grp>span{font-size:15px;color:var(--soft);margin-right:2px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:rgba(0,0,0,.16);border-radius:999px;padding:4px}
+.seg button{min-height:38px;padding:0 13px;background:transparent;color:var(--ink);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--chip);color:var(--chipink)}
+.hint{text-align:center;font-size:15px;color:var(--soft);margin:14px auto 0;max-width:36em}
+.rules{background:var(--bg2)}
+.rules h2,.notes h2{font:700 clamp(26px,3vw,32px)/1.1 Arima,Georgia,serif;letter-spacing:-.01em;margin:0 0 14px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.three figure{margin:0;background:var(--slab);border-radius:6px;padding:12px 14px 14px}
+.three canvas{width:100%;aspect-ratio:2/1;display:block}
+.three figcaption{font-size:15px;color:var(--soft);margin-top:6px}
+.three b{display:block;color:var(--ink);font-size:17px}
+.notes .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 40px}
+.notes p{margin:0 0 12px;color:var(--soft)}
+.notes p b{color:var(--ink);font-weight:600}
+@media(max-width:700px){.three{grid-template-columns:minmax(0,1fr)}.three figure{display:grid;grid-template-columns:40% minmax(0,1fr);gap:12px;align-items:center}.three figcaption{margin:0}.notes .cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){header.wrap{align-items:flex-start}.status{width:100%;justify-content:space-between}.bar{gap:10px}.seg button{padding:0 9px;font-size:15px}.grp{flex-direction:column;gap:4px}}
+</style>
+
+<div class="band">
+  <header class="wrap">
+    <div>
+      <h1>Threshold<span lang="ta">கோலம்</span></h1>
+      <p class="lede">A kolam is drawn on the doorstep at dawn in rice flour: a grid of dots, then a line that loops round every one of them. This floor draws a new one each time.</p>
+    </div>
+    <div class="status">
+      <div id="count" aria-live="polite">One line<small>25 dots</small></div>
+      <button class="main" id="new">New kolam</button>
+    </div>
+  </header>
+  <div class="floorwrap"><div class="floor" id="floor"><canvas id="cv" aria-label="Kolam drawing. Tap between two dots to change how the line passes there."></canvas></div></div>
+  <div class="wrap bar">
+    <div class="grp"><span>Dots</span><div class="seg" id="sizes"></div></div>
+    <div class="grp"><span>Pattern</span><div class="seg" id="syms"></div></div>
+    <button id="again">Draw again</button>
+  </div>
+  <p class="hint" id="hint">Tap between two dots to change how the line passes there. Every gap is one of three moves, and one change can join two lines into one or split one in two.</p>
+</div>
+
+<section class="band rules">
+  <div class="wrap">
+    <h2>Three ways past a gap</h2>
+    <div class="three" id="three"></div>
+  </div>
+</section>
+
+<section class="band notes">
+  <div class="wrap">
+    <h2>On the doorstep</h2>
+    <div class="cols">
+      <p>In Tamil Nadu a kolam is swept, sprinkled and drawn at the threshold before sunrise, most often by the women of the house, freehand with rice flour pinched between finger and thumb. It is rubbed out by feet through the day and drawn fresh the next morning. The flour feeds ants and birds, so the drawing is also a small daily gift.</p>
+      <p>This kind is a <b>pulli kolam</b> (pulli means dot). The dots go down first; the line, the <b>kambi</b> or <b>sikku</b>, then winds round them without ever touching one. The admired ones are drawn in a single unbroken line that ends where it began, and the biggest are made in Margazhi, the month from mid-December, when they spread across whole streets.</p>
+      <p>The maths was noticed by the ethnomathematician Paulus Gerdes, who drew the same kind of line in the Chokwe sona sand drawings of Angola. Picture the line as a light ray bouncing at 45° through a box of dots: every gap holds a small two-sided mirror, or one turned the other way, or nothing.</p>
+      <p>Each new kolam here places those choices at random, keeps them symmetric, then nudges gaps one at a time until the strands join, so every floor starts as one line. Tap a gap and the line may split; the separate lines are then drawn in coloured chalk so you can see them, and tapping a gap where two colours meet joins them again.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const CROSS=0,TURN=1,SLIP=2;
+const SIZES=[3,4,5,6,7,8,9];
+const SYMS=[["free","Free"],["turn","Turning"],["full","Mirrored"]];
+const CHALK=["#fbf6ea","#f5bf3c","#b9e08c","#a9d6f2","#f8b6c4","#d9c2f5"];
+const B=0.27, KJ=0.55;
+let seed=Date.now()%2147483647||7;
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+
+/* ---- engine: dots in an R x C grid, gaps hold CROSS / TURN / SLIP ---- */
+function engine(R,C,state){
+  const N=R*C*4, link=new Int32Array(N*2).fill(-1), jp=new Array(N*2);
+  const ends=[["N","E"],["E","S"],["S","W"],["W","N"]];
+  const bulge=a=>{const k=a%4,cell=a>>2,r=Math.floor(cell/C),c=cell%C,d=[[1,-1],[1,1],[-1,1],[-1,-1]][k];return[c+.5+d[0]*B,r+.5+d[1]*B]};
+  const E=(r,c,k,side)=>((r*C+c)*4+k)*2+(ends[k][0]===side?0:1);
+  const mid=(r,c,side)=>{const x=c+.5,y=r+.5;return side==="N"?[x,y-.5]:side==="S"?[x,y+.5]:side==="E"?[x+.5,y]:[x-.5,y]};
+  function con(a,b,m){link[a]=b;link[b]=a;const p=bulge(a>>1),q=bulge(b>>1);const j=[m[0]+KJ*((p[0]+q[0])/2-m[0]),m[1]+KJ*((p[1]+q[1])/2-m[1])];jp[a]=j;jp[b]=j}
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+    if(r===0)con(E(r,c,0,"N"),E(r,c,3,"N"),mid(r,c,"N"));
+    if(r===R-1)con(E(r,c,1,"S"),E(r,c,2,"S"),mid(r,c,"S"));
+    if(c===0)con(E(r,c,2,"W"),E(r,c,3,"W"),mid(r,c,"W"));
+    if(c===C-1)con(E(r,c,0,"E"),E(r,c,1,"E"),mid(r,c,"E"));
+    if(r<R-1){const s=state("h",r,c),m=mid(r,c,"S"),aSW=E(r,c,2,"S"),aES=E(r,c,1,"S"),bNE=E(r+1,c,0,"N"),bWN=E(r+1,c,3,"N");
+      if(s===CROSS){con(aSW,bNE,m);con(aES,bWN,m)}else if(s===TURN){con(aSW,aES,m);con(bNE,bWN,m)}else{con(aSW,bWN,m);con(aES,bNE,m)}}
+    if(c<C-1){const s=state("v",r,c),m=mid(r,c,"E"),aNE=E(r,c,0,"E"),aES=E(r,c,1,"E"),bSW=E(r,c+1,2,"W"),bWN=E(r,c+1,3,"W");
+      if(s===CROSS){con(aNE,bSW,m);con(aES,bWN,m)}else if(s===TURN){con(aNE,aES,m);con(bSW,bWN,m)}else{con(aNE,bWN,m);con(aES,bSW,m)}}
+  }
+  const seen=new Uint8Array(N),loops=[];
+  for(let a0=0;a0<N;a0++){if(seen[a0])continue;const pts=[];let e=a0*2;
+    while(!seen[e>>1]){seen[e>>1]=1;pts.push(jp[e],bulge(e>>1));e=link[e^1]}
+    loops.push(pts)}
+  return loops;
+}
+function spline(pts,steps){const n=pts.length,out=[];
+  for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+    for(let s=0;s<steps;s++){const t=s/steps,t2=t*t,t3=t2*t;
+      out.push([.5*(2*p1[0]+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+                .5*(2*p1[1]+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)])}}
+  out.push(out[0]);return out}
+
+/* ---- state, symmetry orbits ---- */
+let n=5, sym="turn", gaps={}, orbits=[], loops=[], kolamNo=0;
+const key=(t,r,c)=>t+","+r+","+c;
+function edgeCells(t,r,c){return t==="h"?[[r,c],[r+1,c]]:[[r,c],[r,c+1]]}
+function cellsKey(a,b){if(a[0]>b[0]||(a[0]===b[0]&&a[1]>b[1]))[a,b]=[b,a];return a[0]===b[0]?key("v",a[0],Math.min(a[1],b[1])):key("h",Math.min(a[0],b[0]),a[1])}
+function buildOrbits(){
+  const all=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(r<n-1)all.push(key("h",r,c));if(c<n-1)all.push(key("v",r,c))}
+  const rot=p=>[p[1],n-1-p[0]],ref=p=>[p[0],n-1-p[1]];
+  const gens=sym==="free"?[]:sym==="turn"?[rot]:[ref];
+  const done=new Set();orbits=[];
+  for(const k of all){if(done.has(k))continue;const orb=[k];done.add(k);
+    for(let i=0;i<orb.length;i++){const [t,r,c]=orb[i].split(",");const cs=edgeCells(t,+r,+c);
+      for(const g of gens){const k2=cellsKey(g(cs[0]),g(cs[1]));if(!done.has(k2)){done.add(k2);orb.push(k2)}}}
+    orbits.push(orb)}
+}
+const orbitOf=k=>orbits.find(o=>o.includes(k));
+const compute=()=>{loops=engine(n,n,(t,r,c)=>gaps[key(t,r,c)]);return loops.length};
+function setOrbit(o,s){for(const k of o)gaps[k]=s}
+function generate(){
+  kolamNo=1000+Math.floor(rnd()*9000);
+  buildOrbits();gaps={};
+  for(const o of orbits){const x=rnd();setOrbit(o,x<.5?CROSS:x<.8?TURN:SLIP)}
+  let best=compute(),bestG={...gaps};
+  for(let i=0;i<900&&best>1;i++){
+    const o=orbits[Math.floor(rnd()*orbits.length)],old=gaps[o[0]];
+    let s=Math.floor(rnd()*3);if(s===old)s=(s+1)%3;
+    setOrbit(o,s);const L=compute();
+    if(L<best){best=L;bestG={...gaps}}else if(L>best+0||rnd()<.6)setOrbit(o,old)}
+  gaps=bestG;compute();
+}
+
+/* ---- drawing ---- */
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+let W=0,cell=0,off=0,polys=[],total=0,anim=null,progress=1,flash=null;
+function layout(){const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+  W=r.width;cv.width=Math.round(W*d);cv.height=Math.round(W*d);ctx.setTransform(d,0,0,d,0,0);
+  cell=W/(n+.9);off=(W-cell*n)/2}
+function toPx(p){return[off+p[0]*cell,off+p[1]*cell]}
+function prepare(){layout();polys=loops.map(l=>{const pts=spline(l,10).map(toPx);let len=0;const cum=[0];
+  for(let i=1;i<pts.length;i++){len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);cum.push(len)}return{pts,cum,len}});
+  total=polys.reduce((a,p)=>a+p.len,0)}
+function grainy(pts,upto,col,w,sd){
+  ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap="round";ctx.lineJoin="round";ctx.globalAlpha=.93;
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<=upto;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();
+  ctx.fillStyle=col;let s=sd;const R=()=>(s=s*16807%2147483647)/2147483647;
+  for(let i=0;i<=upto;i+=1){for(let j=0;j<2;j++){const a=R()*6.283,d=w*(.45+R()*.5);ctx.globalAlpha=.25+R()*.4;
+    ctx.fillRect(pts[i][0]+Math.cos(a)*d,pts[i][1]+Math.sin(a)*d,1.1,1.1)}}
+  ctx.globalAlpha=1}
+function draw(){
+  ctx.clearRect(0,0,W,W);
+  const w=Math.max(2.2,cell*.075),multi=polys.length>1;
+  const dotsShown=anim?Math.min(1,anim.t/anim.dotT):1, nd=n*n;
+  ctx.fillStyle=CHALK[0];
+  for(let i=0;i<nd;i++){if(i/nd>=dotsShown)break;const r=Math.floor(i/n),c=i%n,[x,y]=toPx([c+.5,r+.5]);
+    ctx.beginPath();ctx.arc(x,y,Math.max(2,cell*.055),0,6.283);ctx.fill()}
+  let budget=progress*total;
+  polys.forEach((p,i)=>{if(budget<=0)return;let upto=p.pts.length-1;
+    if(progress<1&&budget<p.len){upto=p.cum.findIndex(v=>v>budget);if(upto<1)upto=1}
+    grainy(p.pts,upto,multi?CHALK[i%CHALK.length]:CHALK[0],w,1234+i*77);
+    if(progress<1&&budget<p.len){const q=p.pts[upto];ctx.fillStyle="rgba(251,246,234,.9)";ctx.beginPath();ctx.arc(q[0],q[1],w*.9,0,6.283);ctx.fill()}
+    budget-=p.len});
+  if(flash){const [x,y]=toPx(flash.p);ctx.strokeStyle="rgba(245,191,60,"+flash.a+")";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,cell*.24,0,6.283);ctx.stroke()}
+}
+function play(){
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(anim)cancelAnimationFrame(anim.id);
+  if(reduce){anim=null;progress=1;draw();return}
+  const dotT=600,lineT=Math.min(14000,Math.max(4500,total/W*1400));
+  anim={t:0,dotT,start:performance.now()};progress=0;
+  const step=now=>{anim.t=now-anim.start;progress=Math.max(0,Math.min(1,(anim.t-dotT-150)/lineT));
+    draw();if(progress<1)anim.id=requestAnimationFrame(step);else{anim=null;draw()}};
+  anim.id=requestAnimationFrame(step)}
+function finish(){if(anim){cancelAnimationFrame(anim.id);anim=null}progress=1}
+
+/* ---- UI ---- */
+const countEl=document.getElementById("count");
+function status(){const L=loops.length,cr=Object.values(gaps).filter(s=>s===CROSS).length;
+  countEl.innerHTML=(L===1?"One line":L+" lines")+"<small>No. "+kolamNo+" · "+n*n+" dots · "+cr+" crossings</small>"}
+function fresh(){generate();prepare();status();play()}
+function seg(id,items,cur,on){const el=document.getElementById(id);
+  el.innerHTML=items.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${v==cur}">${l}</button>`).join("");
+  el.onclick=e=>{const b=e.target.closest("button");if(!b)return;el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));on(b.dataset.v)}}
+seg("sizes",SIZES.map(s=>[s,s+"×"+s]),n,v=>{n=+v;fresh()});
+seg("syms",SYMS,sym,v=>{sym=v;fresh()});
+document.getElementById("new").onclick=fresh;
+document.getElementById("again").onclick=()=>{prepare();play()};
+function nearestGap(px,py){let best=null,bd=1e9;
+  for(const k in gaps){const [t,r,c]=k.split(",");const p=t==="h"?[+c+.5,+r+1]:[+c+1,+r+.5];const [x,y]=toPx(p);const d=Math.hypot(x-px,y-py);
+    if(d<bd){bd=d;best={k,p}}}
+  return bd<cell*.36?best:null}
+function tapGap(k){const o=sym==="free"?[k]:orbitOf(k);finish();setOrbit(o,(gaps[k]+1)%3);compute();prepare();status();
+  const [t,r,c]=k.split(",");flash={p:t==="h"?[+c+.5,+r+1]:[+c+1,+r+.5],a:1};draw();
+  const fade=()=>{if(!flash)return;flash.a-=.05;if(flash.a<=0)flash=null;draw();if(flash)requestAnimationFrame(fade)};requestAnimationFrame(fade)}
+cv.addEventListener("click",e=>{const r=cv.getBoundingClientRect();const g=nearestGap(e.clientX-r.left,e.clientY-r.top);if(g)tapGap(g.k)});
+const ro=new ResizeObserver(()=>{if(!W||Math.abs(cv.getBoundingClientRect().width-W)>.5){prepare();draw()}});ro.observe(cv);
+
+/* ---- the three rules, drawn with the same engine ---- */
+const RULES=[[CROSS,"Cross","Nothing in the gap: the line crosses itself and carries on. Two dots, one line in a figure of eight."],
+  [TURN,"Turn back","A wall along the gap: each strand bounces back round its own dot. Two dots, two lines."],
+  [SLIP,"Slip past","A wall across the gap: the strands turn and run on, hugging both dots. Two dots, one line."]];
+const three=document.getElementById("three");
+three.innerHTML=RULES.map(r=>`<figure><canvas width="360" height="180"></canvas><figcaption><b>${r[1]}</b>${r[2]}</figcaption></figure>`).join("");
+three.querySelectorAll("canvas").forEach((c,i)=>{const g=c.getContext("2d"),s=116,o=[(360-2*s)/2,(180-s)/2];
+  const L=engine(1,2,()=>RULES[i][0]);
+  g.fillStyle=CHALK[0];[[.5,.5],[1.5,.5]].forEach(p=>{g.beginPath();g.arc(o[0]+p[0]*s,o[1]+p[1]*s,6,0,6.283);g.fill()});
+  L.forEach((l,j)=>{const pts=spline(l,12).map(p=>[o[0]+p[0]*s,o[1]+p[1]*s]);g.strokeStyle=L.length>1?CHALK[j]:CHALK[0];g.lineWidth=8;g.lineCap="round";
+    g.beginPath();pts.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()});
+  g.strokeStyle="rgba(245,191,60,.9)";g.lineWidth=2;g.setLineDash([4,4]);g.beginPath();g.arc(o[0]+s,o[1]+s/2,s*.24,0,6.283);g.stroke()});
+
+window.__threshold={get state(){return{n,sym,lines:loops.length,gaps:{...gaps},kolamNo,drawing:!!anim,progress}},
+  gapPx(k){const [t,r,c]=k.split(",");return toPx(t==="h"?[+c+.5,+r+1]:[+c+1,+r+.5])},
+  lineCount(R,C,f){return engine(R,C,f).length}};
+fresh();
+}
+</script>
+</body></html>
