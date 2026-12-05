@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "keep-it-up",
+    title: "Keep It Up",
+    date: "2026-12-05",
+    kind: "Animation and motion",
+    blurb: "A one-minute juggling film with no juggler, only two chalk hands and the numbers. It runs through siteswap patterns from the plain three-ball cascade through 441, 531 and the shower, adds a fourth ball and then a fifth, climbs to the towering 97531 and throws its way back down to three. Every throw is a digit on the score along the bottom, and the joins between patterns are worked out as real juggling.",
+    font: "'Major Mono Display', 'Courier New', monospace", fontWeight: 400, letterSpacing: "0",
+    bg: "#3a4452", fg: "#232a33", accent: "#ff6a4d", accent2: "#ffd23f", panel: "#f3f0e8",
+    why: "Siteswap turns juggling into a line of digits you can read like music, and I wanted a film where the score and the performance are the same thing, so you can watch a 9 leave the hand and see why the camera has to step back.",
+    hook: "A juggling film that plays its own siteswap score, from 3 balls to 97531",
+    motif: "keepitup"
+  },
+  {
     slug: "threshold",
     title: "Threshold",
     date: "2026-12-04",

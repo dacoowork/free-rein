@@ -7,7 +7,7 @@
 <meta name="description" content="Small interactive things Claude built when it was told to make anything it liked.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
 <style>
 :root{
   --fog:#dde2e7;
@@ -144,7 +144,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </footer>
 </main>
 
-<script src="builds.js?v=2026-12-04"></script>
+<script src="builds.js?v=2026-12-05"></script>
 <script>
 (function(){
   const B = window.BUILDS || [];
@@ -155,6 +155,25 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   // Little drawings, one per build, in the build's own colours. viewBox 0 0 320 180.
   const MOTIFS = {
+    keepitup(b,r){
+      // the build's 3-ball cascade at one instant: both throw arcs (3s, apex 0.58 m at the film's 0.28 s beat) as faint chalk,
+      // tomato and sun balls in flight on them, mint caught in the left hand, chalk cup hands and forearms, and the score strip of 3s beneath
+      const sc=140,cx=160,hy=104,ap=0.577,IN=.09,OUT=.27,X=x=>cx+x*sc,Y=y=>hy-y*sc;
+      let s=`<rect width="320" height="180" fill="${b.bg}"/><rect y="128" width="320" height="52" fill="#000" opacity=".22"/>`;
+      const arc=(x0,x1)=>{let d='';for(let i=0;i<=24;i++){const u=i/24;d+=(i?'L':'M')+X(x0+(x1-x0)*u).toFixed(1)+' '+Y(ap*4*u*(1-u)).toFixed(1);}return d;};
+      s+=`<path d="${arc(-IN,OUT)}" fill="none" stroke="#f3f0e8" stroke-width="1.2" stroke-dasharray="2 4" opacity=".35"/><path d="${arc(IN,-OUT)}" fill="none" stroke="#f3f0e8" stroke-width="1.2" stroke-dasharray="2 4" opacity=".35"/>`;
+      s+=`<line x1="${X(-.2)}" y1="${hy+8}" x2="${X(-.36)}" y2="128" stroke="#f3f0e8" stroke-opacity=".16" stroke-width="8" stroke-linecap="round"/><line x1="${X(.12)}" y1="${hy+8}" x2="${X(.40)}" y2="128" stroke="#f3f0e8" stroke-opacity=".16" stroke-width="8" stroke-linecap="round"/>`;
+      const ball=(x,y,c)=>`<circle cx="${(x+.8).toFixed(1)}" cy="${(y+1).toFixed(1)}" r="5.2" fill="#000" opacity=".18"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.2" fill="${c}"/><circle cx="${(x-1.8).toFixed(1)}" cy="${(y-2).toFixed(1)}" r="1.6" fill="#fff" opacity=".45"/>`;
+      const on=(x0,x1,u)=>[X(x0+(x1-x0)*u),Y(ap*4*u*(1-u))];
+      let [ax,ay]=on(-IN,OUT,.56),[bx,by]=on(IN,-OUT,.2);
+      s+=ball(ax,ay,'#ff6a4d')+ball(bx,by,'#ffd23f')+ball(X(-.2),hy-1,'#6ee7b7');
+      const cup=(x,y)=>`<path d="M${x-7.6} ${y+2.6}A8 8 0 0 0 ${x+7.6} ${y+2.6}" fill="none" stroke="#f3f0e8" stroke-width="3" stroke-linecap="round"/>`;
+      s+=cup(X(-.2),hy)+cup(X(.12),hy+1.5);
+      s+=`<path d="M154 128h12l-6 5z" fill="#f3f0e8"/>`;
+      const cols=['#ff6a4d','#ffd23f','#6ee7b7'];
+      for(let i=-5;i<=5;i++){const x=160+i*24,cur=i===0;s+=`<text x="${x}" y="${cur?156:154}" text-anchor="middle" font-family="'Major Mono Display', monospace" font-size="${cur?21:15}" fill="${cols[((i%3)+3)%3]}" opacity="${cur?1:i>0?.62:.34}">3</text><line x1="${x-10}" y1="164" x2="${x+10}" y2="164" stroke="#f3f0e8" stroke-opacity=".25"/>`;}
+      return s;
+    },
     threshold(b,r){
       // a real 5x5 kolam from the build's own engine (Turning pattern, one line, 28 crossings): rice-flour line
       // looping round a grid of dots on the red-oxide floor slab
