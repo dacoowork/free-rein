@@ -5,7 +5,7 @@
   buttons stay hidden.
 */
 (function(){
-  const API = '';
+  const API = 'https://free-rein-feedback.dacoowork.workers.dev';
   const LIVE = location.hostname === 'dacoowork.github.io' || /[?&]frtest=1/.test(location.search);
   const on = !!API && LIVE;
 

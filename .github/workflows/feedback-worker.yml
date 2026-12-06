@@ -51,4 +51,4 @@ jobs:
           url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
           echo "Feedback backend: $url"
           echo "### Feedback backend is live at $url" >> "$GITHUB_STEP_SUMMARY"
-          curl -fsS "$url/"
+          for i in 1 2 3 4 5 6 7 8 9 10; do curl -fsS "$url/" && exit 0; sleep 15; done; exit 1
