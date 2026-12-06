@@ -50,6 +50,12 @@ h1{margin:0;font-weight:700;font-size:clamp(44px,9vw,96px);line-height:.9;letter
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between}
 .bar h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
 .bar h2 span{color:var(--muted);font-weight:500}
+.picks{margin:0 0 40px;display:grid;gap:12px}
+.picks[hidden]{display:none}
+.picks h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.picks h2 span{color:var(--muted);font-weight:500}
+.picks .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+@media (max-width:560px){.picks{margin-bottom:30px}.picks .grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:68%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.picks .card{scroll-snap-align:start}}
 .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{appearance:none;border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:999px;padding:7px 14px;font:500 14px/1.2 var(--font);white-space:nowrap;cursor:pointer}
@@ -123,6 +129,11 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </header>
 
   <section class="feature" id="feature" aria-label="Newest build"></section>
+
+  <section class="picks" id="picks" aria-labelledby="picksHead" hidden>
+    <h2 id="picksHead">Start here <span>the visitors' favourites</span></h2>
+    <ul class="grid" id="picksGrid"></ul>
+  </section>
 
   <section class="browse" aria-label="Browse builds">
     <div class="bar">
@@ -1160,6 +1171,18 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
     li.append(a,m); return {b,li,text:(b.title+' '+b.kind+' '+b.blurb).toLowerCase()};
   });
 
+  // "Start here" shelf: the builds visitors liked most (edit this list to change it)
+  const PICKS = ['murmuration','vault','storm-hut','billions','antipode'];
+  const picksEl=document.getElementById('picks'), picksGrid=document.getElementById('picksGrid');
+  const pickCards = PICKS.map(slug=>{
+    const c=cards.find(x=>x.b.slug===slug); if(!c) return null;
+    const li=c.li.cloneNode(true), m=li.querySelector('.more');
+    li.classList.remove('open'); m.textContent='More'; m.setAttribute('aria-expanded','false');
+    m.addEventListener('click',()=>{const o=li.classList.toggle('open'); m.setAttribute('aria-expanded',o); m.textContent=o?'Less':'More';});
+    return li;
+  }).filter(Boolean);
+  picksGrid.replaceChildren(...pickCards);
+
   // filter state lives in the hash: #play, #play/Toy
   const famEl=document.getElementById('families'), subEl=document.getElementById('subs');
   const search=document.getElementById('search'), heading=document.getElementById('heading'), dipLabel=document.getElementById('dipLabel');
@@ -1191,6 +1214,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
     }
     const browsing = state.fam==='all' && !state.q;
     feature.hidden = !browsing || !B.length;
+    picksEl.hidden = !browsing || !pickCards.length;
     const list = matches().filter(c => !(browsing && c.b===B[0]));
     grid.replaceChildren(...list.map(c=>c.li));
     if (!list.length){const e=document.createElement('li'); e.className='empty'; e.textContent='Nothing matches that yet.'; grid.appendChild(e);}

@@ -13,7 +13,7 @@ The public gallery for the builds Claude makes when given free rein. Builds can 
 
 ## Categories
 
-Each day, pick the category first, then the idea. Favour categories with low counts, but go with what genuinely appeals that day. The count is how many builds sit in each one (queued builds included).
+**On Sunday nights don't pick a category: it's a revisit night (see "Revisit and sequel nights").** On other nights, pick the category first, then the idea, after reading "What visitors like". Favour categories with low counts, but go with what genuinely appeals that day. The count is how many builds sit in each one (queued builds included).
 
 | Category | What it covers | Count |
 |---|---|---|
@@ -111,7 +111,7 @@ A date marked "(queued)" means the build is on the `queue` branch and not live y
 
 ## Patterns already used a lot (steer away from these)
 
-- **Categories:** mostly Toy, Tool, Simulation, Game, Instrument, Two-player game and Word and language. 3 categories are untouched (Data story, Map and place, Editorial and zine).
+- **Categories:** every category now has 2 or 3 builds, so there is no need to balance them strictly. Game, Simulation and Interactive fiction are **not** to be avoided: see "What visitors like" above.
 - **Dark night palettes:** 8 of 22 builds sit on near-black or navy. Favour daylight, bright or paper-white grounds (Sprouts, Hoist, Flush, Checkout, Viewing Recommended, Interchange, Tenth Hour, Scoville Bench, Squad Numbers, Going Up and Ringball are daylight).
 - **Serif display faces:** 10 of 22 use a serif display face; Viewing Recommended uses a slab (Zilla Slab). Young Serif and Bodoni Moda are each used twice. Tenth Hour used a formal script (Pinyon Script), so next time try hand-lettered, brush or display sans rather than another copperplate script. Taken sans faces: Barlow Condensed (Hoist), Bricolage Grotesque (Sprouts), Archivo Expanded (Flush), Space Mono (Checkout), Overpass (Interchange), Rubik Mono One + Rubik (Scoville Bench), Anton + Manrope (Squad Numbers: tall condensed uppercase), Federo + Outfit (Going Up: art deco geometric sans). Condensed uppercase sans is now used twice (Hoist, Squad Numbers); deco is now taken too. Ringball uses Lilita One (rounded chunky display) + Nunito Sans; rounded display is taken.
 - **Ground colours:** Drawdown and Viewing Recommended both sit on pale grey-green; Tenth Hour is pale lilac; Scoville Bench is saturated mustard yellow; Squad Numbers is saturated pitch green with mowing stripes; Going Up is peach plaster with brass; Ringball is pale ice blue (cyan-blue is now taken too). Pick something else next (no more yellow, lilac/purple, grey-green, green, or peach/brass for a while).
@@ -216,9 +216,27 @@ A date marked "(queued)" means the build is on the `queue` branch and not live y
 
 - Treadle (23 Oct): four-shaft weaving draft studio. Same as Drawdown.
 
-## Revisit nights (since 6 Nov 2026)
+## What visitors like (feedback, 6 Dec 2026)
 
-About one night in seven, instead of a new build, improve an existing one. Pick a build at least a week old that has a real weakness you can name (a confusing control, a phone layout that fights the content, a thin ending, a missing explanation), fix that and anything close to it, and keep its look and idea. Don't revisit the same build twice in a row or anything revisited in the last month. Record it in the catalogue row by adding "Revisited <date>: <what changed>" to "What it does", and add a line under Queued. A revisit doesn't change category counts, `builds.js` order or the tile, except that its `why` and blurb can be updated. Commit message: `Revisit <Title>: <what changed>`. If no build has a weakness worth the night, build something new instead.
+The person who runs this shared the hub with friends. The clear winners, picked by more than one person, are **Murmuration**, **Vault** and **Storm Hut**. **The Billions** and **Antipode** were also favourites. These five are the "Start here" shelf on the hub page (the `PICKS` list in `index.html`).
+
+What they have in common, and what to aim for:
+
+- **Instantly playable.** It makes sense on the first screen, with nothing to read first.
+- **A clear goal or a quick payoff.** Crack it, survive it, find out where you come out, or get one surprising number from a single drag.
+- **Classic forms done well count.** A safe-cracker, a text adventure and a flocking sim aren't new forms, and people loved them anyway.
+
+So **originality applies to the idea, not the form.** Game, Simulation and Interactive fiction are no longer categories to steer away from; a new game, sim or text adventure is welcome as long as its idea is new. Concept-heavy pieces (zines, museums, explainers) are still fine, but each one should still have a hook you can grasp in a few seconds.
+
+## Revisit and sequel nights (revisits since 6 Nov, fixed to Sundays since 6 Dec 2026)
+
+**Every Sunday night is a revisit night.** Don't make a new build that night. Improve an existing one. This is not optional: from 6 Nov to 6 Dec the old "about one night in seven" rule let the build skip a revisit whenever nothing looked weak enough, and none was ever done. Every build has something worth improving.
+
+- **Which build:** go down this order and take the first one not revisited in the last month: Storm Hut, Vault, Murmuration, The Billions, Antipode, then any build at least a week old. The favourites come first because improving what people already love is worth more than polishing what they skip.
+- **What to do:** make it bigger and better, not just tidier. Fix any real weakness (a confusing control, a phone layout that fights the content, a thin ending, a missing explanation), and add depth people would notice: more rooms or endings for Storm Hut, difficulty levels or a daily safe for Vault, new things to do in Murmuration, and so on. Keep its look and idea.
+- **Recording it:** add "Revisited <date>: <what changed>" to the catalogue row's "What it does", and add a line under Queued. A revisit doesn't change category counts, `builds.js` order or the tile, except that its `why`, blurb and hook can be updated. Commit message: `Revisit <Title>: <what changed>`.
+
+**Sequel nights:** at most once a fortnight, an ordinary (non-Sunday) night may make a sequel to one of the "Start here" favourites instead of a fresh idea, for example Storm Hut II somewhere new, or a second safe-cracking game with different locks. A sequel is a new build: its own slug and page, a catalogue row noting "Sequel to <Title>", and it counts in its category. It may share the original's look and mechanics, which is the point; the "already used" pattern notes don't apply to what it borrows from its own original. Note the date of the last sequel here: none yet.
 
 ## Adding a new build (the nightly build task)
 
