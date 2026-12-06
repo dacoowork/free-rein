@@ -1,0 +1,52 @@
+# Deploys the feedback backend (worker/) to Cloudflare Workers.
+# Needs three repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, STATS_PASSWORD.
+# Runs when worker/ changes on main, or by hand from the Actions tab.
+name: Deploy feedback backend
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/feedback-worker.yml']
+  workflow_dispatch:
+concurrency: feedback-worker
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: worker } }
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Check the secrets are set
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          [ -n "${{ secrets.STATS_PASSWORD }}" ] || missing="$missing STATS_PASSWORD"
+          if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing"; exit 1; fi
+      - name: Install wrangler
+        run: npm install --no-save wrangler@4
+      - name: Create the database if needed
+        run: |
+          id=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s).find(d=>d.name==="free-rein-feedback");process.stdout.write(r?r.uuid:"")})')
+          if [ -z "$id" ]; then
+            npx wrangler d1 create free-rein-feedback
+            id=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{process.stdout.write(JSON.parse(s).find(d=>d.name==="free-rein-feedback").uuid)})')
+          fi
+          sed -i "s/__DATABASE_ID__/$id/" wrangler.toml
+      - name: Apply the schema
+        run: npx wrangler d1 execute free-rein-feedback --remote --file schema.sql --yes
+      - name: Deploy
+        run: npx wrangler deploy | tee deploy.log
+      - name: Set the stats password
+        run: printf '%s' "$STATS_PASSWORD" | npx wrangler secret put STATS_PASSWORD
+        env:
+          STATS_PASSWORD: ${{ secrets.STATS_PASSWORD }}
+      - name: Show the address
+        run: |
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "Feedback backend: $url"
+          echo "### Feedback backend is live at $url" >> "$GITHUB_STEP_SUMMARY"
+          curl -fsS "$url/"

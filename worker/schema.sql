@@ -1,0 +1,6 @@
+-- Free Rein feedback store (Cloudflare D1). Safe to run again: everything is IF NOT EXISTS.
+CREATE TABLE IF NOT EXISTS visits (day TEXT NOT NULL, slug TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, slug));
+CREATE TABLE IF NOT EXISTS sources (day TEXT NOT NULL, host TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, host));
+CREATE TABLE IF NOT EXISTS loves (day TEXT NOT NULL, slug TEXT NOT NULL, who TEXT NOT NULL, PRIMARY KEY (day, slug, who));
+CREATE TABLE IF NOT EXISTS comments (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, slug TEXT NOT NULL, body TEXT NOT NULL, next_idea TEXT NOT NULL DEFAULT '', who TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS comments_who_ts ON comments (who, ts);

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Stats · Free Rein</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{--ink:#18212b;--muted:#5b6672;--fog:#dfe3e8;--card:#f7f8fa;--rule:#c5ccd4;--accent:#d2433a;--font:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{background:var(--fog);color:var(--ink)}
+body{margin:0;font:15px/1.45 var(--font)}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 60px}
+h1{margin:0;font-size:40px;letter-spacing:-.04em}
+h1 a{color:inherit;text-decoration:none}
+h2{margin:36px 0 12px;font-size:20px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:4px 0 24px}
+[hidden]{display:none!important}
+.login{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border-radius:14px;padding:18px}
+input{font:inherit;padding:8px 12px;border:1px solid var(--rule);border-radius:10px;min-width:220px}
+button{font:inherit;font-weight:600;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;cursor:pointer}
+button.plain{background:transparent;color:var(--ink)}
+.err{color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.tile{background:var(--card);border-radius:14px;padding:14px 16px}
+.tile b{display:block;font-size:32px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:14px}
+.spark{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:12px}
+.spark svg{width:100%;height:80px;display:block}
+.wrap{overflow-x:auto;background:var(--card);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid #e3e7ec;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:13px;color:var(--muted);font-weight:600;cursor:pointer;user-select:none}
+th[aria-sort]{color:var(--ink)}
+td a{color:inherit}
+.bar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-left:6px}
+.comments{display:grid;gap:10px}
+.c{background:var(--card);border-radius:14px;padding:12px 16px}
+.c .meta{font-size:13px;color:var(--muted);margin-bottom:4px}
+.c p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.c .next{color:var(--muted)}
+.sources{display:flex;flex-wrap:wrap;gap:8px}
+.sources span{background:var(--card);border-radius:999px;padding:4px 12px;font-size:14px}
+.empty{color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div><h1><a href="./">Free Rein</a> stats</h1><p class="sub">Opens, hearts and comments for each build. Private: needs the stats password.</p></div>
+  <button class="plain" id="out" type="button" hidden>Sign out</button></div>
+
+  <form class="login" id="login">
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Stats password" aria-label="Stats password" required>
+    <button type="submit">Show stats</button>
+    <span class="err" id="err" role="status"></span>
+  </form>
+
+  <div id="out-wrap" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="spark"><span style="color:var(--muted);font-size:14px">Opens per day, last 30 days</span><div id="spark"></div></div>
+
+    <h2>Builds</h2>
+    <div class="wrap"><table id="table"><thead><tr>
+      <th data-k="title">Build</th><th data-k="d7">Opens 7d</th><th data-k="d30">Opens 30d</th><th data-k="total">Opens all</th><th data-k="loves">Hearts</th><th data-k="rate">Hearts per 100 opens</th><th data-k="comments">Comments</th>
+    </tr></thead><tbody></tbody></table></div>
+
+    <h2>Where visitors came from <span style="color:var(--muted);font-weight:500">last 30 days</span></h2>
+    <div class="sources" id="sources"></div>
+
+    <h2>Comments</h2>
+    <div class="comments" id="comments"></div>
+  </div>
+</main>
+<script src="builds.js"></script>
+<script src="feedback.js"></script>
+<script>
+(function(){
+  const API = (window.FreeReinFeedback || {}).api;
+  const B = window.BUILDS || [];
+  const titleOf = s => s === 'hub' ? 'The hub page' : ((B.find(b => b.slug === s) || {}).title || s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const $ = id => document.getElementById(id);
+  const ss = { get(){ try { return sessionStorage.getItem('fr-stats') } catch(e) { return null } }, set(v){ try { v ? sessionStorage.setItem('fr-stats', v) : sessionStorage.removeItem('fr-stats') } catch(e) {} } };
+  let rows = [], sortK = 'd30', sortDir = -1;
+
+  if (!API) { $('err').textContent = 'The feedback backend isn\'t connected yet.'; $('login').querySelector('button').disabled = true; return; }
+
+  async function load(pw){
+    $('err').textContent = 'Loading…';
+    let r;
+    try { r = await fetch(API + '/stats', { headers: { Authorization: 'Bearer ' + pw } }); } catch(e) { $('err').textContent = 'Couldn\'t reach the backend.'; return; }
+    if (r.status === 401) { ss.set(null); $('err').textContent = 'Wrong password.'; return; }
+    const d = await r.json(); if (!d.ok) { $('err').textContent = 'Something went wrong.'; return; }
+    ss.set(pw); $('err').textContent = ''; $('login').hidden = true; $('out').hidden = false; $('out-wrap').hidden = false;
+    show(d);
+  }
+
+  function show(d){
+    const by = {};
+    const get = s => by[s] || (by[s] = { slug: s, title: titleOf(s), d7: 0, d30: 0, total: 0, loves: 0, comments: 0 });
+    B.forEach(b => get(b.slug)); get('hub');
+    d.visits.forEach(v => Object.assign(get(v.slug), { d7: v.d7 || 0, d30: v.d30 || 0, total: v.total || 0 }));
+    d.loves.forEach(l => get(l.slug).loves = l.total || 0);
+    d.comments.forEach(c => get(c.slug).comments++);
+    rows = Object.values(by).map(r => ({ ...r, rate: r.total ? Math.round(100 * r.loves / r.total) : 0 }));
+
+    const sum = k => rows.filter(r => r.slug !== 'hub').reduce((a, r) => a + r[k], 0);
+    const hub = by.hub;
+    $('tiles').innerHTML = [
+      [hub.d7, 'hub visits, 7 days'], [sum('d7'), 'build opens, 7 days'], [sum('d30'), 'build opens, 30 days'],
+      [sum('loves'), 'hearts, all time'], [d.comments.length, 'comments']
+    ].map(([n, l]) => `<div class="tile"><b>${n}</b><span>${l}</span></div>`).join('');
+
+    const days = [], now = new Date();
+    for (let i = 29; i >= 0; i--) days.push(new Date(now - i * 864e5).toISOString().slice(0, 10));
+    const per = Object.fromEntries(d.daily.map(x => [x.day, x.n]));
+    const max = Math.max(1, ...days.map(x => per[x] || 0)), w = 600 / days.length;
+    $('spark').innerHTML = `<svg viewBox="0 0 600 80" preserveAspectRatio="none" role="img" aria-label="Opens per day">${days.map((x, i) => { const h = 76 * (per[x] || 0) / max; return `<rect x="${(i * w + 1).toFixed(1)}" y="${(78 - h).toFixed(1)}" width="${(w - 2).toFixed(1)}" height="${Math.max(h, .5).toFixed(1)}" rx="2" fill="${per[x] ? 'var(--accent)' : '#c5ccd4'}"><title>${x}: ${per[x] || 0}</title></rect>`; }).join('')}</svg>`;
+
+    $('sources').innerHTML = d.sources.length ? d.sources.map(s => `<span>${esc(s.host)} · ${s.total}</span>`).join('') : '<p class="empty">No outside links yet (direct visits and links from inside the hub aren\'t listed).</p>';
+    $('comments').innerHTML = d.comments.length ? d.comments.map(c => `<div class="c"><div class="meta">${esc(titleOf(c.slug))} · ${new Date(c.ts).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</div>${c.body ? `<p>${esc(c.body)}</p>` : ''}${c.next_idea ? `<p class="next">Build next: ${esc(c.next_idea)}</p>` : ''}</div>`).join('') : '<p class="empty">No comments yet.</p>';
+    table();
+  }
+
+  function table(){
+    const maxRate = Math.max(1, ...rows.map(r => r.rate));
+    const sorted = rows.slice().sort((a, b) => sortK === 'title' ? sortDir * a.title.localeCompare(b.title) : sortDir * (a[sortK] - b[sortK]) || a.title.localeCompare(b.title));
+    $('table').querySelectorAll('th').forEach(th => th.dataset.k === sortK ? th.setAttribute('aria-sort', sortDir < 0 ? 'descending' : 'ascending') : th.removeAttribute('aria-sort'));
+    $('table').tBodies[0].innerHTML = sorted.map(r => `<tr><td>${r.slug === 'hub' ? '<i>The hub page</i>' : `<a href="play.html?b=${encodeURIComponent(r.slug)}">${esc(r.title)}</a>`}</td><td>${r.d7}</td><td>${r.d30}</td><td>${r.total}</td><td>${r.loves}</td><td>${r.total ? r.rate + '<span class="bar" style="width:' + Math.round(40 * r.rate / maxRate) + 'px"></span>' : '–'}</td><td>${r.comments}</td></tr>`).join('');
+  }
+  $('table').querySelector('thead').addEventListener('click', e => {
+    const k = e.target.closest('th')?.dataset.k; if (!k) return;
+    if (k === sortK) sortDir *= -1; else { sortK = k; sortDir = k === 'title' ? 1 : -1; }
+    table();
+  });
+
+  $('login').addEventListener('submit', e => { e.preventDefault(); load($('pw').value); });
+  $('out').addEventListener('click', () => { ss.set(null); location.reload(); });
+  const saved = ss.get(); if (saved) load(saved);
+})();
+</script>
+</body>
+</html>

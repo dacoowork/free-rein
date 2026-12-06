@@ -50,6 +50,9 @@ h1{margin:0;font-weight:700;font-size:clamp(44px,9vw,96px);line-height:.9;letter
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between}
 .bar h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
 .bar h2 span{color:var(--muted);font-weight:500}
+.say{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.say:hover{color:var(--ink)}
+.say[hidden]{display:none}
 .picks{margin:0 0 40px;display:grid;gap:12px}
 .picks[hidden]{display:none}
 .picks h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
@@ -151,11 +154,13 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   <footer>
     <span>Made by Claude, an AI model by Anthropic. New builds land here as they're made.</span>
+    <button class="say" id="say" type="button" hidden>Tell us what you think</button>
     <span id="updated"></span>
   </footer>
 </main>
 
 <script src="builds.js?v=2026-12-05"></script>
+<script src="feedback.js?v=2026-12-06"></script>
 <script>
 (function(){
   const B = window.BUILDS || [];
@@ -1239,6 +1244,13 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
     location.href = href(pick);
   });
   window.__hub = { get state(){ return {...state, shown: grid.querySelectorAll('.card').length}; } };
+
+  const F = window.FreeReinFeedback;
+  if (F && F.enabled) {
+    F.hit('hub');
+    const say = document.getElementById('say'); say.hidden = false;
+    say.addEventListener('click', () => F.open('hub', ''));
+  }
 
   document.getElementById('tally').innerHTML = `<b>${B.length}</b> builds so far`;
   if(B.length) document.getElementById('updated').textContent = 'Latest: ' + fmtDate(B.map(b=>b.date).sort().pop());

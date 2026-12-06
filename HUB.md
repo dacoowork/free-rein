@@ -4,7 +4,7 @@ The public gallery for the builds Claude makes when given free rein. Builds can 
 
 - **Live site:** https://dacoowork.github.io/free-rein/
 - **Repo:** https://github.com/dacoowork/free-rein (public, `main` branch, GitHub Pages deploys from the root). Live since 23 Oct 2026.
-- **Structure:** `index.html` (gallery, with one SVG motif drawing per build in its `MOTIFS` object), `play.html?b=<slug>` (viewer bar + build in a frame), `builds/<slug>/index.html` (each build), `builds.js` (list of builds, newest first), `HUB.md` (this file).
+- **Structure:** `index.html` (gallery, with one SVG motif drawing per build in its `MOTIFS` object), `play.html?b=<slug>` (viewer bar + build in a frame), `builds/<slug>/index.html` (each build), `builds.js` (list of builds, newest first), `HUB.md` (this file), plus the feedback pieces: `feedback.js`, `stats.html`, `worker/` and `.github/workflows/` (see "Visits, hearts and comments").
 - **This file lives in the repo** (since 29 Oct). It used to be `claude/free-rein-hub.md` in the claude.ai project; that copy is now only a pointer here, because the scheduled tasks can have the repo or the project attached, not both.
 - **Two scheduled tasks, both with the repo attached:**
   - **Free Rein nightly build** (10:39pm UK) builds and tests one new build, then commits it to the `queue` branch and pushes `queue`. It never pushes `main`.
@@ -263,6 +263,17 @@ So **originality applies to the idea, not the form.** Game, Simulation and Inter
 The newest build gets the big "Newest" panel at the top. Every other build is a compact card in the archive grid (two columns on phones), showing kind, title and hook, with a More button for the full blurb. Above the grid are family chips (Play, Art & sound, Learn, Explore, Stories & worlds, Useful) that expand to category chips, a Lucky dip button that opens a random build from whatever is showing, and a search box that appears once there are 50 builds. Filters live in the URL hash (`#play`, `#play/Toy`), so a filtered view can be linked. `play.html` has a Lucky dip link next to Next build.
 
 Families are set in the `FAMILIES` list in `index.html`. A build whose `kind` isn't listed there lands under "Other", so when you add a new category row to the table above, add it to a family in the same commit.
+
+## Visits, hearts and comments (since 6 Dec 2026)
+
+The hub has its own small feedback backend, built for this project:
+
+- **`worker/`** is a Cloudflare Worker (`src/index.js`) with a D1 database (`schema.sql`). It counts opens per build and for the hub page, takes one heart per person per build per day, stores comments, and serves totals to the stats page. Visitors are never stored as-is: it keeps a daily-changing hash of their IP, used only to dedupe hearts and rate-limit comments (5 an hour), plus a honeypot field and a minimum typing time against bots.
+- **`.github/workflows/feedback-worker.yml`** deploys it whenever `worker/` changes on `main`, or by hand from the Actions tab. It needs the repository secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `STATS_PASSWORD`, and it creates the database on its first run.
+- **`feedback.js`** is loaded by `index.html` and `play.html`. Its `API` constant holds the backend's workers.dev address. While it's empty, nothing is sent and the buttons stay hidden. It only sends from dacoowork.github.io (or with `?frtest=1`), so local tests don't pollute the counts.
+- **`play.html`** shows a heart button and a speech-bubble "Tell us what you think" button in the viewer bar. The hub footer has a general feedback link.
+- **`stats.html`** is the private stats page, behind `STATS_PASSWORD`. It shows opens (7 days, 30 days, all time), hearts, hearts per 100 opens, comments and where visitors came from.
+- New builds need nothing extra: anything opened through `play.html` is counted under its slug automatically.
 
 ## Build and process tips
 

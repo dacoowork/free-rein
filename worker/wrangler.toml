@@ -1,0 +1,11 @@
+# Free Rein feedback backend. Deployed by .github/workflows/feedback-worker.yml,
+# which fills in database_id and sets the STATS_PASSWORD secret. Don't deploy by hand.
+name = "free-rein-feedback"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "free-rein-feedback"
+database_id = "__DATABASE_ID__"
