@@ -39,7 +39,9 @@ jobs:
       - name: Apply the schema
         run: npx wrangler d1 execute free-rein-feedback --remote --file schema.sql --yes
       - name: Deploy
-        run: npx wrangler deploy | tee deploy.log
+        run: |
+          set -o pipefail
+          npx wrangler deploy 2>&1 | tee deploy.log
       - name: Set the stats password
         run: printf '%s' "$STATS_PASSWORD" | npx wrangler secret put STATS_PASSWORD
         env:
