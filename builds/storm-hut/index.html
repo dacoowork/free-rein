@@ -39,6 +39,13 @@ h1{font:400 clamp(26px,5vw,40px)/1 'Krona One',system-ui,sans-serif;margin:0;let
 .checks li::before{content:'○ ';}
 .checks li.done{color:var(--ink);border-color:var(--tick)}
 .checks li.done::before{content:'✓ ';color:var(--tick);font-weight:700}
+.checks li.guest{border-style:dashed;border-color:var(--flame)}
+.checks li.guest.done{border-style:solid;border-color:var(--tick)}
+.checks li.guest.gone{border-color:var(--line);text-decoration:line-through}
+.checks li.guest::before{content:'♪ '}
+.checks li.guest.done::before{content:'✓ '}
+@keyframes bob{0%,100%{opacity:.35}50%{opacity:1}}
+.far{animation:bob .9s ease-in-out infinite}
 .term{background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
 .log{height:340px;overflow-y:auto;padding:14px 16px 6px;overscroll-behavior:contain}
 .log p{margin:0 0 10px;max-width:68ch}
@@ -77,7 +84,7 @@ button{font:700 14px 'Spline Sans',sans-serif;border-radius:10px;border:0;cursor
 @keyframes rise{0%{opacity:0;transform:translateY(4px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-22px)}}
 .steam path{animation:rise 1.8s ease-out infinite}
 .steam path:nth-child(2){animation-delay:.6s}.steam path:nth-child(3){animation-delay:1.2s}
-@media (prefers-reduced-motion: reduce){.flake,.shutter.loose,.flame,.steam path{animation:none}}
+@media (prefers-reduced-motion: reduce){.far,.flake,.shutter.loose,.flame,.steam path{animation:none}}
 @media (max-width:600px){
   .log{height:300px;padding:12px 12px 4px}
   .alt{text-align:left}
@@ -157,6 +164,7 @@ button{font:700 14px 'Spline Sans',sans-serif;border-radius:10px;border:0;cursor
     <!-- loft bunks -->
     <rect x="290" y="118" width="150" height="6" fill="#5e4329"/><rect x="290" y="124" width="6" height="16" fill="#5e4329"/><rect x="434" y="124" width="6" height="16" fill="#5e4329"/>
     <rect id="blanketL" x="300" y="110" width="74" height="9" rx="3" fill="#8d9296"/>
+    <rect id="blanket2L" x="380" y="110" width="50" height="9" rx="3" fill="#7d8387"/>
     <rect id="canL" x="300" y="128" width="16" height="12" rx="4" fill="#1d5fc4" opacity="0"/>
     <path id="cordL" d="M462 92 c-8 6 8 12 0 18 c-8 6 8 12 0 18" stroke="#ff7a1a" stroke-width="3" fill="none"/>
     <circle cx="462" cy="92" r="2" fill="#3c2f2a"/>
@@ -170,6 +178,14 @@ button{font:700 14px 'Spline Sans',sans-serif;border-radius:10px;border:0;cursor
       <circle cx="0" cy="-22" r="6" fill="#f0c9a2" stroke="#16252a" stroke-width="1.5"/>
       <circle cx="4" cy="-25" r="2.2" fill="#fff6c8"/>
       <path d="M-8 -14 h16 v18 h-16z" fill="#c8321e" stroke="#16252a" stroke-width="1.5"/>
+      <path d="M-6 4 v10 M6 4 v10" stroke="#16252a" stroke-width="4"/>
+    </g>
+    <g id="farlight" opacity="0"><circle class="far" id="farDot" cx="40" cy="262" r="3.2" fill="#fff6c8"/><circle class="far" cx="40" cy="262" r="9" fill="#fff6c8" opacity=".25"/></g>
+    <g id="hanneG" transform="translate(452,256)" opacity="0">
+      <circle cx="0" cy="-22" r="6" fill="#e9c2a0" stroke="#16252a" stroke-width="1.5"/>
+      <path d="M-6 -27 q6 -6 12 0" stroke="#f4f7f8" stroke-width="2.5" fill="none"/>
+      <path d="M-8 -14 h16 v18 h-16z" fill="#2c6e8f" stroke="#16252a" stroke-width="1.5"/>
+      <path id="hanneWrap" d="M-11 -15 q11 -6 22 0 v16 q-11 4 -22 0z" fill="#7d8387" stroke="#16252a" stroke-width="1.2" opacity="0"/>
       <path d="M-6 4 v10 M6 4 v10" stroke="#16252a" stroke-width="4"/>
     </g>
     <g id="snowfall"></g>
@@ -198,7 +214,7 @@ button{font:700 14px 'Spline Sans',sans-serif;border-radius:10px;border:0;cursor
   <div class="foot">
     <div><h2>How to play</h2><p>Type short commands: <code>look</code>, <code>examine stove</code>, <code>take pot</code>, <code>go up</code>, <code>out</code>, <code>in</code>, <code>inventory</code>. Tap any bold word to add it to the line.</p></div>
     <div><h2>Stuck?</h2><p><code>hint</code> nudges you toward the next thing, <code>undo</code> takes back your last move, and <code>restart</code> begins the night again.</p></div>
-    <div><h2>Tonight</h2><p>Six small things make a night in a hut bearable. You can sleep whenever you like; how you wake depends on how many you managed.</p></div>
+    <div><h2>Tonight</h2><p>Six small things make a night in a hut bearable. You can sleep whenever you like; how you wake depends on how many you managed. And keep your ears open: you may not be the only one out in this storm.</p></div>
   </div>
 </div>
 
@@ -230,17 +246,22 @@ const OBJ={
   bench:{fixed:1,names:['bench']},
   table:{fixed:1,names:['table']},
   shelf:{fixed:1,names:['shelf','lintel','ledge']},
-  storm:{fixed:1,names:['storm','wind','sky','valley','weather','mountain','mountains']}
+  storm:{fixed:1,names:['storm','wind','sky','valley','weather','mountain','mountains']},
+  notice:{fixed:1,names:['notice','sign','card','laminated notice','poster']},
+  blanket2:{a:'another grey blanket',names:['other blanket','second blanket','spare blanket','another blanket','blanket two']},
+  hanne:{a:'Hanne',names:['hanne','walker','stranger','woman','skier','her','them','visitor','friend','hanne lund']},
+  whistle:{fixed:1,names:['whistle','whistling','blasts','signal','sound','noise']}
 };
-const FIXED_LOC={stove:'main',snow:'porch',shutter:'porch|main',line:'main',bunk:'loft',window:'main|porch',door:'main|porch',ladder:'main|loft',bench:'main',table:'main',shelf:'main',storm:'porch|main'};
+const FIXED_LOC={stove:'main',snow:'porch',shutter:'porch|main',line:'main',bunk:'loft',window:'main|porch',door:'main|porch',ladder:'main|loft',bench:'main',table:'main',shelf:'main',storm:'porch|main',notice:'main|porch',whistle:'main|loft|porch'};
 const ROOMN={main:'Main room',loft:'Loft',porch:'Porch'};
 const POS={main:[240,256],loft:[480,126],porch:[135,248]};
 const CHECKS=[['stove','Stove lit'],['shutter','Shutter quiet'],['socks','Dry socks on'],['tea','Hot tea'],['blanket','Blanket round you'],['signed','Logbook signed']];
 
 let S;
 function fresh(){
-  return {room:'main',t:17*60+40,turns:0,loc:{logbook:'main',pencil:'main',canister:'hidden',tin:'shelf',matches:'tin',teabags:'tin',pot:'main',mug:'main',cord:'loft',blanket:'loft',socks:'worn',axe:'inv',torch:'worn'},
-    tinOpen:false,onBench:false,canOn:false,lit:false,pot:'empty',potOn:false,potHeat:0,sockWet:true,sockDry:0,tied:false,mug:'empty',tea:false,blanketOn:false,signed:null,readBook:false,searched:false,ended:false,banged:0};
+  return {room:'main',t:17*60+40,turns:0,loc:{logbook:'main',pencil:'main',canister:'hidden',tin:'shelf',matches:'tin',teabags:'tin',pot:'main',mug:'main',cord:'loft',blanket:'loft',blanket2:'loft',hanne:'away',socks:'worn',axe:'inv',torch:'worn'},
+    tinOpen:false,onBench:false,canOn:false,lit:false,pot:'empty',potOn:false,potHeat:0,sockWet:true,sockDry:0,tied:false,mug:'empty',tea:false,blanketOn:false,signed:null,readBook:false,searched:false,ended:false,banged:0,
+    sig:'none',sigT:0,hBlanket:false,hTea:false,talked:0};
 }
 let hist=[],silent=false,out=[];
 const say=(h,c)=>{if(!silent)out.push({h,c})};
@@ -251,6 +272,7 @@ const hhmm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2
 function locOf(k){return OBJ[k].fixed?FIXED_LOC[k]:S.loc[k]}
 function held(k){const l=S.loc[k];return l==='inv'||l==='worn'}
 function visible(k){
+  if(k==='whistle') return S.sig==='heard'||S.sig==='answered';
   if(OBJ[k].fixed) return FIXED_LOC[k].split('|').includes(S.room);
   const l=S.loc[k];
   if(l==='inv'||l==='worn') return true;
@@ -274,11 +296,14 @@ function need(noun,verb){
   return k;
 }
 function comforts(){return {stove:S.lit,shutter:S.tied,socks:S.loc.socks==='worn'&&!S.sockWet,tea:S.tea,blanket:S.blanketOn,signed:!!S.signed}}
+function hanneWarm(){return S.loc.hanne==='main'&&S.hBlanket&&S.lit}
 function warmth(){const c=comforts();return 1+(c.stove?1:0)+(c.tea?1:0)+(c.socks?1:0)+(c.blanket?1:0)}
 
 function here(){
-  const items=Object.keys(S.loc).filter(k=>S.loc[k]===S.room);
-  return items.length?`<p>Here: ${items.map(k=>n(OBJ[k].a,k)).join(', ')}.</p>`:'';
+  const items=Object.keys(S.loc).filter(k=>S.loc[k]===S.room&&k!=='hanne'&&!(k==='blanket2'&&S.room==='loft'&&S.loc.blanket==='loft'));
+  let h=items.length?`<p>Here: ${items.map(k=>n(OBJ[k].a,k)).join(', ')}.</p>`:'';
+  if(S.loc.hanne===S.room) h+=`<p>${n('Hanne','hanne')} is ${hanneWarm()?'sitting by the stove in her socks, wrapped in a blanket, looking almost human again':S.hBlanket?'huddled in the blanket, waiting for the stove':'hunched on the bench in her wet shell, shaking'}.</p>`;
+  return h;
 }
 function look(){
   say(`<div class="room">${ROOMN[S.room]}</div>`);
@@ -286,9 +311,9 @@ function look(){
     let stove=S.lit?'roaring blue':S.canOn?'with a gas canister fitted':'with no gas in it';
     let line=S.loc.socks==='line'?` Your ${n('socks','socks')} hang from it${S.sockWet?', dripping':''}.`:'';
     let pot=S.potOn?` A ${n('pot')} sits on the stove${S.pot==='snow'?', full of snow':S.pot==='water'?', the water '+(S.potHeat>=2?'boiling':'warming'):''}.`:'';
-    say(`<p>One room of tongue-and-groove pine, smelling of old smoke and wet wool. A ${n('table')} stands in the middle with a camping ${n('stove')} on it, ${stove}.${pot} A ${n('bench')} runs along the wall, and a drying ${n('line')} is strung above the stove.${line} Over the ${n('door')}, on a high ${n('shelf')}, ${S.loc.tin==='shelf'?`sits a battered red ${n('tin')}`:'is a clean square in the dust where a tin sat'}. A small ${n('window')} looks out at the storm${S.tied?'':`, and outside it the ${n('shutter')} bangs`}. A ${n('ladder')} goes up to the loft; the door leads out to the porch.</p>`);
+    say(`<p>One room of tongue-and-groove pine, smelling of old smoke and wet wool. A ${n('table')} stands in the middle with a camping ${n('stove')} on it, ${stove}.${pot} A ${n('bench')} runs along the wall, and a drying ${n('line')} is strung above the stove.${line} Over the ${n('door')}, on a high ${n('shelf')}, ${S.loc.tin==='shelf'?`sits a battered red ${n('tin')}`:'is a clean square in the dust where a tin sat'}. A small ${n('window')} looks out at the storm${S.tied?'':`, and outside it the ${n('shutter')} bangs`}. A ${n('ladder')} goes up to the loft; the door, with a laminated ${n('notice')} pinned to it, leads out to the porch.</p>`);
   } else if(S.room==='loft'){
-    say(`<p>The loft, tucked under the roof. Two wooden ${n('bunks','bunk')} line the eaves and your headtorch picks out frost on the nail heads. The wind is louder up here, working at the roof.${S.searched?'':' Something glints in the dark under the left bunk.'} The ladder goes back down.</p>`);
+    say(`<p>The loft, tucked under the roof. Two wooden ${n('bunks','bunk')} line the eaves${S.loc.blanket==='loft'&&S.loc.blanket2==='loft'?`, a ${n('blanket')} folded on each`:''} and your headtorch picks out frost on the nail heads. The wind is louder up here, working at the roof.${S.searched?'':' Something glints in the dark under the left bunk.'} The ladder goes back down.</p>`);
   } else {
     say(`<p>The porch. Wind tears across the boards and the ${n('snow')} has drifted knee-deep against the rail. The valley below has gone; there is only the ${n('storm')}. Beside the window the ${n('shutter')} ${S.tied?'is lashed shut with orange cord':'swings on its hinges and slams against the wall'}. The door leads back in.</p>`);
   }
@@ -337,10 +362,16 @@ const EX={
   bench:()=>S.onBench?'You\'re standing on it.':'A long sturdy bench, the kind you could stand on.',
   table:()=>'A scrubbed pine table with initials carved into every inch of it.',
   shelf:()=>S.loc.tin==='shelf'?`A high shelf over the door. A red ${n('tin')} sits on it.`:'A high shelf over the door, empty now.',
-  storm:()=>S.ended?'The storm has blown itself out.':'White, roaring, and close. You can\'t see the rail from the door.'
+  storm:()=>S.ended?'The storm has blown itself out.':'White, roaring, and close. You can\'t see the rail from the door.'+(S.sig==='answered'?' Down the slope, a small light comes and goes, closer each time.':''),
+  notice:()=>`A laminated card from the mountain rescue, curling at the corners. <b>ALPINE DISTRESS SIGNAL.</b> Six signals in a minute (whistle blasts, torch flashes or shouts), then a minute\'s pause, then six more. <b>Reply:</b> three signals in a minute, so they know they\'ve been heard and can come towards you.`,
+  blanket2:()=>'Another grey wool blanket, as scratchy as the first.',
+  whistle:()=>S.room==='porch'?'Clearer out here, from somewhere down the slope to the left. Six short blasts, a long gap, six more. Someone is out in this.':'Faint through the walls: a thin, high sound, six times, then nothing, then six again. It isn\'t the wind.',
+  hanne:()=>hanneWarm()?'Hanne Lund, ski tourer, Norwegian, about sixty. Her hands have stopped shaking and she has commandeered the drying line for her gloves.':S.hBlanket?'Hanne, wrapped in the blanket. She still can\'t get warm: the stove isn\'t going.':'A tall woman in a frosted red shell, about sixty, eyebrows white with ice, shaking hard. She needs a blanket and a stove.'
 };
 
 function takeK(k){
+  if(k==='hanne'){say('She\'s not luggage.','err');return}
+  if(k==='blanket'&&held('blanket')&&visible('blanket2')&&!held('blanket2'))k='blanket2';
   if(OBJ[k].fixed){say(k==='snow'?'You scoop a handful. It melts and runs up your sleeve. Better carry it in something.':'That isn\'t going anywhere.','err');return}
   if(held(k)){say(k==='socks'&&S.loc.socks==='worn'?'You\'re wearing them. (Try '+n('take off socks','socks')+'.)':'You already have it.','err');return}
   if(k==='tin'&&S.loc.tin==='shelf'){
@@ -352,7 +383,7 @@ function takeK(k){
   if(k==='pot'&&S.potOn){S.potOn=false;}
   if(k==='socks'&&S.loc.socks==='line'&&S.sockWet){S.loc.socks='inv';say('You take the socks down. Still wet.');return}
   S.loc[k]='inv';
-  say(k==='blanket'?'You pull the blanket off the bunk. It\'s heavy and smells of wool.':'Taken.');
+  say(k==='blanket'?'You pull the blanket off the bunk. It\'s heavy and smells of wool.':k==='blanket2'?'You take the other blanket too.':'Taken.');
 }
 function dropK(k){
   if(!held(k)){say('You aren\'t carrying that.','err');return}
@@ -379,6 +410,7 @@ function attach(){
   S.canOn=true;S.loc.canister='stove';say('You screw the canister into the stove until it seats with a hiss and stops. Ready to light.');
 }
 function light(k){
+  if(k==='torch'){say('It\'s on already.'+(S.sig==='heard'?' If you want to answer that whistle, go out on the porch and flash it.':''),'err');return}
   if(k&&k!=='stove'&&k!=='matches'){say('That won\'t burn, and you shouldn\'t want it to.','err');return}
   if(S.room!=='main'){say('The stove is in the main room.','err');return}
   if(S.lit){say('It\'s already lit.','err');return}
@@ -411,10 +443,16 @@ function hang(k){
   S.loc.socks='line';S.sockDry=0;say(`You peg the socks to the line above the stove.${S.lit?' They begin to steam.':' They drip. They\'d dry faster with the stove going.'}`);
 }
 function wear(k){
+  if(k==='blanket'&&!visible('blanket')&&visible('blanket2'))k='blanket2';
   if(k==='socks'){
     if(S.loc.socks==='worn'){say('You\'re wearing them already.','err');return}
     if(!visible('socks')){say('You can\'t see your socks here.','err');return}
     S.loc.socks='worn';say(S.sockWet?'You pull the wet socks back on. Your toes complain.':'You pull on the dry, warm socks. Your toes come back to life one by one. This is happiness.');return;
+  }
+  if(k==='blanket2'){
+    if(S.blanketOn){say('One round your shoulders is plenty. This one is for somebody else.','err');return}
+    if(!visible('blanket2')){say('You can\'t see a blanket here.','err');return}
+    const t=S.loc.blanket;S.loc.blanket=S.loc.blanket2;S.loc.blanket2=t;k='blanket';
   }
   if(k==='blanket'){
     if(!visible('blanket')){say('You can\'t see a blanket here.','err');return}
@@ -449,7 +487,9 @@ function makeTea(){
   if(S.pot==='empty'){say('There\'s no water. The pot is empty.','err');return}
   if(S.pot==='snow'){say('That\'s snow. Melt it on the stove first.','err');return}
   if(!(S.potOn&&S.potHeat>=2)){say('The water isn\'t hot yet. Give it a little longer on the flame.','err');return}
-  S.mug='tea';S.pot='empty';S.loc.teabags='used';say(`You pour the boiling water over both tea bags at once. It goes the colour of a peat bog. A mug of ${n('tea','mug')}, at nearly three thousand metres.`);
+  S.mug='tea';S.pot='empty';S.loc.teabags='used';
+  if(S.loc.hanne==='main'){S.hTea=true;say(`Hanne digs a dented plastic mug out of her pack and holds it out. One tea bag each, the boiling water split between you, and she has drunk half of hers before yours has even coloured. A mug of ${n('tea','mug')} for you, at nearly three thousand metres.`);return}
+  say(`You pour the boiling water over both tea bags at once. It goes the colour of a peat bog. A mug of ${n('tea','mug')}, at nearly three thousand metres.`);
 }
 function drink(k){
   if(k==='snow'){say('You eat a mouthful. Your teeth ache, and you\'re colder than before. The logbook warned you.','err');return}
@@ -478,7 +518,8 @@ function entry(){
   if(c.tea)bits.push('Tea made from snow. Excellent.');
   if(c.socks)bits.push('Dry socks!');
   if(c.blanket)bits.push('Wearing a blanket as I write this.');
-  bits.push('Storm still going. — a grateful walker');
+  if(S.loc.hanne==='main')bits.push(hanneWarm()?'Answered a distress whistle at '+hhmm(17*60+40+S.sigT*10)+' with three flashes, and Hanne L. came up out of the dark. She\'s by the stove now, in a blanket, complaining about my tea.':'Answered a distress whistle with the torch and Hanne L. came in out of it. Still frozen.');
+  bits.push('Storm still going. — a grateful walker'+(S.loc.hanne==='main'?' (two of them)':''));
   return bits.join(' ');
 }
 function write(){
@@ -489,7 +530,10 @@ function write(){
 }
 function hint(){
   const c=comforts();let h;
-  if(!S.readBook) h=`The ${n('logbook')} on the table holds notes from people who stayed here before. Try ${n('read logbook','logbook')}.`;
+  if(S.sig==='heard') h=S.room==='porch'?'Six blasts a minute is the alpine distress signal. The notice says to reply with three. Flash your headtorch (try “signal”).':`That whistle is someone in trouble. Read the ${n('notice')} on the door, then go out on the porch and answer with your headtorch.`;
+  else if(S.sig==='answered') h='They\'re on their way up to your light. Keep busy, or WAIT; they\'ll be at the door soon.';
+  else if(S.loc.hanne==='main'&&!S.hBlanket) h=held('blanket2')||held('blanket')?'Give Hanne a blanket.':S.loc.blanket2==='loft'?'There\'s a second blanket on the bunks in the loft. Fetch it and give it to Hanne.':'Give Hanne a blanket.';
+  else if(!S.readBook) h=`The ${n('logbook')} on the table holds notes from people who stayed here before. Try ${n('read logbook','logbook')}.`;
   else if(!c.stove){
     if(!S.canOn&&!visible('canister')&&S.loc.canister!=='loft') h='The stove needs gas. Mari and Jo said where the spare canister lives: under the left bunk, up in the loft. Go up and look under the bunk.';
     else if(!S.canOn&&!held('canister')) h='Take the canister and bring it down to the stove.';
@@ -508,26 +552,82 @@ function hint(){
     else h='Make tea.';
   }
   else if(!c.blanket) h='There are blankets on the bunks in the loft. Fetch one and wear it.';
+  else if(S.loc.hanne==='main'&&S.talked<3) h='Hanne is warm enough to talk now. Ask her how she ended up out there.';
   else if(!c.signed) h='Write your own entry in the logbook.';
   else h='That\'s everything a hut can offer. SLEEP when you\'re ready.';
   say(`<span class="sys">Hint: ${h}</span>`);
 }
 function ending(){
   if(S.room==='porch'){say('Not out here. They\'d find you in spring.','err');return false}
+  if(S.sig==='answered'){say('Not now. Someone is climbing towards your light, and they\'ll need the door opened.','err');return false}
   const c=comforts(),k=Object.values(c).filter(Boolean).length;
   S.ended=true;
-  const title=k===6?'A Proper Night':k>=4?'Snug Enough':k>=2?'A Long Night':'Teeth Chattering Till Dawn';
+  const comp=S.loc.hanne==='main',hw=hanneWarm();
+  const title=comp&&hw&&k>=5?'Good Company':k===6?'A Proper Night':k>=4?'Snug Enough':k>=2?'A Long Night':'Teeth Chattering Till Dawn';
   const lines=[];
   lines.push(S.room==='loft'?'You climb onto the bunk and pull the straw mattress straight.':'You stretch out on the bench by the stove.');
   lines.push(c.shutter?'With the shutter tied, the hut goes quiet except for the wind in the roof, and you are asleep before you mean to be.':'Every few minutes, BANG. The shutter. You count them for a while and stop at forty.');
   lines.push(c.stove?(c.tea?'The tea sits warm in your middle for hours.':'The stove ticks as it cools.'):'With no stove, the cold comes up through the boards and stays.');
   lines.push(c.socks?'Your feet are dry.':'Your feet never quite warm up.');
   lines.push(c.blanket?'Under the wool you sleep in long, heavy stretches.':'You curl tight in your jacket and doze in pieces.');
+  if(comp) lines.push(hw?(S.hTea?'Across the room Hanne snores, warm, fed with tea, and alive.':'Across the room Hanne sleeps like a stone, wrapped to the ears.'):S.hBlanket?'Hanne sits up most of the night in her blanket, shivering by a stove that was never lit, and you hear her teeth through the dark.':'Hanne lies on the bench in her wet shell with no blanket, and shivers until morning. You both do.');
   lines.push('At 06:10 the light comes grey and then pink. The storm has blown itself out. Below the hut the whole valley is new snow, and there is no sound at all.');
+  if(comp) lines.push(hw?'Hanne makes you wait while she draws you the way down in the logbook margin, crevasses and all, and then you go down together.':'You go down together, slowly, Hanne leaning on her poles.');
+  else if(S.sig==='lost'||S.sig==='heard') lines.push('Halfway down you cross a line of ski tracks in the new snow, heading for the valley. You never find out whose whistle it was, or whether three flashes would have helped.');
   if(c.signed) lines.push('Before you leave, you read your entry once more and close the book.');
   else lines.push('You leave without writing in the logbook. Nobody will know you were here.');
-  say(`<div class="end"><h3>${title}</h3><p>${lines.join(' ')}</p><p class="sys">${k} of 6 small comforts. Type ${n('restart','restart')} for another night, or ${n('undo','undo')} to go back a step.</p></div>`);
+  say(`<div class="end"><h3>${title}</h3><p>${lines.join(' ')}</p><p class="sys">${k} of 6 small comforts${comp?`, and ${hw?'one':'one cold'} stranger brought in out of the storm`:S.sig==='none'?'':', and a whistle you didn\'t answer'}. Type ${n('restart','restart')} for another night, or ${n('undo','undo')} to go back a step.</p></div>`);
   return true;
+}
+
+function signal(){
+  if(S.room!=='porch'){
+    if(S.sig==='heard'){say(S.room==='main'?'Through the window? The glass is plastered with snow. You\'d have to go out on the porch to be seen.':'Nobody will see a torch through the roof. Go down and out onto the porch.','err');return false}
+    say('You flick your headtorch on and off. The pine walls flick back.','err');return false}
+  if(S.sig==='heard'){
+    S.sig='answered';S.sigT=S.turns;
+    say('You face down the slope towards the whistle and cover and uncover your headtorch: one, wait, two, wait, three. Then nothing. Then three more.</p><p class="evt">The whistle stops. Then a single long blast, and far below a small light flickers on and starts, slowly, to climb towards you.');return true}
+  if(S.sig==='answered'){say('You flash three more times. The light below answers with a wobble and keeps coming.');return true}
+  if(S.sig==='lost'){say('You flash into the white for a while. Nothing answers now.');return true}
+  if(S.sig==='arrived'){say('There\'s nobody else out there. You\'d hope.','err');return false}
+  say('You flash your headtorch into the storm. The snow swallows the beam a metre out.');return true
+}
+function arrive(){
+  S.sig='arrived';S.loc.hanne='main';
+  if(S.room==='porch'){S.room='main';say('<p class="evt">A shape comes out of the white, bent double, ski poles first: a woman in a frosted red shell. You grab her arm, haul her up the porch steps and get you both inside. The door slams on the storm.</p>');look()}
+  else say(`<p class="evt">A thump at the door, then it bursts open on a roar of snow and a woman in a frosted red shell stumbles in, ski poles and all. She kicks the door shut and sits down hard on the bench. “Hanne,” she says, teeth going. “Thank you for the light.”</p>`);
+  if(S.room==='main'&&!S.ended)say(`<p class="sys">${n('Hanne','hanne')} is soaked and shaking. She needs a blanket and a stove.</p>`);
+}
+function give(k,to){
+  if(to!=='hanne'){say(to?'They don\'t need it.':'Give it to whom?','err');return false}
+  if(!visible('hanne')){say('There\'s nobody here to give it to.','err');return false}
+  if(k==='blanket'||k==='blanket2'){
+    if(S.hBlanket){say('She has one already, pulled up to her nose.','err');return false}
+    const b=held('blanket2')?'blanket2':held('blanket')?'blanket':null;
+    if(!b){say('You haven\'t got a blanket to give. There were two on the bunks in the loft.','err');return false}
+    if(b==='blanket'&&S.blanketOn){S.blanketOn=false;say('You unwrap the blanket from your own shoulders and put it round hers. The cold finds you again at once, but she closes her eyes and says something in Norwegian that sounds like a blessing.')}
+    else say('You shake out the blanket and wrap it round her shoulders. She grips it with both hands and nods, unable to speak.');
+    S.loc[b]='hanne';S.hBlanket=true;
+    if(!S.lit)say('<span class="sys">She still needs the stove going.</span>');
+    else say('<span class="evt">With the blanket and the stove, her shaking slows, and stops.</span>');
+    return true}
+  if(k==='mug'||k==='teabags'){
+    if(S.hTea){say('She\'s had hers.','err');return false}
+    if(S.mug==='tea'){S.mug='drunk';S.hTea=true;say('You give her your tea. She drinks it in one go and hands back the empty mug with a look you will remember for a long time. You\'ll have to do without.');return true}
+    say('There\'s no tea made yet.','err');return false}
+  if(k==='socks'){say('She has her own, and they\'re a lot drier than yours were.','err');return false}
+  if(OBJ[k]&&!OBJ[k].fixed&&held(k)){say('She looks at it and shakes her head politely.','err');return false}
+  say('You can\'t give her that.','err');return false
+}
+function talk(){
+  if(!visible('hanne')){say(S.sig==='heard'||S.sig==='answered'?'Whoever is whistling can\'t hear you through this. A light carries further than a voice.':'You talk to yourself for a bit. It doesn\'t help.','err');return false}
+  if(!hanneWarm()){say(`“S-sorry,” says Hanne. “Can't t-talk yet. S-so cold.” ${S.hBlanket?'The stove would help.':'A blanket would help.'}`);return true}
+  const L=['“I came over the Ferner col from the south side,” Hanne says. “At two o\'clock it was fine. At three I couldn\'t see my ski tips.”',
+   '“I lost the marker poles at the moraine. I knew the hut was up here somewhere. I blew the whistle because I didn\'t know what else to do.”',
+   '“Three flashes,” she says, and laughs, a bit wobbly. “I have taught that card to students for thirty years. I never needed it answered before.”',
+   '“In the morning we go down together, yes? You lead. I\'ll tell you where the crevasses are.”',
+   'Hanne has run out of things to say, and so have you. It\'s fine. The stove roars.'];
+  say(L[Math.min(S.talked,L.length-1)]);S.talked++;return true
 }
 
 function tick(){
@@ -538,6 +638,15 @@ function tick(){
   }
   if(S.loc.socks==='line'&&S.sockWet&&S.lit){S.sockDry++;if(S.sockDry>=3){S.sockWet=false;if(S.room==='main')say('<span class="evt">The socks on the line have stopped steaming. They\'re dry.</span>')}}
   if(!S.tied&&S.room!=='porch'&&S.turns%4===2)say('<span class="evt">BANG. The shutter, again.</span>');
+  if(S.sig==='none'&&S.turns>=8){S.sig='heard';S.sigT=S.turns;say(S.room==='porch'?`<span class="evt">Under the wind, from somewhere down the slope: a ${n('whistle')}. Six sharp blasts. A pause. Six more.</span>`:`<span class="evt">Something under the wind. A thin, high ${n('whistle','whistle')}, six times, then nothing. Then six again. It isn't the wind.</span>`)}
+  else if(S.sig==='heard'){
+    if(S.turns-S.sigT>=10){S.sig='lost';say('<span class="evt">The whistling stops. You wait for it to start again, and it doesn\'t.</span>')}
+    else if(S.room==='porch'||(S.turns-S.sigT)%2===0)say(S.room==='porch'?'<span class="evt">Six blasts of the whistle, from down the slope to the left. Then a pause.</span>':'<span class="evt">The whistle again, faintly. Six blasts.</span>');
+  }
+  else if(S.sig==='answered'){
+    if(S.turns-S.sigT>=3)arrive();
+    else if(S.room==='porch')say('<span class="evt">The light down the slope is closer. You can see it swing with each step.</span>');
+  }
 }
 
 function parse(raw){
@@ -569,6 +678,16 @@ function exec(raw){
   if(/^(get down|get off|step down|get off bench|climb down from bench)$/.test(s)){S.onBench=false;say('You step down.');return true}
   if(/^(wait|z|rest|sit|sit down|warm up|warm hands)$/.test(s)){say(S.lit?'You sit by the stove for a while and let the warmth work.':'You stand and wait. The cold waits with you.');return true}
   if(/^(sleep|go to sleep|go to bed|lie down|bed|nap)$/.test(s)){return ending()}
+  if(/^(listen|listen to (whistle|wind|storm|sound|noise)|hark)$/.test(s)){
+    if(S.sig==='heard'||S.sig==='answered'){say(EX.whistle());return true}
+    say(S.sig==='lost'?'Only the wind now.':S.loc.hanne==='main'?'The stove, the wind, and Hanne breathing slowly.':'Wind in the roof, the creak of the pine, and every so often the shutter.');return true}
+  if(/^(signal|answer|reply|respond|flash|blink|wave)( back)?( (to|at))?( (whistle|signal|her|them|walker|light|storm|slope|three times|3 times|it))?$|^(flash|blink|wave|signal with|switch|turn|flick|cover|use) (my )?(head ?torch|torch|lamp|headlamp|light|beam)( on and off| off and on| three times| 3 times| at (whistle|slope|storm|them|her))?$|^(shout|yell|call|call out|reply|answer)( back)?( to (whistle|them|her|walker))?$/.test(s)){
+    if(/^(shout|yell|call)/.test(s)&&!/torch|lamp|light/.test(s)){say(S.room==='porch'&&(S.sig==='heard'||S.sig==='answered')?'You shout down the slope. The wind takes your voice and throws it away. A light would carry further.':'The storm takes your voice and does nothing with it.');return true}
+    return signal()}
+  if(m=s.match(/^(?:give|offer|hand|pass|lend) (.+?) to (.+)$/)){const k=need(m[1],'give');if(!k)return false;const t=resolve(m[2]);return give(k,t&&t[0]!=='?'?t:null)}
+  if(m=s.match(/^(?:give|offer|hand|pass|lend) (hanne|her|walker|stranger|woman) (.+)$/)){const k=need(m[2],'give');if(!k)return false;return give(k,'hanne')}
+  if(m=s.match(/^(?:wrap|cover|put blanket (?:on|round|around)) (hanne|her|walker|stranger|woman)(?: in .+)?$/)){return give('blanket','hanne')}
+  if(/^(talk|speak|chat|ask|greet|hello|hi|say hello)( (to|with))?( (hanne|her|walker|stranger|woman|visitor))?( about .+)?$/.test(s)){return talk()}
   if(/^make (tea|cup of tea|cuppa|brew)$|^brew tea$/.test(s)){makeTea();return true}
   if(/^(write|sign)( in| on)?( (logbook|book|hut book|log|page))?( with pencil)?$|^write entry$|^(use|take) pencil on (logbook|book)$/.test(s)){write();return true}
   if(m=s.match(/^read (.+)$/)){const k=need(m[1],'read');if(!k)return false;if(k==='logbook'){readBook();return true}say(k==='tin'?'The lid says SHORTBREAD in faded gold.':'There\'s nothing written on it.');return true}
@@ -592,6 +711,7 @@ function exec(raw){
     if(k==='blanket'){wear('blanket');return true}
     if(k==='pencil'||k==='logbook'){write();return true}
     if(k==='stove'){light('stove');return true}
+    if(k==='torch'){return signal()}
     say('You\'ll have to be more specific about what you want to do.','err');return false}
   if(m=s.match(/^(?:stand on|climb on|climb onto|get on|step on|climb) (.+)$/)){const k=need(m[1],'stand on');if(!k)return false;
     if(k==='bench'||k==='table'){if(k==='table'){say('The table wobbles under one hand. Not that.','err');return false}S.onBench=true;say('You climb onto the bench. The shelf over the door is within reach now.');return true}
@@ -621,6 +741,7 @@ function exec(raw){
   if(m=s.match(/^(?:drink|sip|eat) (.+)$/)){const t=m[1].trim();if(t==='tea'){drink('tea');return true}const k=need(t,'drink');if(!k)return false;drink(k);return true}
   if(m=s.match(/^(?:boil|melt|heat) (.+)$/)){const k=need(m[1],'heat');if(!k)return false;if(k==='snow'||k==='pot'){if(S.potOn){say(S.lit?'It\'s on the flame. Give it time.':'Light the stove.','err');return false}potOnStove();return true}say('You can\'t heat that.','err');return false}
   if(/^(shout|yell|scream|call for help|pray|cry)$/.test(s)){say('The storm takes your voice and does nothing with it.');return true}
+  if(/^(whistle|blow whistle)$/.test(s)){say('You haven\'t got a whistle, and your lips are too cold to whistle without one. A light would do.','err');return false}
   if(/^(swear|damn|xyzzy|plugh)$/.test(s)){say('A hollow voice says nothing. It\'s just the wind.');return false}
   if(m=s.match(/^(\w+)/))say(`I don't know how to “${m[1]}”. Try HELP for the kinds of thing you can do.`,'err');
   return false;
@@ -675,7 +796,7 @@ function render(){
   $('where').textContent=ROOMN[S.room];
   const w=warmth();$('warm').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<w?'on':''}"></i>`).join('');
   $('warmT').textContent=['','frozen','chilled','cold','warming','warm'][w];
-  $('checks').innerHTML=CHECKS.map(([k,l])=>`<li class="${c[k]?'done':''}">${l}</li>`).join('');
+  $('checks').innerHTML=CHECKS.map(([k,l])=>`<li class="${c[k]?'done':''}">${l}</li>`).join('')+(S.sig==='none'?'':`<li class="guest ${hanneWarm()?'done':S.sig==='lost'?'gone':''}">${S.sig==='heard'?'A whistle outside':S.sig==='answered'?'Someone climbing up':S.sig==='lost'?'The whistle stopped':hanneWarm()?'Hanne warm':'Hanne frozen'}</li>`);
   const [x,y]=POS[S.room];$('you').setAttribute('transform',`translate(${x},${y})`);
   $('you').style.display=S.ended?'none':'';
   $('beam').setAttribute('d',S.room==='porch'?'M-6 -22 L-60 -36 L-60 -8Z':'M6 -22 L60 -36 L60 -8Z');
@@ -690,6 +811,11 @@ function render(){
   $('bookT').setAttribute('opacity',S.loc.logbook==='main'?1:0);
   $('mugT').setAttribute('opacity',S.loc.mug==='main'?1:0);
   $('blanketL').setAttribute('opacity',S.loc.blanket==='loft'?1:0);
+  $('blanket2L').setAttribute('opacity',S.loc.blanket2==='loft'?1:0);
+  const fl=$('farlight');fl.setAttribute('opacity',S.sig==='answered'&&!S.ended?1:0);
+  if(S.sig==='answered'){const d=Math.min(2,S.turns-S.sigT);fl.setAttribute('transform',`translate(${d*18},${-d*3})`)}
+  $('hanneG').setAttribute('opacity',S.loc.hanne==='main'&&!S.ended?1:0);
+  $('hanneWrap').setAttribute('opacity',S.hBlanket?1:0);
   $('cordL').setAttribute('opacity',S.loc.cord==='loft'?1:0);
   $('socksLine').setAttribute('opacity',S.loc.socks==='line'?1:0);
   $('sockSteam').setAttribute('opacity',S.loc.socks==='line'&&S.sockWet&&S.lit?1:0);
@@ -713,7 +839,7 @@ logEl.addEventListener('click',e=>{const b=e.target.closest('.n');if(!b)return;c
 inp.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hist.length){e.preventDefault();inp.value=hist[hist.length-1]}});
 
 S=fresh();intro();render();
-window.__stormhut={get state(){return JSON.parse(JSON.stringify({...S,comforts:comforts(),warmth:warmth(),hist}))},run:c=>run(c),get log(){return logEl.innerText}};
+window.__stormhut={get state(){return JSON.parse(JSON.stringify({...S,comforts:comforts(),warmth:warmth(),hanneWarm:hanneWarm(),hist}))},run:c=>run(c),get log(){return logEl.innerText}};
 })();
 </script>
 </body>
