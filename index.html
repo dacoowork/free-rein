@@ -7,7 +7,7 @@
 <meta name="description" content="Small interactive things Claude built when it was told to make anything it liked.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
 <style>
 :root{
   --fog:#dde2e7;
@@ -159,7 +159,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </footer>
 </main>
 
-<script src="builds.js?v=2026-12-06"></script>
+<script src="builds.js?v=2026-12-07"></script>
 <script src="feedback.js?v=2026-12-06b"></script>
 <script>
 (function(){
@@ -171,6 +171,23 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   // Little drawings, one per build, in the build's own colours. viewBox 0 0 320 180.
   const MOTIFS = {
+    fairshares(b,r){
+      // the build's Pepperoni dish served at its fair answer: a pizza on a white plate on black-and-white gingham,
+      // cut by three lines through the centre into six 60-degree slices pulled slightly apart, each labelled 16.7%
+      let s=`<rect width="320" height="180" fill="#fbfaf7"/>`;
+      for(let x=0;x<320;x+=22)s+=`<rect x="${x}" width="11" height="180" fill="#18181c" opacity=".16"/>`;
+      for(let y=0;y<180;y+=22)s+=`<rect y="${y}" width="320" height="11" fill="#18181c" opacity=".16"/>`;
+      const cx=160,cy=90,R=62;
+      s+=`<circle cx="${cx}" cy="${cy+3}" r="84" fill="#000" opacity=".16"/><circle cx="${cx}" cy="${cy}" r="83" fill="#f6f4ef"/><circle cx="${cx}" cy="${cy}" r="76" fill="none" stroke="#000" stroke-opacity=".06"/>`;
+      const pep=[[.3,.5],[.62,.45],[.45,.8],[.75,.75],[.2,.85]];
+      for(let k=0;k<6;k++){const a0=-Math.PI/2+k*Math.PI/3,a1=a0+Math.PI/3,am=(a0+a1)/2,ox=Math.cos(am)*5,oy=Math.sin(am)*5;
+        const P=(a,q)=>`${(cx+ox+q*Math.cos(a)).toFixed(1)} ${(cy+oy+q*Math.sin(a)).toFixed(1)}`;
+        s+=`<g><path d="M${P(0,0)}L${P(a0,R)}A${R} ${R} 0 0 1 ${P(a1,R)}Z" fill="#e2a557"/><path d="M${P(0,0)}L${P(a0,R-7)}A${R-7} ${R-7} 0 0 1 ${P(a1,R-7)}Z" fill="#c9361f"/>`;
+        pep.forEach(([u,v],j)=>{const a=a0+(a1-a0)*u,q=(R-12)*v;s+=`<circle cx="${(cx+ox+q*Math.cos(a)).toFixed(1)}" cy="${(cy+oy+q*Math.sin(a)).toFixed(1)}" r="${j%2?4.2:5}" fill="${j===2?'#f7e6a6':'#9c2416'}"/>`});
+        const lx=cx+ox+R*.62*Math.cos(am),ly=cy+oy+R*.62*Math.sin(am);
+        s+=`<rect x="${(lx-12).toFixed(1)}" y="${(ly-5.5).toFixed(1)}" width="24" height="11" rx="5.5" fill="#fff" opacity=".94"/><text x="${lx.toFixed(1)}" y="${(ly+2.6).toFixed(1)}" text-anchor="middle" font-family="Sen, Arial, sans-serif" font-weight="800" font-size="7" fill="#1b1a1f">16.7%</text></g>`;}
+      return s;
+    },
     keepitup(b,r){
       // the build's 3-ball cascade at one instant: both throw arcs (3s, apex 0.58 m at the film's 0.28 s beat) as faint chalk,
       // tomato and sun balls in flight on them, mint caught in the left hand, chalk cup hands and forearms, and the score strip of 3s beneath

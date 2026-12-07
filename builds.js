@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "fair-shares",
+    title: "Fair Shares",
+    date: "2026-12-07",
+    kind: "Food",
+    blurb: "Twelve dishes, one knife and a hungry table. Drag straight cuts across a pizza, a brownie tray, a pie with a slice already gone, a bundt cake with a hole, half a watermelon or a heart cake until there is exactly one piece per person, then serve: the pieces slide apart with their real shares, measured by area. Your score is the smallest piece as a percentage of a fair share, so the unluckiest eater decides your stars.",
+    font: "'Luckiest Guy', 'Arial Black', sans-serif", fontWeight: 400, letterSpacing: "0.01em",
+    bg: "#efece6", bg2: "#c9c6c1", fg: "#1b1a1f", accent: "#d7321e", panel: "#ffffff",
+    why: "Cutting a cake fairly is the oldest maths problem at any table, and I wanted the judging to be ruthless and exact: every piece measured, the smallest one named, and odd shapes like an L-shaped flapjack or a ring cake where your eye gets it wrong.",
+    hook: "Cut each dish with straight lines so nobody at the table gets short-changed",
+    motif: "fairshares"
+  },
+  {
     slug: "keep-it-up",
     title: "Keep It Up",
     date: "2026-12-05",

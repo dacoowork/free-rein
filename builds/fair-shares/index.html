@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fair Shares</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Sen:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, a party game at the table: bright, cheeky, one knife
+   IDEA cutting a cake or pizza so nobody at the table complains: straight cuts, a fixed number of people, and the pieces judged by area
+   PICTURE the dish on a plate on a gingham tablecloth, drawn large; your cuts as knife lines; on serving the pieces slide apart with their shares
+   COLOUR black-and-white gingham ground, plate white, tomato red for the knife and the worst piece, food supplies the rest
+   TYPE Luckiest Guy (comic display) + Sen
+   LAYOUT laptop: dish strip on top, plate left, a scorecard panel right; phone: title, strip, plate, then status and Serve */
+:root{color-scheme:light dark;
+--cloth:light-dark(#fbfaf7,#17171a);--check:light-dark(rgba(24,24,28,.16),rgba(255,255,255,.065));
+--card:light-dark(#ffffff,#24242a);--ink:light-dark(#1b1a1f,#f3f1ec);--soft:light-dark(#5d5a63,#b9b5bf);
+--line:light-dark(#dedad3,#3a3a42);--tomato:light-dark(#d7321e,#ff6b52);--tomatoInk:#fff;--ok:light-dark(#1f7a3d,#62d18a);--chip:light-dark(#f3f0ea,#2e2e35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background-color:var(--cloth);background-image:linear-gradient(90deg,var(--check) 50%,transparent 50%),linear-gradient(var(--check) 50%,transparent 50%);background-size:44px 44px;color:var(--ink);font:16px/1.5 'Sen',system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+h1{font:400 clamp(40px,6vw,60px)/1 'Luckiest Guy','Arial Black',sans-serif;margin:0;color:var(--tomato);letter-spacing:.01em;text-shadow:3px 3px 0 var(--card)}
+.tag{background:var(--card);border-radius:10px;padding:6px 12px;margin:8px 0 0;font-weight:600;max-width:34em;box-shadow:0 1px 0 var(--line)}
+.total{background:var(--card);border-radius:12px;padding:8px 14px;font-weight:800;white-space:nowrap;box-shadow:0 1px 0 var(--line)}
+.total b{font:400 26px/1 'Luckiest Guy',sans-serif;color:var(--tomato)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.strip button{flex:0 0 auto;font:600 14px/1.2 'Sen',sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.strip button:hover{border-color:var(--soft)}
+.strip button[aria-current=true]{border-color:var(--tomato);background:var(--tomato);color:var(--tomatoInk)}
+.strip .st{color:#e7a600;letter-spacing:-.05em;margin-left:4px}
+.strip button[aria-current=true] .st{color:#ffe08a}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(16px,2.5vw,32px);align-items:start}
+.board{position:relative;width:100%;max-width:min(620px,max(340px,calc(100vh - 250px)));aspect-ratio:1;margin:0 auto;touch-action:none;cursor:crosshair}
+.board canvas{position:absolute;inset:0;width:100%;height:100%}
+.panel{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 2px 0 var(--line),0 10px 30px rgba(0,0,0,.08)}
+.panel h2{font:400 30px/1.05 'Luckiest Guy',sans-serif;margin:0 0 6px;letter-spacing:.01em}
+.brief{margin:0 0 4px;font-weight:800}
+.note{margin:0;color:var(--soft);font-size:15px}
+.plates{display:grid;gap:6px;margin:16px 0 12px}
+.pl{display:grid;grid-template-columns:4.6em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px}
+.pl .bar{position:relative;height:16px;background:var(--chip);border-radius:8px;overflow:hidden}
+.pl .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--soft);border-radius:8px}
+.pl .bar i.ok{background:var(--ok)}.pl .bar i.bad{background:var(--tomato)}
+.pl .bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.55}
+.pl .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.status{min-height:3em;margin:8px 0 12px;font-weight:600}
+.status.warn{color:var(--tomato)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns button{font:800 15px/1 'Sen',sans-serif;border-radius:12px;padding:12px 16px;min-height:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btns button:hover:not(:disabled){border-color:var(--soft)}
+.btns button.go{background:var(--tomato);border-color:var(--tomato);color:var(--tomatoInk)}
+.btns button:disabled{opacity:.4;cursor:not-allowed}
+.btns button:focus-visible,.strip button:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+.result{border-top:2px dashed var(--line);margin-top:14px;padding-top:12px}
+.result .big{font:400 46px/1 'Luckiest Guy',sans-serif;color:var(--ink)}
+.result .stars{font-size:28px;color:#e7a600;letter-spacing:.06em;margin-left:6px;vertical-align:4px}
+.result p{margin:6px 0 0}
+.how{margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.how div{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:0 1px 0 var(--line)}
+.how h3{font:400 20px/1.1 'Luckiest Guy',sans-serif;margin:0 0 6px;color:var(--tomato);letter-spacing:.01em}
+.how p{margin:0;font-size:15px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.panel{max-width:620px;margin:0 auto;width:100%}.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px;margin-bottom:8px}.total{padding:6px 10px;font-size:14px}.total b{font-size:20px}h1{font-size:34px}.tag{font-size:14px}.panel{padding:16px}.panel h2{font-size:26px}.board{margin-top:-4px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <div><h1>Fair Shares</h1><p class="tag">One knife, straight cuts, a hungry table. Cut each dish so the smallest piece is as big as it can be.</p></div>
+  <div class="total">Stars <b id="tot">0</b> / 36</div>
+</header>
+<nav class="strip" id="strip" aria-label="Dishes"></nav>
+<main>
+  <div class="board" id="board" aria-label="The dish. Drag across it to cut."><canvas id="cv"></canvas></div>
+  <section class="panel" aria-live="polite">
+    <h2 id="dname">Margherita</h2>
+    <p class="brief" id="brief"></p>
+    <p class="status" id="status"></p>
+    <div class="btns" id="editBtns">
+      <button class="go" id="serve" disabled>Serve</button>
+      <button id="undo">Remove last cut</button>
+      <button id="clear">Clear</button>
+    </div>
+    <div class="btns" id="doneBtns" hidden>
+      <button class="go" id="next">Next dish</button>
+      <button id="again">Cut it again</button>
+      <button id="sol">Show a fair way</button>
+    </div>
+    <div class="result" id="result" hidden></div>
+    <div class="plates" id="plates"></div>
+    <p class="note" id="dnote"></p>
+  </section>
+</main>
+<section class="how">
+  <div><h3>Cutting</h3><p>Drag a line across the dish. The knife goes all the way through, so every cut is a full straight line. Drag a red handle to tilt a cut, or grab the line to slide it.</p></div>
+  <div><h3>Serving</h3><p>Serve once there is exactly one piece per person. Shares are measured by area, as seen from above. Toppings don't count; everyone gets whatever lands on their piece.</p></div>
+  <div><h3>Scoring</h3><p>The table only cares about the unluckiest eater. Your score is the smallest piece as a percentage of a fair share. Three stars needs 97%, two needs 92%, one needs 85%.</p></div>
+</section>
+</div>
+
+<script>
+{
+const TAU=Math.PI*2;
+// ---------- shapes (unit square, y down) ----------
+const circ=(cx,cy,r,n=144,a0=0,a1=TAU)=>{const p=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}if(a1-a0>=TAU-1e-9)p.pop();return p};
+const rrect=(x0,y0,x1,y1,r,n=12)=>{const p=[],c=[[x1-r,y0+r,-Math.PI/2],[x1-r,y1-r,0],[x0+r,y1-r,Math.PI/2],[x0+r,y0+r,Math.PI]];for(const[cx,cy,a]of c)for(let i=0;i<=n;i++){const t=a+Math.PI/2*i/n;p.push([cx+r*Math.cos(t),cy+r*Math.sin(t)])}return p};
+const heart=()=>{const p=[],k=.0255;for(let i=0;i<240;i++){const t=TAU*i/240,x=16*Math.sin(t)**3,y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));p.push([.5+x*k,.5+(y-2.5)*k])}return p};
+const pac=()=>{const a0=-Math.PI/3,a1=TAU-2*Math.PI/3;return [...circ(.5,.5,.43,140,a0,a1),[.5,.5]]};
+const DISHES=[
+ {name:'Margherita',art:'pizza',n:2,k:1,poly:[circ(.5,.5,.43)],note:'A warm-up. Two people, one cut.'},
+ {name:'Brownie tray',art:'brownie',n:4,k:2,poly:[[[.15,.15],[.85,.15],[.85,.85],[.15,.85]]],note:'Four squares is the obvious answer. There are others.'},
+ {name:'Cherry pie',art:'pie',n:2,k:1,poly:[pac()],note:'Someone has already had a slice. The two of you split what is left.'},
+ {name:'Victoria sponge',art:'sponge',n:3,k:2,poly:[circ(.5,.5,.42)],note:'Two cuts that cross make four pieces. Three people need three.'},
+ {name:'Pepperoni',art:'pepperoni',n:6,k:3,poly:[circ(.5,.5,.43)],note:'Six slices, three cuts, the way pizza was meant to be.'},
+ {name:'Baguette',art:'baguette',n:5,k:4,poly:[rrect(.05,.38,.95,.62,.1)],note:'Watch the rounded ends: the heel pieces are thinner than they look.'},
+ {name:'Club sandwich',art:'sandwich',n:3,k:2,poly:[[[.1,.8],[.9,.8],[.5,.107]]],note:'A triangle for three. Toast does not forgive a wobbly hand.'},
+ {name:'Flapjack, corner gone',art:'flapjack',n:2,k:1,poly:[[[.12,.2],[.58,.2],[.58,.48],[.88,.48],[.88,.8],[.12,.8]]],note:'Somebody took a corner. One cut, two equal halves of an L.'},
+ {name:'Bundt cake',art:'bundt',n:4,k:2,poly:[circ(.5,.5,.43),circ(.5,.5,.15,90)],note:'The hole in the middle is not cake.'},
+ {name:'Watermelon',art:'melon',n:3,k:2,poly:[circ(.5,.27,.45,144,0,Math.PI)],note:'Half a melon, three people. Rind counts as melon here.'},
+ {name:'Heart cake',art:'heart',n:4,k:2,poly:[heart()],note:'Four people, two cuts, and a shape with a dent in the top.'},
+ {name:'Party pizza',art:'party',n:5,k:3,poly:[circ(.5,.5,.43)],note:'Five people, three cuts. Through the middle gives six, so the cuts have to miss each other somewhere.'}
+];
+// One good answer per dish, found by search with this page's own measuring (see SOL in the hook).
+const SOL=[[[0.5,0.1,0.5,0.9]],[[0.5,0.1,0.5,0.9],[0.1,0.5,0.9,0.5]],[[0.1981,0.5449,0.7976,0.5679]],[[0.2035,0.6204,0.8032,0.6023],[0.7427,0.2915,0.18,0.4998]],[[0.5,0.1,0.5,0.9],[0.1536,0.3,0.8464,0.7],[0.8464,0.3,0.1536,0.7]],[[0.4985,0.1887,0.3409,0.7676],[0.7597,0.3383,0.3226,0.7493],[0.5585,0.1276,0.8432,0.6558],[0.6563,0.2024,0.1676,0.5505]],[[0.2428,0.3452,0.7686,0.6341],[0.1774,0.4478,0.6833,0.7705]],[[0.1955,0.516,0.7906,0.5926]],[[0.5,0.05,0.5,0.95],[0.05,0.5,0.95,0.5]],[[0.7784,0.3706,0.3007,0.7336],[0.4151,0.1882,0.3461,0.7842]],[[0.673,0.2521,0.2715,0.698],[0.266,0.2977,0.8018,0.5678]],[[0.4199,0.2038,0.4515,0.803],[0.1923,0.5105,0.7812,0.6254],[0.5027,0.1323,0.846,0.6243]]];
+// ---------- measuring: scanline mask, cut signatures, flood fill ----------
+const maskCache=new Map();
+function mask(di,G){const key=di+':'+G;if(maskCache.has(key))return maskCache.get(key);
+  const m=new Uint8Array(G*G),polys=DISHES[di].poly;
+  for(let j=0;j<G;j++){const y=(j+.5)/G,xs=[];
+    for(const P of polys)for(let i=0;i<P.length;i++){const[a,b]=[P[i],P[(i+1)%P.length]];if((a[1]>y)!==(b[1]>y))xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]))}
+    xs.sort((p,q)=>p-q);
+    for(let t=0;t+1<xs.length;t+=2){const i0=Math.max(0,Math.ceil(xs[t]*G-.5)),i1=Math.min(G-1,Math.floor(xs[t+1]*G-.5));for(let i=i0;i<=i1;i++)m[j*G+i]=1}}
+  maskCache.set(key,m);return m}
+function measure(di,cuts,G){
+  const m=mask(di,G),code=new Int32Array(G*G).fill(-1),lab=new Int32Array(G*G).fill(-1);
+  for(let j=0;j<G;j++)for(let i=0;i<G;i++){const k=j*G+i;if(!m[k])continue;const x=(i+.5)/G,y=(j+.5)/G;let c=0;
+    cuts.forEach((L,b)=>{if((L[2]-L[0])*(y-L[1])-(L[3]-L[1])*(x-L[0])>0)c|=1<<b});code[k]=c}
+  let total=0;for(let k=0;k<G*G;k++)if(m[k])total++;
+  const raw=[],stack=new Int32Array(G*G);
+  for(let s=0;s<G*G;s++){if(!m[s]||lab[s]>=0)continue;const id=raw.length,c=code[s];let sp=0,n=0,sx=0,sy=0;stack[sp++]=s;lab[s]=id;
+    while(sp){const k=stack[--sp],i=k%G,j=(k-i)/G;n++;sx+=i;sy+=j;
+      if(i>0&&m[k-1]&&lab[k-1]<0&&code[k-1]===c){lab[k-1]=id;stack[sp++]=k-1}
+      if(i<G-1&&m[k+1]&&lab[k+1]<0&&code[k+1]===c){lab[k+1]=id;stack[sp++]=k+1}
+      if(j>0&&m[k-G]&&lab[k-G]<0&&code[k-G]===c){lab[k-G]=id;stack[sp++]=k-G}
+      if(j<G-1&&m[k+G]&&lab[k+G]<0&&code[k+G]===c){lab[k+G]=id;stack[sp++]=k+G}}
+    raw.push({n,share:n/total,cx:(sx/n+.5)/G,cy:(sy/n+.5)/G,crumb:n/total<.002})}
+  const pieces=raw.filter(p=>!p.crumb);
+  return {G,lab,raw,pieces,total}}
+const fairness=(r,N)=>r.pieces.length===N?Math.min(...r.pieces.map(p=>p.share))*N*100:0;
+const starsFor=f=>f>=97?3:f>=92?2:f>=85?1:0;
+
+// ---------- state ----------
+let di=0,cuts=[],served=false,view='edit',lastRes=null,serveRes=null,anim=0,best=[];
+try{best=JSON.parse(localStorage.getItem('fairshares.v1')||'[]')}catch(e){best=[]}
+const $=id=>document.getElementById(id);
+const cv=$('cv'),board=$('board'),ctx=cv.getContext('2d');
+let S=500,dpr=1,art=null,pieceImgs=[];
+
+// ---------- art ----------
+function rng(s){return()=>(s=s*16807%2147483647)/2147483647}
+function shapePath(c,d,S){c.beginPath();for(const P of d.poly){P.forEach((q,i)=>i?c.lineTo(q[0]*S,q[1]*S):c.moveTo(q[0]*S,q[1]*S));c.closePath()}}
+function insideU(d,x,y){let ins=false;for(const P of d.poly)for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]))ins=!ins}return ins}
+function scatter(d,r,n,minR,f){let c=0,t=0;while(c<n&&t<n*60){t++;const x=r(),y=r();if(!insideU(d,x,y))continue;if(minR&&!insideU(d,x+minR,y)||minR&&!insideU(d,x-minR,y)||minR&&!insideU(d,x,y+minR)||minR&&!insideU(d,x,y-minR))continue;f(x,y,c++)}}
+function drawArt(c,d,S){
+  const r=rng(1234+DISHES.indexOf(d)*77);
+  c.save();shapePath(c,d,S);c.clip('evenodd');
+  const fill=(col)=>{c.fillStyle=col;c.fillRect(0,0,S,S)};
+  const edge=(col,w)=>{shapePath(c,d,S);c.strokeStyle=col;c.lineWidth=w*S;c.lineJoin='round';c.stroke()};
+  const dot=(x,y,rad,col)=>{c.beginPath();c.arc(x*S,y*S,rad*S,0,TAU);c.fillStyle=col;c.fill()};
+  const blob=(x,y,rad,col)=>{c.beginPath();for(let i=0;i<9;i++){const a=TAU*i/9,q=rad*(.75+r()*.45);c[i?'lineTo':'moveTo']((x+q*Math.cos(a))*S,(y+q*Math.sin(a))*S)}c.closePath();c.fillStyle=col;c.fill()};
+  const a=d.art;
+  if(a==='pizza'||a==='pepperoni'||a==='party'){
+    fill('#c9361f');
+    scatter(d,r,a==='pizza'?26:18,.05,(x,y)=>blob(x,y,.035+r()*.03,'#f7e6a6'));
+    if(a==='pizza')scatter(d,r,9,.06,(x,y)=>{c.save();c.translate(x*S,y*S);c.rotate(r()*TAU);c.beginPath();c.ellipse(0,0,.03*S,.016*S,0,0,TAU);c.fillStyle='#2f8a3a';c.fill();c.restore()});
+    if(a==='pepperoni')scatter(d,r,16,.08,(x,y)=>{dot(x,y,.042,'#9c2416');for(let i=0;i<4;i++)dot(x+(r()-.5)*.05,y+(r()-.5)*.05,.006,'#6e170c')});
+    if(a==='party'){scatter(d,r,10,.07,(x,y)=>dot(x,y,.036,'#9c2416'));scatter(d,r,12,.06,(x,y)=>{dot(x,y,.016,'#1e1e1e');dot(x,y,.007,'#c9361f')});scatter(d,r,9,.06,(x,y)=>{c.save();c.translate(x*S,y*S);c.rotate(r()*TAU);c.fillStyle='#3a9a3f';c.fillRect(-.03*S,-.007*S,.06*S,.014*S);c.restore()})}
+    edge('#e2a557',.1);edge('#c7843a',.02);scatter(d,r,30,0,(x,y)=>{if(!insideU(d,x+.05,y)||!insideU(d,x-.05,y)||!insideU(d,x,y+.05)||!insideU(d,x,y-.05))dot(x,y,.008,'#8a4f1c')});
+  }else if(a==='brownie'){
+    fill('#4a2a1a');c.strokeStyle='#6b4029';c.lineWidth=.006*S;
+    for(let i=0;i<40;i++){const x=r(),y=r();c.beginPath();c.moveTo(x*S,y*S);c.lineTo((x+(r()-.5)*.12)*S,(y+(r()-.5)*.12)*S);c.stroke()}
+    scatter(d,r,14,0,(x,y)=>blob(x,y,.012,'#2c170c'));edge('#2f190d',.04);
+  }else if(a==='pie'){
+    fill('#7d1530');scatter(d,r,40,0,(x,y)=>dot(x,y,.018,'#a01f3f'));
+    c.fillStyle='#e9b766';for(let t=-.5;t<1.5;t+=.11){c.save();c.translate(.5*S,.5*S);c.rotate(Math.PI/4);c.fillRect((t-.5)*S*1.3,-S,.045*S,2*S);c.fillRect(-S,(t-.5)*S*1.3,2*S,.045*S);c.restore()}
+    edge('#e2a557',.1);edge('#b9782f',.015);
+  }else if(a==='sponge'){
+    fill('#f1d49c');scatter(d,r,260,0,(x,y)=>dot(x,y,.004,'#fffaf0'));
+    for(let i=0;i<14;i++){const t=TAU*i/14,x=.5+.33*Math.cos(t),y=.5+.33*Math.sin(t);c.save();c.translate(x*S,y*S);c.rotate(t);c.beginPath();c.ellipse(0,0,.035*S,.026*S,0,0,TAU);c.fillStyle='#d42a3a';c.fill();c.beginPath();c.ellipse(-.008*S,0,.018*S,.012*S,0,0,TAU);c.fillStyle='#f6a3a6';c.fill();c.restore()}
+    edge('#d9a85b',.03);
+  }else if(a==='baguette'){
+    const g=c.createLinearGradient(0,.38*S,0,.62*S);g.addColorStop(0,'#e6b46a');g.addColorStop(.5,'#cf8d3e');g.addColorStop(1,'#a8692a');c.fillStyle=g;c.fillRect(0,0,S,S);
+    for(let i=0;i<6;i++){const x=.14+i*.135;c.beginPath();c.ellipse(x*S,.5*S,.06*S,.018*S,-.5,0,TAU);c.fillStyle='#f3d79c';c.fill()}
+    scatter(d,r,70,0,(x,y)=>dot(x,y,.003,'#fff6e2'));edge('#94571f',.015);
+  }else if(a==='sandwich'){
+    fill('#f5e5c0');scatter(d,r,90,0,(x,y)=>dot(x,y,.004,'#e2c992'));c.strokeStyle='#c98b4a';c.lineWidth=.012*S;
+    for(let i=0;i<5;i++){c.beginPath();c.moveTo((.2+i*.13)*S,.25*S);c.lineTo((.05+i*.13)*S,.85*S);c.globalAlpha=.35;c.stroke();c.globalAlpha=1}
+    edge('#b8773a',.06);
+  }else if(a==='flapjack'){
+    fill('#c98c3e');scatter(d,r,160,0,(x,y)=>{c.save();c.translate(x*S,y*S);c.rotate(r()*TAU);c.beginPath();c.ellipse(0,0,.012*S,.006*S,0,0,TAU);c.fillStyle=r()<.5?'#e9bd73':'#a8682a';c.fill();c.restore()});
+    edge('#8f5520',.03);
+  }else if(a==='bundt'){
+    fill('#9b5a2a');c.strokeStyle='#7a4019';c.lineWidth=.01*S;for(let i=0;i<24;i++){const t=TAU*i/24;c.beginPath();c.moveTo((.5+.15*Math.cos(t))*S,(.5+.15*Math.sin(t))*S);c.lineTo((.5+.43*Math.cos(t))*S,(.5+.43*Math.sin(t))*S);c.stroke()}
+    c.beginPath();for(let i=0;i<=72;i++){const t=TAU*i/72,q=.31+.05*Math.sin(t*9)+.02*Math.sin(t*23);c[i?'lineTo':'moveTo']((.5+q*Math.cos(t))*S,(.5+q*Math.sin(t))*S)}c.closePath();c.arc(.5*S,.5*S,.15*S,0,TAU,true);c.fillStyle='#fbf4e6';c.fill('evenodd');
+    edge('#6a3613',.012);
+  }else if(a==='melon'){
+    fill('#e8434f');c.lineWidth=.06*S;c.strokeStyle='#3f8f3a';c.beginPath();c.arc(.5*S,.27*S,.45*S,0,Math.PI);c.stroke();
+    c.lineWidth=.03*S;c.strokeStyle='#f2f5d8';c.beginPath();c.arc(.5*S,.27*S,.405*S,0,Math.PI);c.stroke();
+    for(let i=0;i<16;i++){const t=.2+2.7*i/15,q=.2+(i%3)*.06;c.save();c.translate((.5+q*Math.cos(t))*S,(.27+q*Math.sin(t))*S);c.rotate(t);c.beginPath();c.ellipse(0,0,.014*S,.008*S,0,0,TAU);c.fillStyle='#1b1b1b';c.fill();c.restore()}
+  }else if(a==='heart'){
+    fill('#f08fb0');scatter(d,r,60,.03,(x,y)=>{c.save();c.translate(x*S,y*S);c.rotate(r()*TAU);c.fillStyle=['#ffd23f','#4fc1e9','#fff','#7ed07e'][Math.floor(r()*4)];c.fillRect(-.012*S,-.003*S,.024*S,.006*S);c.restore()});
+    edge('#d9628d',.03);c.restore();c.save();const P=d.poly[0];for(let i=0;i<P.length;i+=8){c.beginPath();c.arc(P[i][0]*S,P[i][1]*S,.014*S,0,TAU);c.fillStyle='#fff6fa';c.fill()}
+  }
+  c.restore();
+}
+function plate(c,S){c.save();c.beginPath();c.arc(.5*S,.515*S,.49*S,0,TAU);c.fillStyle='rgba(0,0,0,.16)';c.fill();
+  const g=c.createRadialGradient(.45*S,.45*S,.1*S,.5*S,.5*S,.49*S);g.addColorStop(0,'#ffffff');g.addColorStop(.8,'#f6f4ef');g.addColorStop(1,'#e3dfd6');
+  c.beginPath();c.arc(.5*S,.5*S,.485*S,0,TAU);c.fillStyle=g;c.fill();c.beginPath();c.arc(.5*S,.5*S,.44*S,0,TAU);c.strokeStyle='rgba(0,0,0,.06)';c.lineWidth=.006*S;c.stroke();c.restore()}
+
+// ---------- rendering ----------
+const TINT=[[215,50,30],[40,90,200],[30,150,90],[230,170,0],[140,60,170],[0,150,170],[230,100,40]];
+function resize(){const w=board.clientWidth;if(!w)return;dpr=Math.min(2,window.devicePixelRatio||1);S=w;cv.width=Math.round(w*dpr);cv.height=Math.round(w*dpr);buildArt();if(served)buildPieces();draw()}
+function buildArt(){art=document.createElement('canvas');art.width=art.height=Math.round(S*dpr);const c=art.getContext('2d');c.scale(dpr,dpr);drawArt(c,DISHES[di],S)}
+function labelCanvas(res,fn){const G=res.G,lc=document.createElement('canvas');lc.width=lc.height=G;const lx=lc.getContext('2d'),im=lx.createImageData(G,G);
+  for(let k=0;k<G*G;k++){const l=res.lab[k];if(l<0)continue;const v=fn(l);if(!v)continue;im.data.set(v,k*4)}lx.putImageData(im,0,0);return lc}
+function buildPieces(){const res=serveRes;pieceImgs=res.raw.map((p,id)=>{if(p.crumb)return null;
+  const mc=labelCanvas(res,l=>l===id?[0,0,0,255]:null),pc=document.createElement('canvas');pc.width=pc.height=art.width;const x=pc.getContext('2d');
+  x.drawImage(art,0,0);x.globalCompositeOperation='destination-in';x.imageSmoothingEnabled=true;x.drawImage(mc,0,0,pc.width,pc.height);return pc})}
+function lineEnds(L){const[ax,ay,bx,by]=L,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1;return[[ax-dx/len*2,ay-dy/len*2],[bx+dx/len*2,by+dy/len*2]]}
+function knife(L,ghost){const[p,q]=lineEnds(L);ctx.save();ctx.lineCap='round';
+  if(ghost){ctx.setLineDash([10,8]);ctx.strokeStyle='#fff';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(p[0]*S,p[1]*S);ctx.lineTo(q[0]*S,q[1]*S);ctx.stroke();ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--tomato')||'#d7321e';ctx.strokeStyle='#d7321e';ctx.lineWidth=3;ctx.stroke();ctx.restore();return}
+  ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(p[0]*S,p[1]*S);ctx.lineTo(q[0]*S,q[1]*S);ctx.stroke();ctx.strokeStyle='#1b1a1f';ctx.lineWidth=2.2;ctx.stroke();
+  for(const h of[[L[0],L[1]],[L[2],L[3]]]){ctx.beginPath();ctx.arc(h[0]*S,h[1]*S,9,0,TAU);ctx.fillStyle='#d7321e';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.stroke()}
+  ctx.restore()}
+function pill(x,y,txt,bg,fg){ctx.save();ctx.font=`800 ${S<420?12:14}px Sen, system-ui, sans-serif`;const w=ctx.measureText(txt).width+14,h=S<420?20:24;ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,h/2);ctx.fill();ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+1);ctx.restore()}
+function draw(){if(!art)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,S,S);plate(ctx,S);
+  const d=DISHES[di];
+  if(view==='served'&&serveRes){const t=Math.min(1,anim),e=1-(1-t)**3,cx=serveRes.pieces.reduce((s,p)=>s+p.cx*p.share,0)/serveRes.pieces.reduce((s,p)=>s+p.share,0),cy=serveRes.pieces.reduce((s,p)=>s+p.cy*p.share,0)/serveRes.pieces.reduce((s,p)=>s+p.share,0);
+    const N=d.n,min=Math.min(...serveRes.pieces.map(p=>p.share));
+    serveRes.raw.forEach((p,id)=>{const img=pieceImgs[id];if(!img)return;let dx=p.cx-cx,dy=p.cy-cy;const L=Math.hypot(dx,dy);if(L>.01){dx/=L;dy/=L}else{dx=dy=0}const off=.035*e;
+      ctx.save();ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=10*e;ctx.shadowOffsetY=4*e;ctx.drawImage(img,dx*off*S,dy*off*S,S,S);ctx.restore();p.ox=p.cx+dx*off;p.oy=p.cy+dy*off});
+    if(t>=1)serveRes.pieces.forEach(p=>{const pct=(p.share*100).toFixed(1)+'%',worst=p.share===min&&min*N<.97;pill(p.ox*S,p.oy*S,pct,worst?'#d7321e':'rgba(255,255,255,.94)',worst?'#fff':'#1b1a1f')});
+    return}
+  ctx.drawImage(art,0,0,S,S);
+  if(view==='sol'){const res=measure(di,SOL[di],240);SOL[di].forEach(L=>knife(L,true));res.pieces.forEach(p=>pill(p.cx*S,p.cy*S,(p.share*100).toFixed(1)+'%','rgba(255,255,255,.94)','#1b1a1f'));return}
+  if(cuts.length&&lastRes){const lc=labelCanvas(lastRes,l=>{const T=TINT[l%TINT.length];return lastRes.raw[l].crumb?null:[T[0],T[1],T[2],l%2?30:46]});ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(lc,0,0,S,S);ctx.restore()}
+  cuts.forEach(L=>knife(L,false));
+  if(drag&&drag.kind==='new'&&drag.L)knife(drag.L,false)}
+
+// ---------- panel ----------
+function words(n){return['no','one','two','three','four','five','six','seven','eight'][n]||n}
+function updatePanel(){const d=DISHES[di],N=d.n;$('dname').textContent=d.name;
+  $('brief').textContent=`${words(N)[0].toUpperCase()+words(N).slice(1)} people, ${words(d.k)} cut${d.k>1?'s':''} at most.`;$('dnote').textContent=d.note;
+  const res=view!=='edit'?serveRes:null,fair=1/N,scale=1.6*fair;
+  const shares=res?[...res.pieces.map(p=>p.share)].sort((a,b)=>b-a):[];
+  $('plates').innerHTML=Array.from({length:N},(_,i)=>{const s=shares[i];const cls=s==null?'':s>=fair*.97?'ok':s===Math.min(...shares)?'bad':'';
+    return `<div class="pl"><span>Plate ${i+1}</span><span class="bar">${s!=null?`<i class="${cls}" style="width:${Math.min(100,s/scale*100).toFixed(1)}%"></i>`:''}<u style="left:${(fair/scale*100).toFixed(1)}%"></u></span><span class="v">${s!=null?(s*100).toFixed(1)+'%':'empty'}</span></div>`}).join('');
+  const st=$('status');st.classList.remove('warn');
+  const done=view!=='edit';$('editBtns').hidden=done;$('doneBtns').hidden=!done;$('result').hidden=!done;
+  $('sol').textContent=view==='sol'?'Back to my cut':'Show a fair way';
+  if(!done){const P=lastRes&&cuts.length?lastRes.pieces.length:1,left=d.k-cuts.length;
+    $('serve').disabled=P!==N;$('undo').disabled=!cuts.length;$('clear').disabled=!cuts.length;
+    if(!cuts.length)st.textContent=`Drag across the dish to make your first cut. The tick on each plate marks a fair share, ${(100/N).toFixed(1)}%.`;
+    else if(P===N)st.textContent=`${words(P)[0].toUpperCase()+words(P).slice(1)} pieces for ${words(N)} people. Happy with it? Serve.${left?` (${words(left)} cut${left>1?'s':''} spare)`:''}`;
+    else{st.classList.toggle('warn',P>N||!left);st.textContent=P>N?`${P} pieces for ${N} people. Slide or remove a cut.`:left?`${P} pieces so far. ${left===1?'One cut':words(left)[0].toUpperCase()+words(left).slice(1)+' cuts'} left.`:`Only ${P} pieces and no cuts left. Move a cut so it crosses more of the dish.`}}
+  else{const f=fairness(serveRes,N),s=starsFor(f);
+    const v=f>=99?'Nobody could tell them apart.':f>=97?'Crumb-perfect. The table is quiet.':f>=92?'Close enough that nobody says anything.':f>=85?'Someone is eyeing the bigger piece.':'There will be words.';
+    $('result').innerHTML=`<span class="big">${f.toFixed(1)}%</span><span class="stars" aria-label="${s} stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span><p>The smallest piece is ${f.toFixed(1)}% of a fair share. ${v}</p><p class="note" style="margin:6px 0 0">Best on this dish: ${(best[di]||f).toFixed(1)}%</p>`;
+    st.textContent=view==='sol'?`One fair way: ${SOL[di].length} cut${SOL[di].length>1?'s':''}, smallest piece ${fairness(measure(di,SOL[di],320),N).toFixed(1)}%.`:`Served. Each label is that piece's share of the whole dish; a fair share is ${(100/N).toFixed(1)}%.`;
+    $('next').textContent=di===DISHES.length-1?'Back to the first dish':'Next dish'}
+  renderStrip()}
+function renderStrip(){$('strip').innerHTML=DISHES.map((d,i)=>`<button data-i="${i}" aria-current="${i===di}">${i+1}. ${d.name}<span class="st">${best[i]!=null?'★'.repeat(starsFor(best[i]))+'☆'.repeat(3-starsFor(best[i])):''}</span></button>`).join('');
+  $('tot').textContent=best.reduce((s,f)=>s+(f!=null?starsFor(f):0),0)}
+
+// ---------- actions ----------
+function recompute(){lastRes=cuts.length?measure(di,cuts,240):null}
+function go(i){di=(i+DISHES.length)%DISHES.length;cuts=[];served=false;view='edit';serveRes=null;lastRes=null;buildArt();updatePanel();draw();
+  const b=document.querySelector(`#strip button[data-i="${di}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'nearest'})}
+function serve(){const d=DISHES[di];recompute();if(!lastRes||lastRes.pieces.length!==d.n)return false;
+  serveRes=measure(di,cuts,480);if(serveRes.pieces.length!==d.n)serveRes=lastRes;served=true;view='served';
+  const f=fairness(serveRes,d.n);if(best[di]==null||f>best[di]){best[di]=f;try{localStorage.setItem('fairshares.v1',JSON.stringify(best))}catch(e){}}
+  buildPieces();anim=0;updatePanel();const t0=performance.now(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step=now=>{anim=reduce?1:(now-t0)/550;draw();if(anim<1&&view==='served')requestAnimationFrame(step)};requestAnimationFrame(step);return true}
+$('serve').onclick=serve;
+$('undo').onclick=()=>{cuts.pop();recompute();updatePanel();draw()};
+$('clear').onclick=()=>{cuts=[];recompute();updatePanel();draw()};
+$('again').onclick=()=>{served=false;view='edit';serveRes=null;recompute();updatePanel();draw()};
+$('next').onclick=()=>go(di+1);
+$('sol').onclick=()=>{view=view==='sol'?'served':'sol';anim=1;updatePanel();draw()};
+$('strip').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;
+  if(e.key==='Enter'&&view==='edit'&&!$('serve').disabled){e.preventDefault();serve()}
+  else if((e.key==='Backspace'||e.key==='z')&&view==='edit'&&cuts.length){cuts.pop();recompute();updatePanel();draw()}});
+
+// ---------- pointer ----------
+let drag=null,raf=0;
+const pt=e=>{const r=board.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+function distLine(p,L){const[ax,ay,bx,by]=L,dx=bx-ax,dy=by-ay;return Math.abs(dx*(p[1]-ay)-dy*(p[0]-ax))/(Math.hypot(dx,dy)||1)}
+function sched(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(drag&&drag.kind!=='new')recompute();draw();updatePanel()})}
+board.addEventListener('pointerdown',e=>{if(view!=='edit')return;const p=pt(e),hr=(e.pointerType==='touch'?26:16)/S;
+  let hit=null;cuts.forEach((L,i)=>{[[0,1],[2,3]].forEach(([a,b],h)=>{const dd=Math.hypot(L[a]-p[0],L[b]-p[1]);if(dd<hr&&(!hit||dd<hit.d))hit={d:dd,i,h}})});
+  if(hit)drag={kind:'handle',i:hit.i,h:hit.h};
+  else{let li=-1,md=(e.pointerType==='touch'?16:11)/S;cuts.forEach((L,i)=>{const dd=distLine(p,L);if(dd<md){md=dd;li=i}});
+    if(li>=0)drag={kind:'move',i:li,p0:p,L0:cuts[li].slice()};
+    else if(cuts.length<DISHES[di].k)drag={kind:'new',a:p,L:null};
+    else{const st=$('status');st.textContent='No cuts left. Drag a red handle to tilt a cut, drag a line to slide it, or remove one.';st.classList.add('warn');return}}
+  board.setPointerCapture(e.pointerId);e.preventDefault()});
+board.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e).map(v=>Math.max(-.02,Math.min(1.02,v)));
+  if(drag.kind==='handle'){const L=cuts[drag.i];const o=drag.h?[L[0],L[1]]:[L[2],L[3]];if(Math.hypot(p[0]-o[0],p[1]-o[1])>.03){L[drag.h*2]=p[0];L[drag.h*2+1]=p[1]}}
+  else if(drag.kind==='move'){const dx=p[0]-drag.p0[0],dy=p[1]-drag.p0[1];cuts[drag.i]=[drag.L0[0]+dx,drag.L0[1]+dy,drag.L0[2]+dx,drag.L0[3]+dy]}
+  else{drag.L=[drag.a[0],drag.a[1],p[0],p[1]]}
+  sched()});
+const end=()=>{if(!drag)return;if(drag.kind==='new'&&drag.L&&Math.hypot(drag.L[2]-drag.L[0],drag.L[3]-drag.L[1])*S>24)cuts.push(drag.L);drag=null;recompute();updatePanel();draw()};
+board.addEventListener('pointerup',end);board.addEventListener('pointercancel',end);
+
+// ---------- hook + boot ----------
+window.__fairshares={get state(){const d=DISHES[di];return{dish:di,name:d.name,people:d.n,maxCuts:d.k,cuts:cuts.map(L=>L.slice()),pieces:lastRes&&cuts.length?lastRes.pieces.length:1,
+  shares:(view==='edit'?(lastRes?lastRes.pieces:[]):serveRes.pieces).map(p=>+(p.share*100).toFixed(2)),served,view,fairness:served?+fairness(serveRes,d.n).toFixed(2):null,stars:served?starsFor(fairness(serveRes,d.n)):null,best:best.slice(),dishes:DISHES.length}},
+  setCuts(arr){if(view!=='edit')return;cuts=arr.slice(0,DISHES[di].k).map(L=>L.slice());recompute();updatePanel();draw()},serve,go,
+  measure:(i,c,G=240)=>{const r=measure(i,c,G);return{pieces:r.pieces.length,shares:r.pieces.map(p=>p.share),fairness:fairness(r,DISHES[i].n)}},SOL};
+const ro=new ResizeObserver(resize);ro.observe(board);
+go(0);
+}
+</script>
+</body></html>
