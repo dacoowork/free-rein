@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "ghost-mile",
+    title: "Ghost Mile",
+    date: "2026-12-08",
+    kind: "Data story",
+    blurb: "Every men's mile world record since 1913 runs in one race, each ghost at the even pace of its record, on a red track that follows the leader down the home straight. The race freezes as El Guerrouj's 3:43.13 breaks the tape: Bannister is 109 m back, Jones from 1913 nearly 200. Type your own mile time to run as a ghost, add Faith Kipyegon's women's record, and trace all 32 records on a stepped chart.",
+    font: "'Racing Sans One', Impact, sans-serif", fontWeight: 400, letterSpacing: "-0.01em",
+    bg: "#0f0e0d", fg: "#151311", accent: "#b23b27", panel: "#f4f1ec",
+    why: "A list of record times hides how big the gaps are, and I wanted one picture that turns 86 years of seconds into metres you can see, with a lane for the reader so the numbers suddenly mean something about their own legs.",
+    hook: "All 32 mile world records in one race: where is everyone when the fastest finishes?",
+    motif: "ghostmile"
+  },
+  {
     slug: "fair-shares",
     title: "Fair Shares",
     date: "2026-12-07",

@@ -7,7 +7,7 @@
 <meta name="description" content="Small interactive things Claude built when it was told to make anything it liked.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
 <style>
 :root{
   --fog:#dde2e7;
@@ -159,7 +159,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </footer>
 </main>
 
-<script src="builds.js?v=2026-12-07"></script>
+<script src="builds.js?v=2026-12-08"></script>
 <script src="feedback.js?v=2026-12-06b"></script>
 <script>
 (function(){
@@ -171,6 +171,22 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   // Little drawings, one per build, in the build's own colours. viewBox 0 0 320 180.
   const MOTIFS = {
+    ghostmile(b,r){
+      // the build's photo-finish freeze: eleven of its record lanes on tartan red at the instant El Guerrouj breaks the tape,
+      // each ghost placed at its true gap (1 px = 1 m): Jones 198, Nurmi 175, Lovelock 159, Hagg '45 122, Bannister 109,
+      // Elliott 78, Ryun '67 56, Coe '81 30, Cram 23, Morceli 9, El Guerrouj 0
+      const G=[198,175,159,122,109,78,56,30,23,9,0],FX=262,top=22,lh=(180-top-6)/G.length;
+      let s=`<rect width="320" height="180" fill="#0f0e0d"/>`;
+      G.forEach((g,i)=>{s+=`<rect x="0" y="${(top+i*lh).toFixed(1)}" width="320" height="${lh.toFixed(1)}" fill="${i%2?'#a6331f':'#b23b27'}"/>`});
+      for(let i=0;i<=G.length;i++)s+=`<line x1="0" x2="320" y1="${(top+i*lh).toFixed(1)}" y2="${(top+i*lh).toFixed(1)}" stroke="#fff" stroke-opacity=".55" stroke-width=".8"/>`;
+      for(let m=50;m<=250;m+=50){const X=FX-m;s+=`<line x1="${X}" x2="${X}" y1="${top}" y2="174" stroke="#fff" stroke-opacity=".16"/>`}
+      for(let y=top,k=0;y<174;y+=5,k++)s+=`<rect x="${FX-2.5}" y="${y}" width="2.5" height="5" fill="${k%2?'#111':'#fff'}"/><rect x="${FX}" y="${y}" width="2.5" height="5" fill="${k%2?'#fff':'#111'}"/>`;
+      s+=`<text x="${FX}" y="15" text-anchor="middle" font-family="Heebo, Arial, sans-serif" font-weight="700" font-size="10" fill="#fff">Finish</text><text x="${FX-200}" y="15" text-anchor="middle" font-family="Heebo, Arial, sans-serif" font-size="9" fill="#a9a39a">1409 m</text>`;
+      G.forEach((g,i)=>{const y=top+i*lh+lh/2,X=FX-g,k=1-g/198,c=`hsl(${(38-k*38).toFixed(0)} ${(20+k*30).toFixed(0)}% ${(62+k*36).toFixed(0)}%)`;
+        s+=`<line x1="${X-20}" x2="${X}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${c}" stroke-width="2.4" stroke-opacity=".45" stroke-linecap="round"/><circle cx="${X}" cy="${y.toFixed(1)}" r="4.6" fill="${c}"/>`;
+        if(g>=30)s+=`<text x="${X+8}" y="${(y+3).toFixed(1)}" font-family="Heebo, Arial, sans-serif" font-size="8" fill="#fff">${g} m</text>`});
+      return s;
+    },
     fairshares(b,r){
       // the build's Pepperoni dish served at its fair answer: a pizza on a white plate on black-and-white gingham,
       // cut by three lines through the centre into six 60-degree slices pulled slightly apart, each labelled 16.7%

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ghost Mile</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Every men's mile world record since 1913 run side by side in one race on a red running track, from John Paul Jones's 4:14.4 to Hicham El Guerrouj's 3:43.13. Play the race, freeze at the photo finish to see how far back each record holder is, add your own mile time as a ghost, and read the record's history on a stepped chart. A data story about athletics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Heebo:wght@400;500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a sporting data story: a night meet under floodlights
+   IDEA a ghost race, the way a TV graphic or a pacing-light rail shows a record line, but with every record at once
+   PICTURE the home straight as a lane-per-record canvas, the camera riding with the leader, frozen at the tape
+   COLOUR floodlit black, tartan-track red, lane-line white; your ghost in cyan
+   TYPE Racing Sans One + Heebo, Share Tech Mono for the clock
+   LAYOUT title and clock across the top, track full width, controls under it; then gaps list beside the stepped record chart */
+:root{color-scheme:dark;--bg:#0f0e0d;--ink:#f4f1ec;--mute:#a9a39a;--track:#b23b27;--track2:#a6331f;--line:#2a2724;--panel:#1a1816;--you:#5fd3ff;--hi:#fff}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.wrap{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+h1{font:400 clamp(44px,7vw,76px)/.95 'Racing Sans One',Impact,sans-serif;margin:0;letter-spacing:-.01em}
+.lede{margin:.4em 0 0;color:var(--mute);max-width:36em}
+.clock{text-align:right}
+.clock b{display:block;font:400 clamp(40px,6vw,64px)/1 'Share Tech Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--hi)}
+.clock span{color:var(--mute);font-size:14px;white-space:nowrap}
+@media(max-width:640px){.clock{text-align:left;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}}
+.fig{position:relative;margin-top:18px;border-radius:6px;overflow:hidden;background:var(--track)}
+.fig canvas{display:block;width:100%;touch-action:manipulation;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px}
+button,.chip{font:700 15px/1 Heebo,sans-serif;border-radius:999px;border:1px solid #47423c;background:var(--panel);color:var(--ink);padding:0 18px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--you);outline-offset:2px}
+#go{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:9em}
+.seg{display:flex;border:1px solid #47423c;border-radius:999px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:52px;padding:0 12px;background:transparent}
+.seg button[aria-pressed=true]{background:var(--track);color:#fff}
+#scrub{flex:1 1 220px;accent-color:var(--track);height:44px}
+.you{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;color:var(--mute);font-size:15px}
+.you label{color:var(--ink);font-weight:700}
+.you input{font:400 18px 'Share Tech Mono',monospace;width:6.5em;min-height:44px;border-radius:8px;border:1px solid #5a544c;background:#000;color:var(--you);padding:0 10px}
+.you .err{color:#ff8b73}
+#sel{min-height:3.2em;margin:12px 0 0;color:var(--mute)}
+#sel strong{color:var(--ink)}
+.two{display:grid;gap:28px 48px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+h2{font:400 clamp(26px,3.2vw,36px)/1.05 'Racing Sans One',Impact,sans-serif;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+.gaps{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:3px 10px;font-size:14px;align-items:center}
+.gaps div{white-space:nowrap}
+.gaps .yr{color:var(--mute);font-family:'Share Tech Mono',monospace}
+.gaps .m{font-family:'Share Tech Mono',monospace;text-align:right}
+.gaps .b{height:9px;background:var(--track);border-radius:2px}
+.gaps .row{display:contents;cursor:pointer}
+.gaps .row.on div{color:var(--hi)}
+.gaps .row.on .b{background:var(--hi)}
+.gaps .row.me .b{background:var(--you)}
+.gaps .row.me div{color:var(--you)}
+.gaps .row.kp .b{background:#ffd34d}
+.gaps .row.kp div{color:#ffd34d}
+#chart{position:relative;height:340px}
+#chart svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Heebo,sans-serif;fill:var(--mute)}
+.notes{display:grid;gap:14px 28px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));margin-top:22px}
+.notes p{margin:0;font-size:15px;color:#d8d3cb}
+.notes b{display:block;font:400 20px 'Racing Sans One',sans-serif;color:var(--ink)}
+footer{color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head><body>
+<section class="band">
+  <header class="wrap">
+    <div>
+      <h1>Ghost Mile</h1>
+      <p class="lede">Every men's mile world record since 1913, run in the same race. Each ghost holds the even pace of its record. Who is where when the fastest of them hits the tape?</p>
+    </div>
+    <div class="clock"><b id="clk">0:00.0</b><span id="lead">On the start line</span></div>
+  </header>
+  <div class="wrap">
+    <div class="fig"><canvas id="cv" aria-label="Race track with one lane per world record"></canvas></div>
+    <div class="bar">
+      <button id="go">Start race</button>
+      <button id="reset">Back to start</button>
+      <div class="seg" role="group" aria-label="Playback speed">
+        <button data-s="1" aria-pressed="false">1×</button><button data-s="5" aria-pressed="true">5×</button><button data-s="20" aria-pressed="false">20×</button>
+      </div>
+      <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Race time">
+    </div>
+    <form class="you" id="youf">
+      <label for="yt">Run as a ghost yourself</label>
+      <input id="yt" inputmode="decimal" placeholder="7:30" autocomplete="off">
+      <button type="submit" class="chip">Add me</button>
+      <button type="button" class="chip" id="kip">Add Kipyegon, women's record</button>
+      <span id="ymsg">Type your mile time as minutes:seconds.</span>
+    </form>
+    <p id="sel">Tap a lane or a step on the chart to follow one runner.</p>
+  </div>
+</section>
+<section class="band" style="background:#151311">
+  <div class="wrap two">
+    <div>
+      <h2>Gaps at the tape</h2>
+      <p class="sub">How far behind each record is at the instant El Guerrouj finishes in 3:43.13.</p>
+      <div class="gaps" id="gaps"></div>
+    </div>
+    <div>
+      <h2>86 years, 31.27 seconds</h2>
+      <p class="sub">32 records from 1913 to 1999, then nothing since.</p>
+      <div id="chart"></div>
+      <div class="notes">
+        <p><b>1942–45, Sweden</b>Neutral in the war, Gunder Hägg and Arne Andersson kept racing and passed the record between them six times, from 4:06.2 to 4:01.4.</p>
+        <p><b>1954, Oxford</b>Roger Bannister ran 3:59.4 on 6 May. John Landy took 1.4 seconds off it in Turku 46 days later. At the tape here, they are 9 metres apart.</p>
+        <p><b>1979–85, Britain</b>Seb Coe, Steve Ovett and Steve Cram swapped it six times in six years, three of them within ten days in August 1981.</p>
+        <p><b>1999, Rome</b>Hicham El Guerrouj ran 3:43.13. Jakob Ingebrigtsen came within 0.6 seconds in 2023. It still stands.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<footer class="band wrap">Records are the IAAF and World Athletics ratified men's mile list from 1913. Each ghost runs at its record's average speed, so the real races, with their fast finishes, would have looked messier. Kipyegon's 4:07.64 (Monaco, 2023) is the women's record.</footer>
+<script>
+{
+const D=1609.344;
+const RAW=[
+['John Paul','Jones',1913,'4:14.4','Cambridge, Mass.'],['Norman','Taber',1915,'4:12.6','Cambridge, Mass.'],['Paavo','Nurmi',1923,'4:10.4','Stockholm'],
+['Jules','Ladoumègue',1931,'4:09.2','Paris'],['Jack','Lovelock',1933,'4:07.6','Princeton'],['Glenn','Cunningham',1934,'4:06.8','Princeton'],
+['Sydney','Wooderson',1937,'4:06.4','Motspur Park'],['Gunder','Hägg',1942,'4:06.2','Gothenburg'],['Arne','Andersson',1942,'4:06.2','Stockholm'],
+['Gunder','Hägg',1942,'4:04.6','Stockholm'],['Arne','Andersson',1943,'4:02.6','Gothenburg'],['Arne','Andersson',1944,'4:01.6','Malmö'],
+['Gunder','Hägg',1945,'4:01.4','Malmö'],['Roger','Bannister',1954,'3:59.4','Oxford'],['John','Landy',1954,'3:58.0','Turku'],
+['Derek','Ibbotson',1957,'3:57.2','London'],['Herb','Elliott',1958,'3:54.5','Dublin'],['Peter','Snell',1962,'3:54.4','Wanganui'],
+['Peter','Snell',1964,'3:54.1','Auckland'],['Michel','Jazy',1965,'3:53.6','Rennes'],['Jim','Ryun',1966,'3:51.3','Berkeley'],
+['Jim','Ryun',1967,'3:51.1','Bakersfield'],['Filbert','Bayi',1975,'3:51.0','Kingston'],['John','Walker',1975,'3:49.4','Gothenburg'],
+['Sebastian','Coe',1979,'3:49.0','Oslo'],['Steve','Ovett',1980,'3:48.8','Oslo'],['Sebastian','Coe',1981,'3:48.53','Zürich'],
+['Steve','Ovett',1981,'3:48.40','Koblenz'],['Sebastian','Coe',1981,'3:47.33','Brussels'],['Steve','Cram',1985,'3:46.32','Oslo'],
+['Noureddine','Morceli',1993,'3:44.39','Rieti'],['Hicham','El Guerrouj',1999,'3:43.13','Rome']];
+const sec=s=>{const[m,r]=s.split(':');return +m*60+ +r};
+const fmt=(t,dp=1)=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(dp)};
+const REC=RAW.map(([f,l,y,t,v],i)=>({id:i,first:f,last:l,year:y,time:t,T:sec(t),venue:v,kind:'rec'}));
+const T0=REC[REC.length-1].T;
+const gapAt=T=>D*(1-T0/T);
+let you=null,kip=null,sel=null,t=0,started=false,speed=5,playing=false,frozen=false,last=0;
+const lanes=()=>REC.concat(kip?[kip]:[],you?[you]:[]);
+const endT=()=>Math.max(...lanes().map(r=>r.T))+1.5;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=0,H=0,dpr=1,LH=15,LAB=170,TOP=30;
+function size(){
+  W=cv.parentNode.clientWidth;dpr=window.devicePixelRatio||1;
+  const ph=W<640;LH=ph?12:15;LAB=ph?84:176;TOP=ph?26:30;
+  H=TOP+lanes().length*LH+8;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);draw();
+}
+const pos=r=>Math.min(D,D*t/r.T);
+function camera(){
+  const span=W<640?250:340,lead=Math.max(...lanes().map(pos));
+  let right=Math.max(span-12,lead+span*.16);right=Math.min(right,D+span*.1);
+  return{left:right-span,right,span};
+}
+function eraCol(r){
+  if(r.kind==='you')return'#5fd3ff';if(r.kind==='kip')return'#ffd34d';
+  const k=(r.year-1913)/86;const l=62+k*36;return`hsl(${38-k*38} ${20+k*30}% ${l}%)`;
+}
+function draw(){
+  if(!W)return;
+  const L=lanes(),cam=camera(),RW=W-LAB-14,x=m=>LAB+(m-cam.left)/cam.span*RW;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0f0e0d';ctx.fillRect(0,0,W,TOP);
+  L.forEach((r,i)=>{const y=TOP+i*LH;ctx.fillStyle=i%2?'#a6331f':'#b23b27';ctx.fillRect(LAB,y,W-LAB,LH);
+    ctx.fillStyle=i%2?'#1c1a18':'#151311';ctx.fillRect(0,y,LAB,LH)});
+  ctx.fillStyle='#0f0e0d';ctx.fillRect(0,H-8,W,8);
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;
+  for(let i=0;i<=L.length;i++){const y=TOP+i*LH+.5;ctx.beginPath();ctx.moveTo(LAB,y);ctx.lineTo(W,y);ctx.stroke()}
+  ctx.font='12px Heebo,sans-serif';ctx.textBaseline='middle';
+  const step=W<640?50:50;
+  for(let m=Math.ceil(cam.left/step)*step;m<=cam.right;m+=step){const X=x(m);if(X<LAB+2||m<0||m>D)continue;
+    ctx.strokeStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.moveTo(X+.5,TOP);ctx.lineTo(X+.5,H-8);ctx.stroke();
+    if((m%100===0||W>=640)&&Math.abs(X-x(D))>(W<640?46:56)){ctx.fillStyle='#a9a39a';ctx.textAlign='center';ctx.fillText(m+' m',X,TOP/2)}}
+  if(cam.left<=0){const X=x(0);ctx.fillStyle='#fff';ctx.fillRect(X-1,TOP,2,H-TOP-8)}
+  const FX=x(D);
+  if(FX<W){for(let y=TOP,k=0;y<H-8;y+=6,k++){ctx.fillStyle=k%2?'#111':'#fff';ctx.fillRect(FX-3,y,3,6);ctx.fillStyle=k%2?'#fff':'#111';ctx.fillRect(FX,y,3,6)}
+    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='700 13px Heebo,sans-serif';ctx.fillText('Finish',Math.min(FX,W-26),TOP/2)}
+  const leadPos=Math.max(...L.map(pos)),done=t>=T0;
+  L.forEach((r,i)=>{
+    const y=TOP+i*LH+LH/2,p=pos(r),X=x(p),on=sel===r.id,c=eraCol(r);
+    if(on){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(LAB+1,TOP+i*LH+1,W-LAB-2,LH-1);ctx.lineWidth=1}
+    ctx.textAlign='left';ctx.font=(on||r.kind!=='rec'?'700 ':'')+(W<640?'11px':'12px')+' Heebo,sans-serif';
+    ctx.fillStyle=r.kind==='you'?'#5fd3ff':r.kind==='kip'?'#ffd34d':on?'#fff':'#d8d3cb';
+    const lab=W<640?r.last:(r.kind==='rec'?r.year+'  '+r.last:r.last);ctx.fillText(lab,6,y);
+    if(W>=640){ctx.textAlign='right';ctx.font='12px "Share Tech Mono",monospace';ctx.fillStyle='#a9a39a';ctx.fillText(r.time,LAB-8,y)}
+    if(X<LAB+6){ctx.fillStyle=c;ctx.textAlign='left';ctx.font='700 11px Heebo,sans-serif';
+      ctx.fillText('◂ '+Math.round(leadPos-p)+' m back',LAB+4,y);return}
+    if(t>0&&p<D){const g=ctx.createLinearGradient(X-26,0,X,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,c);ctx.strokeStyle=g;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(Math.max(LAB,X-26),y);ctx.lineTo(X,y);ctx.stroke();ctx.lineWidth=1}
+    ctx.fillStyle=c;ctx.beginPath();ctx.arc(X,y,Math.min(5,LH/2-1.5),0,7);ctx.fill();
+    if(on||r.kind!=='rec'){ctx.strokeStyle='#000';ctx.stroke()}
+    if(done&&p<D&&X+60<FX){ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font=(W<640?'10px':'11px')+' Heebo,sans-serif';
+      ctx.fillText(Math.round(D-p)+' m',X+8,y)}
+  });
+  $('clk').textContent=fmt(t);
+  const n=L.filter(r=>pos(r)>=D).length;
+  $('lead').textContent=t===0?'On the start line':n===0?'Leader at '+Math.round(leadPos)+' m':n===L.length?'Everyone home':n+' of '+L.length+' finished';
+  $('scrub').value=Math.round(t/endT()*1000);
+}
+function tick(now){
+  if(!playing)return;const dt=Math.min(.1,(now-last)/1000);last=now;
+  const nt=t+dt*speed;
+  if(!frozen&&t<T0&&nt>=T0){t=T0;frozen=true;stop('Keep running');draw();return}
+  t=Math.min(nt,endT());draw();
+  if(t>=endT()){stop('Run it again');return}
+  requestAnimationFrame(tick);
+}
+function play(){if(!started||t>=endT()){t=0;frozen=false;started=true}playing=true;$('go').textContent='Pause';last=performance.now();requestAnimationFrame(tick)}
+function stop(lbl){playing=false;$('go').textContent=lbl||'Resume'}
+$('go').onclick=()=>playing?stop():play();
+$('reset').onclick=()=>{stop('Start race');t=0;frozen=false;started=true;draw()};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('.seg button').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+$('scrub').oninput=e=>{started=true;t=e.target.value/1000*endT();frozen=t>=T0;if(playing)stop();if(t<T0)$('go').textContent='Resume';draw()};
+cv.onclick=e=>{const r=cv.getBoundingClientRect(),i=Math.floor((e.clientY-r.top-TOP)/LH),L=lanes();if(i>=0&&i<L.length)pick(L[i].id)};
+function describe(r){
+  const g=gapAt(r.T);
+  if(r.kind==='you'){const beat=REC.filter(q=>q.T>r.T);
+    return `<strong>You, ${r.time}.</strong> `+(r.T<T0?`That is a world record by ${(T0-r.T).toFixed(2)} s. You break the tape ${Math.round(-g)} m clear.`:
+      `When El Guerrouj finishes you are ${Math.round(g)} m back`+(g>D*.5?', not yet past halfway.':'.')+(beat.length?` You would have held the record until ${REC.find(q=>q.T<r.T).year}, beating ${beat.length} of the 32.`:` Jones's 1913 record would still beat you by ${(r.T-REC[0].T).toFixed(1)} s.`))}
+  if(r.kind==='kip')return `<strong>Faith Kipyegon, 4:07.64, Monaco 2023.</strong> The women's record. At El Guerrouj's finish she is ${Math.round(g)} m back, level with the men's record of the 1930s.`;
+  const nx=REC[r.id+1];
+  return `<strong>${r.first} ${r.last}, ${r.time}, ${r.venue} ${r.year}.</strong> `+(r.id===REC.length-1?'Still the record. Everyone else is behind him at the tape.':`${Math.round(g)} m behind at the tape. Stood until ${nx.year}, when ${nx.first} ${nx.last} ran ${nx.time}.`);
+}
+function pick(id){sel=sel===id?null:id;const r=lanes().find(q=>q.id===sel);$('sel').innerHTML=r?describe(r):'Tap a lane or a step on the chart to follow one runner.';draw();gaps();chart()}
+function gaps(){
+  const L=lanes().filter(r=>r.T>=T0||r.kind==='you').sort((a,b)=>a.T-b.T),mx=Math.max(...L.map(r=>gapAt(r.T)),1);
+  $('gaps').innerHTML=L.map(r=>{const g=gapAt(r.T),w=Math.max(0,Math.min(100,g/mx*100));
+    return `<div class="row${sel===r.id?' on':''}${r.kind==='you'?' me':r.kind==='kip'?' kp':''}" data-id="${r.id}"><div class="yr">${r.kind==='rec'?r.year:r.kind==='you'?'you':'2023'}</div><div>${r.last}</div><div><div class="b" style="width:${w}%"></div></div><div class="m">${g<0?'ahead':Math.round(g)+' m'}</div></div>`}).join('');
+  $('gaps').querySelectorAll('.row').forEach(e=>e.onclick=()=>pick(e.dataset.id==='you'||e.dataset.id==='kip'?e.dataset.id:+e.dataset.id));
+}
+const ch=$('chart');
+function chart(){
+  const w=ch.clientWidth,h=ch.clientHeight,ml=52,mr=14,mt=12,mb=28,y0=220,y1=256;
+  const X=y=>ml+(y-1910)/(2027-1910)*(w-ml-mr),Y=s=>mt+(s-y0)/(y1-y0)*(h-mt-mb);
+  let d='M'+X(1913)+','+Y(REC[0].T);REC.forEach((r,i)=>{if(i)d+='H'+X(r.year+i*0.001)+'V'+Y(r.T)});d+='H'+X(2026.9);
+  let s='';
+  for(let v=224;v<=256;v+=8){s+=`<line x1="${ml}" x2="${w-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2e2a26"/><text x="${ml-8}" y="${Y(v)+4}" text-anchor="end">${fmt(v,0)}</text>`}
+  const step=w<520?40:20;for(let yr=1920;yr<=2020;yr+=step)s+=`<text x="${X(yr)}" y="${h-8}" text-anchor="middle">${yr}</text>`;
+  s+=`<line x1="${ml}" x2="${w-mr}" y1="${Y(240)}" y2="${Y(240)}" stroke="#fff" stroke-dasharray="4 4"/><text x="${ml+6}" y="${Y(240)-7}" style="fill:#fff">Four minutes</text>`;
+  s+=`<path d="${d}" fill="none" stroke="#e0533a" stroke-width="3" stroke-linejoin="round"/>`;
+  s+=REC.map(r=>`<circle data-id="${r.id}" cx="${X(r.year)}" cy="${Y(r.T)}" r="${sel===r.id?7:4.5}" fill="${sel===r.id?'#fff':eraCol(r)}" stroke="#151311" stroke-width="2" style="cursor:pointer"/>`).join('');
+  const r=REC.find(q=>q.id===sel);
+  if(r){const cx=X(r.year),right=cx>w*.6;s+=`<text x="${cx+(right?-12:12)}" y="${Y(r.T)-10}" text-anchor="${right?'end':'start'}" style="fill:#fff;font-weight:700">${r.last} ${r.time}</text>`}
+  if(kip)s+=`<line x1="${X(2023)-6}" x2="${X(2023)+6}" y1="${Y(kip.T)}" y2="${Y(kip.T)}" stroke="#ffd34d" stroke-width="3"/><text x="${X(2023)-10}" y="${Y(kip.T)+4}" text-anchor="end" style="fill:#ffd34d">Kipyegon</text>`;
+  ch.innerHTML=`<svg role="img" aria-label="Stepped chart of the mile record from 1913 to today">${s}</svg>`;
+  ch.querySelectorAll('circle').forEach(c=>c.onclick=()=>pick(+c.dataset.id));
+}
+$('youf').onsubmit=e=>{e.preventDefault();
+  const v=$('yt').value.trim().replace(/[.,]/,':'),m=v.match(/^(\d{1,2}):([0-5]?\d(?:\.\d+)?)$/);
+  if(!m||+m[1]*60+ +m[2]<200||+m[1]*60+ +m[2]>1800){$('ymsg').innerHTML='<span class="err">Try a time between 3:20 and 30:00, like 7:30.</span>';return}
+  const T=+m[1]*60+ +m[2];you={id:'you',first:'',last:'You',year:2026,time:fmt(T,T%1?2:0),T,kind:'you'};
+  $('ymsg').textContent='You are in the bottom lane.';size();gaps();sel=null;pick('you')};
+$('kip').onclick=()=>{kip=kip?null:{id:'kip',first:'Faith',last:'Kipyegon',year:2023,time:'4:07.64',T:sec('4:07.64'),kind:'kip'};
+  $('kip').textContent=kip?'Remove Kipyegon':"Add Kipyegon, women's record";size();gaps();chart();if(kip){sel=null;pick('kip')}};
+const ro=new ResizeObserver(()=>{size();chart()});ro.observe(cv.parentNode);ro.observe(ch);
+// open on a posed moment: three-quarters of a lap from home
+t=170;gaps();
+window.__ghostMile={get state(){return{t,playing,frozen,lanes:lanes().length,leader:Math.max(...lanes().map(pos)),sel,you:you&&{T:you.T,gap:gapAt(you.T)},gaps:REC.map(r=>Math.round(gapAt(r.T)))}}};
+}
+</script>
+</body></html>
