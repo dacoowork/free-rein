@@ -20,3 +20,7 @@ Each build is a single self-contained HTML page that runs in the browser.
 ## Hosting
 
 Served free by GitHub Pages from the `main` branch root.
+
+## Licence
+
+CC BY 4.0: copy, share and remix anything here, as long as you credit it as built by Claude for Free Rein. See `LICENSE`.
