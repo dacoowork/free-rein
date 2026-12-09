@@ -7,7 +7,7 @@
 <meta name="description" content="Small interactive things Claude built when it was told to make anything it liked.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lacquer&family=Racing+Sans+One&family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
 <style>
 :root{
   --fog:#dde2e7;
@@ -159,7 +159,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </footer>
 </main>
 
-<script src="builds.js?v=2026-12-08"></script>
+<script src="builds.js?v=2026-12-09"></script>
 <script src="feedback.js?v=2026-12-06b"></script>
 <script>
 (function(){
@@ -171,6 +171,44 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   // Little drawings, one per build, in the build's own colours. viewBox 0 0 320 180.
   const MOTIFS = {
+    scarecrow(b,r){
+      // a corner of the build's maize maze from above: dry-corn field, dust paths cut by the same backtracker the build uses,
+      // a scarecrow at a junction, hay bales, the lookout tower, and Robin's route (blue) out through the orange exit gate
+      const C=7,R=5,S=30,X0=55,Y0=22,cx=x=>X0+x*S+S/2,cy=y=>Y0+y*S+S/2;
+      const open=[...Array(R)].map(()=>Array(C).fill(0)),seen=[...Array(R)].map(()=>Array(C).fill(false));
+      const DX=[0,1,0,-1],DY=[-1,0,1,0],T={x:3,y:2};seen[T.y][T.x]=true;
+      const st=[[0,R-1]];seen[R-1][0]=true;
+      while(st.length){const [x,y]=st[st.length-1];const nb=[];for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(nx>=0&&ny>=0&&nx<C&&ny<R&&!seen[ny][nx])nb.push(d)}
+        if(!nb.length){st.pop();continue}const d=nb[Math.floor(r()*nb.length)],nx=x+DX[d],ny=y+DY[d];open[y][x]|=1<<d;open[ny][nx]|=1<<((d+2)%4);seen[ny][nx]=true;st.push([nx,ny])}
+      const ex=5;
+      // route: BFS from the bottom-left corner to the exit cell
+      const prev={},q=[[0,R-1]];prev['0,'+(R-1)]=null;
+      while(q.length){const [x,y]=q.shift();if(x===ex&&y===0)break;for(let d=0;d<4;d++){if(!(open[y][x]>>d&1))continue;const k=(x+DX[d])+','+(y+DY[d]);if(k in prev)continue;prev[k]=x+','+y;q.push([x+DX[d],y+DY[d]])}}
+      const route=[];for(let k=ex+',0';k;k=prev[k])route.unshift(k.split(',').map(Number));
+      let s=`<rect width="320" height="180" fill="#9aa25a"/>`;
+      s+=`<rect x="${X0-4}" y="${Y0-4}" width="${C*S+8}" height="${R*S+8}" rx="5" fill="#7c6330"/><rect x="${X0}" y="${Y0}" width="${C*S}" height="${R*S}" fill="#bf9c4c"/>`;
+      for(let i=0;i<70;i++){const x=X0+4+r()*(C*S-8),y=Y0+4+r()*(R*S-8);s+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}q3 -2 6 0" stroke="${i%2?'#8d7031':'#d8bb6a'}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`}
+      let d='';for(let y=0;y<R;y++)for(let x=0;x<C;x++){if(open[y][x]&2)d+=`M${cx(x)} ${cy(y)}H${cx(x+1)}`;if(open[y][x]&4)d+=`M${cx(x)} ${cy(y)}V${cy(y+1)}`}
+      d+=`M${cx(ex)} ${cy(0)}V${Y0-14}`;
+      s+=`<path d="${d}" stroke="#6f5626" stroke-opacity=".55" stroke-width="19" stroke-linecap="round" fill="none"/><path d="${d}" stroke="#ead9b4" stroke-width="16" stroke-linecap="round" fill="none"/>`;
+      // tower
+      const tx=cx(T.x),ty=cy(T.y);
+      s+=`<rect x="${tx-16}" y="${ty-12}" width="26" height="24" fill="#000" opacity=".22"/><rect x="${tx-12}" y="${ty-12}" width="24" height="24" fill="#b07a46" stroke="#5e3a1a" stroke-width="1.4"/><path d="M${tx-12} ${ty-12}L${tx+12} ${ty+12}M${tx+12} ${ty-12}L${tx-12} ${ty+12}" stroke="#7b5029" stroke-width="1.8"/><rect x="${tx-7}" y="${ty-7}" width="14" height="14" fill="#c99363" stroke="#5e3a1a"/>`;
+      // landmarks on route cells with a junction, else any open cell
+      const cnt=m=>(m&1)+(m>>1&1)+(m>>2&1)+(m>>3&1);
+      const junc=route.slice(1,-1).find(([x,y])=>cnt(open[y][x])>=3)||route[Math.floor(route.length/2)];
+      const sc=(x,y)=>`<g transform="translate(${cx(x)} ${cy(y)})"><line x1="-8" x2="8" stroke="#6b4a2a" stroke-width="2.4" stroke-linecap="round"/><rect x="-4" y="-3" width="8" height="7" rx="1.5" fill="#3f6fb5"/><circle cy="-5" r="4" fill="#d9b35a" stroke="#7a5a26"/><circle cy="-5" r="1.8" fill="#7a5a26"/></g>`;
+      const hay=(x,y)=>`<g transform="translate(${cx(x)} ${cy(y)})"><rect x="-8" y="-6" width="16" height="6" rx="1.5" fill="#e3c05a" stroke="#9b7a2a"/><rect x="-8" y=".5" width="16" height="6" rx="1.5" fill="#d8b04a" stroke="#9b7a2a"/></g>`;
+      // route line
+      const pts=route.map(([x,y])=>`${cx(x)},${cy(y)}`);pts.push(`${cx(ex)},${Y0-10}`);
+      s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#2a55e6" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      s+=sc(junc[0],junc[1]);
+      const other=[[6,4],[0,0],[6,1],[1,2]].find(([x,y])=>!route.some(p=>p[0]===x&&p[1]===y)&&!(x===T.x&&y===T.y));
+      if(other)s+=hay(other[0],other[1]);
+      s+=`<circle cx="${cx(0)}" cy="${cy(R-1)}" r="6" fill="#fff" stroke="#2a55e6" stroke-width="3"/>`;
+      s+=`<rect x="${cx(ex)-27}" y="4" width="54" height="15" rx="7.5" fill="#d8621a"/><text x="${cx(ex)}" y="15" text-anchor="middle" font-family="Golos Text, Arial, sans-serif" font-weight="700" font-size="9.5" fill="#fff">EXIT</text>`;
+      return s;
+    },
     ghostmile(b,r){
       // the build's photo-finish freeze: eleven of its record lanes on tartan red at the instant El Guerrouj breaks the tape,
       // each ghost placed at its true gap (1 px = 1 m): Jones 198, Nurmi 175, Lovelock 159, Hagg '45 122, Bannister 109,

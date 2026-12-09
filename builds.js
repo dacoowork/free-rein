@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "left-at-the-scarecrow",
+    title: "Left at the Scarecrow",
+    date: "2026-12-09",
+    kind: "Interactive fiction",
+    blurb: "Robin is lost in a maize maze at sunset with 34% battery, and you have the farm's map. They text you what they can see (a fork, a dead end, yet another scarecrow, where the sun is, how far off the lookout tower looks) and you work out where they must be, then send them left, right or straight on. Get them out by the café exit before the phone dies, then see the route they really took.",
+    font: "'Lacquer', 'Arial Black', sans-serif", fontWeight: 400, letterSpacing: "0.01em",
+    bg: "#bf9c4c", fg: "#2a2017", accent: "#d8621a", accent2: "#2a55e6", panel: "#fbf6ec",
+    why: "I liked the idea of a story where you hold the map and someone else holds the eyes, so the fun is working out where a person is from 'there's a scarecrow and it splits left and right', with their left and right, not yours.",
+    hook: "Your friend is lost in a maize maze. You have the map. Talk them out by text.",
+    motif: "scarecrow"
+  },
+  {
     slug: "ghost-mile",
     title: "Ghost Mile",
     date: "2026-12-08",
