@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dividers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Walk a pair of map dividers round three invented islands and measure their coastlines: the shorter the step, the longer the coast. Plot your walks on log scales to measure each island's roughness, its fractal dimension, as in Richardson and Mandelbrot's coastline paradox. Map and place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=Inclusive+Sans:ital@0;1&family=Roboto+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* IDEA   the coastline paradox, measured by hand: a shorter ruler always finds more coast
+   PICTURE a deep petrol sea chart with a sand island, a pair of dividers stepping round it in chartreuse
+   COLOUR  sand-white page, petrol sea, sand land, chartreuse steps, coral pin */
+:root{
+  --bg:#efe9dc; --card:#fffdf8; --ink:#14262e; --muted:#566870; --line:#d9d1bf;
+  --sea:#123f4c; --sea2:#0d3440; --land:#e6c98d; --land2:#cfa964; --step:#d4f04c; --pin:#ff6a4d;
+  --accent:#0f6b7d; --good:#2f7d4a; --chip:#e8e1d0;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1a1f; --card:#13262d; --ink:#e9f0ee; --muted:#9db0b3; --line:#24404a;
+  --accent:#6fd3e2; --good:#8fd69f; --chip:#1c343c;
+}}
+:root[data-theme="dark"]{
+  --bg:#0b1a1f; --card:#13262d; --ink:#e9f0ee; --muted:#9db0b3; --line:#24404a;
+  --accent:#6fd3e2; --good:#8fd69f; --chip:#1c343c;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Inclusive Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 16px 48px}
+h1{font-family:'Gasoek One','Arial Black',Impact,sans-serif;font-weight:400;font-size:clamp(40px,7vw,72px);line-height:.95;margin:0;letter-spacing:.01em}
+.lede{max-width:62ch;margin:10px 0 18px;color:var(--ink);font-size:17px}
+.lede em{font-style:italic}
+.mono{font-family:'Roboto Mono',ui-monospace,Menlo,monospace}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{appearance:none;border:2px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.tab .ok{display:none;width:18px;height:18px;border-radius:50%;background:var(--step);color:#14262e;font-size:12px;line-height:18px;text-align:center;font-weight:700}
+.tab.charted .ok{display:inline-block}
+.stage{max-width:calc((100vh - 300px) * 1.6);min-width:min(100%,640px);margin:0 auto}
+.head{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:end;margin-bottom:16px}
+.head .lede{margin:0}
+@media (max-width:900px){.head{grid-template-columns:1fr;gap:8px}}
+.mapcard{position:relative;border-radius:18px;overflow:hidden;background:var(--sea);box-shadow:0 2px 0 rgba(0,0,0,.08)}
+canvas#map{display:block;width:100%;aspect-ratio:16/10;touch-action:none;cursor:crosshair}
+.maphud{position:absolute;left:12px;top:10px;right:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;color:#eaf6f4}
+.maphud .name{font-family:'Gasoek One','Arial Black',sans-serif;font-size:clamp(18px,3vw,26px);text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.maphud .sub{font-size:13px;opacity:.9;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.hint{position:absolute;left:12px;bottom:10px;color:#eaf6f4;font-size:13px;background:rgba(9,40,49,.72);padding:4px 10px;border-radius:999px;pointer-events:none}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 18px}
+.ruler{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 14px}
+.ruler b{font-family:'Roboto Mono',monospace;font-size:18px;min-width:6.2ch;text-align:right}
+.btn{appearance:none;border:0;font:inherit;font-weight:600;cursor:pointer;border-radius:999px;padding:9px 16px;background:var(--chip);color:var(--ink)}
+.btn.small{padding:6px 11px;font-size:14px}
+.btn.go{background:var(--step);color:#14262e;font-size:17px;padding:11px 22px;box-shadow:0 2px 0 #8fa82a}
+.btn:disabled{opacity:.45;cursor:default}
+.readout{font-size:16px;flex:1 1 260px;min-width:0}
+.readout strong{font-family:'Roboto Mono',monospace}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
+.card h2{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+svg#plot{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:5px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td{font-family:'Roboto Mono',monospace}
+.empty{color:var(--muted);font-size:14px;margin:8px 0}
+.verdict{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--chip)}
+.verdict .big{font-family:'Gasoek One','Arial Black',sans-serif;font-size:30px;line-height:1.1}
+.verdict p{margin:4px 0 0;font-size:14.5px}
+.finale{display:none;margin-top:16px;background:var(--sea);color:#eaf6f4;border-radius:16px;padding:18px 20px}
+.finale.show{display:block}
+.finale h3{font-family:'Gasoek One','Arial Black',sans-serif;font-weight:400;font-size:26px;margin:0 0 6px}
+.finale ol{margin:6px 0 8px;padding-left:22px}
+.notes{margin-top:18px;color:var(--muted);font-size:14.5px;max-width:75ch}
+.notes p{margin:0 0 8px}
+@media (max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .wrap{padding-top:16px}
+  .lede{font-size:16px}
+  .hint{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="head"><h1>Dividers</h1>
+  <p class="lede">How long is a coastline? It depends on your ruler. Open the dividers on the chart, walk them round the island, then do it again with a shorter step: <em>the coast gets longer every time</em>. Take a few walks and the pattern tells you something better than a length: how rough the coast is.</p></div>
+  <div class="stage">
+
+  <div class="tabs" id="tabs" role="group" aria-label="Island"></div>
+
+  <div class="mapcard">
+    <canvas id="map" aria-label="Chart of the island. Drag to open the dividers."></canvas>
+    <div class="maphud"><div><div class="name" id="iname"></div><div class="sub" id="isub"></div></div><div class="sub mono" id="scale"></div></div>
+    <div class="hint" id="hint">Drag anywhere on the chart to open the dividers</div>
+  </div>
+
+  <div class="controls">
+    <div class="ruler"><span>Step</span><b id="span">10.0 km</b>
+      <button class="btn small" id="halve" aria-label="Halve the step">½</button>
+      <button class="btn small" id="double" aria-label="Double the step">×2</button></div>
+    <button class="btn go" id="walk">Walk the coast</button>
+    <div class="readout" id="readout" aria-live="polite">Set a step, then walk.</div>
+  </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Coast length against step (both on log scales)</h2>
+      <svg id="plot" role="img" aria-label="Log-log plot of measured coast length against divider step"></svg>
+    </div>
+    <div class="card">
+      <h2>Your walks</h2>
+      <div id="walks"></div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+  </div>
+
+  <div class="finale" id="finale"></div>
+
+  <div class="notes">
+    <p><strong>Why the coast keeps growing.</strong> A step of 10 km jumps straight across every bay smaller than 10 km. Shorten it and the dividers dip into those bays, then into the coves inside them, then the inlets inside those. On a rough coast there is always more wiggle at the next scale down, so the measured length never settles.</p>
+    <p><strong>Roughness, D.</strong> Plot length against step on log scales and the walks fall on a straight line. If the line slopes down at <span class="mono">−s</span>, the coast's roughness (its fractal dimension) is <span class="mono">D = 1 + s</span>. A ruler-straight shore is 1; a coast so crumpled it almost fills the sea would approach 2. Lewis Fry Richardson found this in the 1950s while puzzling over why Spain and Portugal quoted different lengths for their shared border; Benoit Mandelbrot made it famous in 1967 with a paper called <em>How Long Is the Coast of Britain?</em>, quoting about 1.25 for Britain's west coast and about 1.02 for South Africa's smooth one.</p>
+    <p>The three islands here are invented, drawn by the page from a random mix of waves at every scale, each with its own amount of fine detail. The chart office figure is the slope from twelve walks the page makes itself, from 1.5 km to 24 km steps.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const W_KM=160, H_KM=100, CX=80, CY=50;
+const N=8192, K=1024;
+const ISLANDS=[
+  {name:'Marram Holm', sub:'a soft sandy island, grazed and gentle', alpha:1.5, amp:.36, seed:11},
+  {name:'Skerra', sub:'granite headlands and sea lochs', alpha:1.05, amp:.36, seed:27},
+  {name:'Brack Ness', sub:'shattered basalt, skerries everywhere', alpha:.95, amp:.36, seed:11},
+];
+const MIN_SPAN=1, MAX_SPAN=40;
+
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+
+function buildIsland(I){
+  const r=rng(I.seed*7919+1);
+  const a=new Float64Array(K+1), ph=new Float64Array(K+1);
+  for(let k=2;k<=K;k++){a[k]=Math.abs(gauss(r))*Math.pow(k,-I.alpha);ph[k]=r()*2*Math.PI}
+  // gentle low-order shape so islands look like islands, not blobs
+  a[2]=Math.max(a[2],.6*Math.pow(2,-I.alpha));
+  const rad=new Float64Array(N);
+  // use cos table for speed
+  const ct=new Float64Array(N), st=new Float64Array(N);
+  for(let i=0;i<N;i++){ct[i]=Math.cos(2*Math.PI*i/N);st[i]=Math.sin(2*Math.PI*i/N)}
+  for(let k=2;k<=K;k++){
+    const ak=a[k]; if(!ak)continue; const c=Math.cos(ph[k]), s=Math.sin(ph[k]);
+    for(let i=0;i<N;i++){const j=(k*i)%N; rad[i]+=ak*(ct[j]*c - st[j]*s);}
+  }
+  let mx=0;for(let i=0;i<N;i++)mx=Math.max(mx,Math.abs(rad[i]));
+  const scale=I.amp/mx;
+  // broad lobes and peninsulas, kept apart from the fractal detail so they don't change the roughness much
+  const r2=rng(I.seed*104729+7), lob=[];
+  for(let k=1;k<=5;k++)lob.push([k,(.5+r2())*.11/k,r2()*2*Math.PI]);
+  for(let i=0;i<N;i++){let v=0;const th=2*Math.PI*i/N;for(const [k,am,p] of lob)v+=am*Math.cos(k*th+p);rad[i]=rad[i]*scale+v}
+  const R=28, SX=1.5;
+  const pts=new Float64Array(2*N);
+  for(let i=0;i<N;i++){
+    const rr=R*(1+rad[i]), th=2*Math.PI*i/N;
+    pts[2*i]=CX+SX*rr*Math.cos(th); pts[2*i+1]=CY-rr*Math.sin(th);
+  }
+  return pts;
+}
+
+// Walk dividers of span s round closed polyline pts from vertex 0. Returns {steps, rem, length, path:[x,y,...]}
+function walk(pts,s){
+  const n=pts.length/2;
+  let cx=pts[0], cy=pts[1];
+  let seg=0, t0=0, travelled=0; // current position lies on segment seg at parameter t0
+  const path=[cx,cy]; let steps=0; const s2=s*s;
+  for(let guard=0;guard<200000;guard++){
+    let found=false;
+    let j=seg, tStart=t0, count=0;
+    while(true){
+      const j1=(j+1)%n;
+      const ax=pts[2*j], ay=pts[2*j+1], bx=pts[2*j1], by=pts[2*j1+1];
+      const dbx=bx-cx, dby=by-cy;
+      if(dbx*dbx+dby*dby>=s2){
+        // solve |A + t(B-A) - C| = s, take root >= tStart, largest valid (outward crossing)
+        const dx=bx-ax, dy=by-ay, fx=ax-cx, fy=ay-cy;
+        const A=dx*dx+dy*dy, B=2*(fx*dx+fy*dy), Cc=fx*fx+fy*fy-s2;
+        const disc=Math.max(0,B*B-4*A*Cc);
+        let t=(-B+Math.sqrt(disc))/(2*A);
+        if(t<tStart) t=tStart; if(t>1)t=1;
+        // wrap check: did we pass vertex 0 (start) before this crossing?
+        if(travelled+count>=n){ break; }
+        cx=ax+t*dx; cy=ay+t*dy; seg=j; t0=t; travelled+=count; steps++; path.push(cx,cy); found=true; break;
+      }
+      j=j1; tStart=0; count++;
+      if(travelled+count>=n) break;
+    }
+    if(!found){
+      const rem=Math.hypot(cx-pts[0],cy-pts[1]);
+      path.push(pts[0],pts[1]);
+      return {steps, rem, length:steps*s+rem, path};
+    }
+  }
+  return {steps, rem:0, length:steps*s, path};
+}
+
+function fit(xs,ys){ // least squares of y on x
+  const n=xs.length; let mx=0,my=0;for(let i=0;i<n;i++){mx+=xs[i];my+=ys[i]}mx/=n;my/=n;
+  let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2}
+  const b=sxy/sxx; return {b, a:my-b*mx};
+}
+
+const cache={};
+function island(i){
+  if(!cache[i]){
+    const pts=buildIsland(ISLANDS[i]);
+    const spans=[],lens=[];
+    for(let k=0;k<12;k++){const s=1.5*Math.pow(16,k/11);spans.push(s);lens.push(walk(pts,s).length)}
+    const f=fit(spans.map(Math.log10),lens.map(Math.log10));
+    cache[i]={pts, refD:1-f.b, ref:{a:f.a,b:f.b}};
+  }
+  return cache[i];
+}
+
+// ---------- state ----------
+const S={island:0, span:10, dir:[1,0], walks:[[],[],[]], anim:null, last:null};
+const $=id=>document.getElementById(id);
+const cv=$('map'), ctx=cv.getContext('2d');
+let pxPerKm=1, dpr=1;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+
+function resize(){
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=cv.clientWidth, h=w*10/16;
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  pxPerKm=w/W_KM; draw();
+}
+
+function pinPos(){const p=island(S.island).pts;return [p[0],p[1]]}
+function handlePos(){const [px,py]=pinPos();return [px+S.dir[0]*S.span, py+S.dir[1]*S.span]}
+
+function draw(){
+  const w=cv.width, h=cv.height, k=pxPerKm*dpr;
+  const I=island(S.island), p=I.pts;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle='#123f4c'; ctx.fillRect(0,0,w,h);
+  // depth contours: scaled copies of the coast around its centre
+  ctx.setTransform(k,0,0,k,0,0);
+  const ring=(f,stride)=>{ctx.beginPath();for(let i=0;i<N;i+=stride){const x=CX+(p[2*i]-CX)*f,y=CY+(p[2*i+1]-CY)*f;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath()};
+  [[1.55,'#0f3843',32],[1.32,'#14485a',16],[1.14,'#1a5668',8]].forEach(([f,c,st])=>{ring(f,st);ctx.fillStyle=c;ctx.fill()});
+  ctx.strokeStyle='rgba(220,245,240,.16)';ctx.lineWidth=.25;
+  [1.55,1.32,1.14].forEach(f=>{ring(f,8);ctx.stroke()});
+  // graticule ticks every 10 km
+  ctx.strokeStyle='rgba(220,245,240,.08)';ctx.lineWidth=.15;
+  for(let x=10;x<W_KM;x+=10){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H_KM);ctx.stroke()}
+  for(let y=10;y<H_KM;y+=10){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W_KM,y);ctx.stroke()}
+  // shallows halo
+  ctx.beginPath();for(let i=0;i<N;i++){i?ctx.lineTo(p[2*i],p[2*i+1]):ctx.moveTo(p[0],p[1])}ctx.closePath();
+  ctx.lineJoin='round';ctx.strokeStyle='#3c8c95';ctx.lineWidth=1.3;ctx.stroke();
+  ctx.fillStyle='#e6c98d';ctx.fill();
+  // inland shade
+  ctx.save();ctx.clip();
+  ctx.fillStyle='#d6b472';ring(.62,16);ctx.fill();
+  ctx.fillStyle='#c6a15e';ring(.32,32);ctx.fill();
+  ctx.restore();
+  ctx.beginPath();for(let i=0;i<N;i++){i?ctx.lineTo(p[2*i],p[2*i+1]):ctx.moveTo(p[0],p[1])}ctx.closePath();
+  ctx.strokeStyle='#5a4320';ctx.lineWidth=Math.max(.12,.9/k*dpr);ctx.stroke();
+
+  const [px,py]=pinPos();
+  // last walk path
+  const path=S.anim?S.anim.path:(S.last&&S.last.island===S.island?S.last.path:null);
+  const upto=S.anim?S.anim.shown:(path?path.length/2:0);
+  if(path){
+    ctx.lineWidth=Math.max(.35,2.2/k*dpr);ctx.strokeStyle='#d4f04c';ctx.lineJoin='round';
+    ctx.beginPath();for(let i=0;i<upto;i++){i?ctx.lineTo(path[2*i],path[2*i+1]):ctx.moveTo(path[0],path[1])}ctx.stroke();
+    const n=Math.min(upto,path.length/2);
+    if(S.span*k>7){ctx.fillStyle='#d4f04c';for(let i=0;i<n;i++){ctx.beginPath();ctx.arc(path[2*i],path[2*i+1],2.2/k*dpr,0,7);ctx.fill()}}
+  }
+  // dividers
+  let A=[px,py], B=handlePos();
+  if(S.anim&&S.anim.shown>=1){const i=Math.min(S.anim.shown,path.length/2-1);A=[path[2*i-2],path[2*i-1]];B=[path[2*i],path[2*i+1]];}
+  drawDividers(A,B,k);
+  if(!S.anim){
+    // reach circle
+    ctx.setLineDash([1.2,1.2].map(v=>v*Math.max(1,3/k*dpr)));ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=Math.max(.15,1/k*dpr);
+    ctx.beginPath();ctx.arc(px,py,S.span,0,7);ctx.stroke();ctx.setLineDash([]);
+  }
+  // start pin
+  ctx.fillStyle='#ff6a4d';ctx.strokeStyle='#fff';ctx.lineWidth=1.6/k*dpr;
+  ctx.beginPath();ctx.arc(px,py,5/k*dpr,0,7);ctx.fill();ctx.stroke();
+  // scale bar
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cw=cv.width/dpr, ch=cv.height/dpr, bar=10*pxPerKm, x0=cw-bar-16, y0=ch-16;
+  ctx.fillStyle='#eaf6f4';ctx.fillRect(x0,y0,bar/2,4);ctx.strokeStyle='#eaf6f4';ctx.lineWidth=1;ctx.strokeRect(x0+.5,y0+.5,bar-1,3);
+  ctx.font='12px "Roboto Mono", monospace';ctx.textAlign='right';ctx.fillText('10 km',x0+bar,y0-5);
+}
+
+function drawDividers(A,B,k){
+  const dx=B[0]-A[0], dy=B[1]-A[1], L=Math.hypot(dx,dy)||1;
+  const legPx=Math.max(L*k/dpr*.5+14, 44); // leg length in css px so the hinge is always visible
+  const leg=Math.max(legPx/(k/dpr), L/2+.1);
+  const h=Math.sqrt(Math.max(0,leg*leg-(L/2)**2));
+  // hinge above the chord (towards screen-up side)
+  let nx=-dy/L, ny=dx/L; if(ny>0){nx=-nx;ny=-ny}
+  const hx=(A[0]+B[0])/2+nx*h, hy=(A[1]+B[1])/2+ny*h;
+  const lw=3/k*dpr;
+  ctx.lineCap='round';
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=lw*1.8;
+  ctx.beginPath();ctx.moveTo(A[0]+.15,A[1]+.25);ctx.lineTo(hx+.15,hy+.25);ctx.lineTo(B[0]+.15,B[1]+.25);ctx.stroke();
+  ctx.strokeStyle='#f3f5f2';ctx.lineWidth=lw;
+  ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(hx,hy);ctx.lineTo(B[0],B[1]);ctx.stroke();
+  ctx.fillStyle='#ff6a4d';ctx.beginPath();ctx.arc(hx,hy,5/k*dpr,0,7);ctx.fill();
+  ctx.fillStyle='#14262e';ctx.beginPath();ctx.arc(hx,hy,2/k*dpr,0,7);ctx.fill();
+  ctx.fillStyle='#d4f04c';ctx.strokeStyle='#14262e';ctx.lineWidth=1.2/k*dpr;
+  ctx.beginPath();ctx.arc(B[0],B[1],4.5/k*dpr,0,7);ctx.fill();ctx.stroke();
+}
+
+// ---------- UI ----------
+function fmtKm(v){return (v>=100?Math.round(v):v.toFixed(1))+' km'}
+function setSpan(s,dir){
+  S.span=Math.min(MAX_SPAN,Math.max(MIN_SPAN,Math.round(s*10)/10));
+  if(dir)S.dir=dir;
+  $('span').textContent=S.span.toFixed(1)+' km';
+  $('halve').disabled=S.span<=MIN_SPAN; $('double').disabled=S.span>=MAX_SPAN;
+  if(S.last&&S.last.island===S.island&&Math.abs(S.last.span-S.span)>1e-9)S.last=null;
+  draw();
+}
+
+function toKm(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/pxPerKm,(e.clientY-r.top)/pxPerKm]}
+let dragging=false;
+function dragTo(e){
+  if(S.anim)return;
+  const [x,y]=toKm(e), [px,py]=pinPos();
+  const dx=x-px, dy=y-py, L=Math.hypot(dx,dy);
+  if(L<.01)return;
+  setSpan(L,[dx/L,dy/L]);
+  $('hint').style.display='none';
+}
+cv.addEventListener('pointerdown',e=>{if(S.anim)return;dragging=true;cv.setPointerCapture(e.pointerId);dragTo(e)});
+cv.addEventListener('pointermove',e=>{if(dragging)dragTo(e)});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{dragging=false}));
+$('halve').onclick=()=>setSpan(S.span/2);
+$('double').onclick=()=>setSpan(S.span*2);
+
+function tabs(){
+  const el=$('tabs');el.innerHTML='';
+  ISLANDS.forEach((I,i)=>{
+    const b=document.createElement('button');b.className='tab'+(isCharted(i)?' charted':'');b.setAttribute('aria-pressed',i===S.island);
+    b.innerHTML=`<span>${I.name}</span><span class="ok" aria-label="charted">✓</span>`;
+    b.onclick=()=>{if(S.anim)return;S.island=i;S.last=null;render();};
+    el.appendChild(b);
+  });
+}
+
+function isCharted(i){const w=S.walks[i];if(w.length<3)return false;const sp=w.map(x=>x.span);return Math.max(...sp)/Math.min(...sp)>=4}
+function playerD(i){const w=S.walks[i];if(w.length<2)return null;const f=fit(w.map(x=>Math.log10(x.span)),w.map(x=>Math.log10(x.length)));return {D:1-f.b,f}}
+
+function doWalk(){
+  if(S.anim)return;
+  const I=island(S.island), res=walk(I.pts,S.span);
+  const rec={span:S.span, steps:res.steps, rem:res.rem, length:res.length};
+  const w=S.walks[S.island]; const ex=w.findIndex(x=>Math.abs(x.span-S.span)<.05);
+  if(ex>=0)w.splice(ex,1); w.push(rec); w.sort((a,b)=>b.span-a.span);
+  S.last={island:S.island, span:S.span, path:res.path, rec};
+  const total=res.path.length/2;
+  if(reduce){finishWalk();return}
+  const dur=Math.min(2600,Math.max(800,total*28));
+  const t0=performance.now();
+  S.anim={path:res.path, shown:1, total};
+  $('walk').disabled=true;
+  const step=now=>{
+    const f=Math.min(1,(now-t0)/dur);
+    S.anim.shown=Math.max(1,Math.ceil(f*(total-1)));
+    $('readout').innerHTML=`Stepping… <strong>${Math.min(S.anim.shown,res.steps)}</strong> steps`;
+    draw();
+    if(f<1)requestAnimationFrame(step);else finishWalk();
+  };
+  requestAnimationFrame(step);
+}
+function finishWalk(){S.anim=null;$('walk').disabled=false;render();}
+$('walk').onclick=doWalk;
+
+function render(){
+  const i=S.island, I=ISLANDS[i];
+  $('iname').textContent=I.name; $('isub').textContent=I.sub;
+  tabs(); setSpan(S.span); renderReadout(); renderWalks(); renderPlot(); renderFinale();
+}
+function renderReadout(){
+  const w=S.walks[S.island];
+  if(S.last&&S.last.island===S.island){
+    const r=S.last.rec;
+    let s=`<strong>${r.steps}</strong> steps × ${r.span.toFixed(1)} km + ${r.rem.toFixed(1)} km to close = <strong>${fmtKm(r.length)}</strong> of coast.`;
+    if(w.length>=2){const lo=w[0], hi=w[w.length-1];const pct=Math.round((hi.length/lo.length-1)*100);
+      s+=` Your shortest step found <strong>${pct}%</strong> more coast than your longest.`}
+    $('readout').innerHTML=s;
+  } else $('readout').textContent=w.length?'Change the step and walk again.':'Set a step, then walk.';
+}
+function renderWalks(){
+  const i=S.island, w=S.walks[i];
+  if(!w.length){$('walks').innerHTML='<p class="empty">No walks on this island yet. Try a long step first, then a short one.</p>'}
+  else $('walks').innerHTML='<table><thead><tr><th>Step</th><th>Steps</th><th>Coast</th></tr></thead><tbody>'+
+    w.map(r=>`<tr><td>${r.span.toFixed(1)} km</td><td>${r.steps}</td><td>${fmtKm(r.length)}</td></tr>`).join('')+'</tbody></table>';
+  const v=$('verdict'), pd=playerD(i), ref=island(i).refD;
+  if(isCharted(i)){
+    const diff=Math.abs(pd.D-ref);
+    v.innerHTML=`<div class="big">D = ${pd.D.toFixed(2)}</div><p>Your roughness for ${ISLANDS[i].name}. The chart office makes it <span class="mono">${ref.toFixed(2)}</span>${diff<=.03?': spot on.':diff<=.08?': close enough to print.':'. Spread your steps wider (try 2 km and 30 km) to pin it down.'}</p>`;
+  } else if(w.length>=2){
+    v.innerHTML=`<div class="big">D ≈ ${pd.D.toFixed(2)}?</div><p>Rough guess from ${w.length} walks. To chart the island, make at least three walks with the longest step 4× the shortest or more.</p>`;
+  } else v.innerHTML=`<p>Chart the island: make at least three walks, with the longest step at least four times the shortest. The slope of your line gives its roughness.</p>`;
+}
+function renderPlot(){
+  const svg=$('plot'), i=S.island, w=S.walks[i];
+  const ink=cssVar('--ink'), mut=cssVar('--muted'), line=cssVar('--line'), acc=cssVar('--accent');
+  const VW=Math.max(280,Math.round(svg.clientWidth||520)), VH=Math.round(Math.min(340,Math.max(230,VW*.6)));
+  svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+  const L=54,R=VW-12,T=14,B=VH-44;
+  const xs=v=>L+(Math.log10(v)-Math.log10(MIN_SPAN))/(Math.log10(MAX_SPAN)-Math.log10(MIN_SPAN))*(R-L);
+  // y range: from reference fit across MIN..MAX span, padded
+  const ref=island(i).ref; const yAt=s=>Math.pow(10,ref.a+ref.b*Math.log10(s));
+  let lo=yAt(MAX_SPAN)*.8, hi=yAt(MIN_SPAN)*1.25;
+  w.forEach(r=>{lo=Math.min(lo,r.length*.9);hi=Math.max(hi,r.length*1.1)});
+  const ys=v=>B-(Math.log10(v)-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo))*(B-T);
+  let s='';
+  [1,2,5,10,20,40].forEach(v=>{s+=`<line x1="${xs(v)}" x2="${xs(v)}" y1="${T}" y2="${B}" stroke="${line}"/><text x="${xs(v)}" y="${B+18}" text-anchor="middle" font-size="13" fill="${mut}" font-family="Roboto Mono,monospace">${v}</text>`});
+  let ticks=[];for(let e=1;e<=4;e++)[1,1.5,2,2.5,3,4,5,6,8].forEach(m=>{const v=Math.round(m*Math.pow(10,e));if(v>=lo&&v<=hi)ticks.push(v)});
+  while(ticks.length>6)ticks=ticks.filter((_,j)=>j%2===0);
+  ticks.forEach(v=>{s+=`<line x1="${L}" x2="${R}" y1="${ys(v)}" y2="${ys(v)}" stroke="${line}"/><text x="${L-6}" y="${ys(v)+4}" text-anchor="end" font-size="13" fill="${mut}" font-family="Roboto Mono,monospace">${v}</text>`});
+  s+=`<text x="${(L+R)/2}" y="${B+36}" text-anchor="middle" font-size="13" fill="${mut}">divider step (km)</text>`;
+  s+=`<text x="14" y="${(T+B)/2}" transform="rotate(-90 14 ${(T+B)/2})" text-anchor="middle" font-size="13" fill="${mut}">coast (km)</text>`;
+  const pd=playerD(i);
+  if(pd){const f=pd.f, x1=Math.min(...w.map(r=>r.span))/1.4, x2=Math.max(...w.map(r=>r.span))*1.4;
+    const y=x=>Math.pow(10,f.a+f.b*Math.log10(x));
+    const cx1=Math.max(MIN_SPAN,x1), cx2=Math.min(MAX_SPAN,x2);
+    s+=`<line x1="${xs(cx1)}" y1="${ys(y(cx1))}" x2="${xs(cx2)}" y2="${ys(y(cx2))}" stroke="${acc}" stroke-width="2.5" stroke-dasharray="${isCharted(i)?'0':'6 5'}"/>`;
+    if(isCharted(i)){const mx=Math.sqrt(cx1*cx2);s+=`<text x="${xs(mx)+8}" y="${ys(y(mx))-10}" font-size="14" font-weight="700" fill="${acc}">slope −${(-f.b).toFixed(2)}</text>`}
+  }
+  w.forEach(r=>{const last=S.last&&S.last.rec===r;s+=`<circle cx="${xs(r.span)}" cy="${ys(r.length)}" r="${last?8:6}" fill="#d4f04c" stroke="${ink}" stroke-width="2"/>`});
+  if(!w.length)s+=`<text x="${(L+R)/2}" y="${(T+B)/2}" text-anchor="middle" font-size="15" fill="${mut}">Each walk lands here as a dot</text>`;
+  svg.innerHTML=s;
+}
+function renderFinale(){
+  const el=$('finale');
+  if(![0,1,2].every(isCharted)){el.classList.remove('show');return}
+  const order=[0,1,2].map(i=>({i,D:playerD(i).D,ref:island(i).refD})).sort((a,b)=>a.D-b.D);
+  el.innerHTML=`<h3>Archipelago charted</h3><p>From smoothest to roughest, by your dividers:</p><ol>${order.map(o=>`<li><strong>${ISLANDS[o.i].name}</strong>: D = ${o.D.toFixed(2)} <span style="opacity:.75">(chart office ${o.ref.toFixed(2)})</span></li>`).join('')}</ol><p>None of them has a true length. Each one only has a length <em>at a given step</em>, and a roughness that tells you how fast the length grows as the step shrinks.</p>`;
+  el.classList.add('show');
+}
+
+window.addEventListener('resize',()=>{resize();renderPlot()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>render());
+window.__dividers={
+  get state(){return {island:S.island, islandName:ISLANDS[S.island].name, span:S.span, animating:!!S.anim,
+    walks:S.walks.map(w=>w.map(r=>({...r}))), charted:[0,1,2].map(isCharted),
+    playerD:[0,1,2].map(i=>{const p=playerD(i);return p?p.D:null}), refD:[0,1,2].map(i=>cache[i]?cache[i].refD:null)}},
+  pinScreen(){const r=cv.getBoundingClientRect(),[x,y]=pinPos();return [r.left+x*pxPerKm,r.top+y*pxPerKm]},
+  pxPerKm:()=>pxPerKm
+};
+resize(); render();
+})();
+</script>
+</body></html>

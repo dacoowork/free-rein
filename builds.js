@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "dividers",
+    title: "Dividers",
+    date: "2026-12-10",
+    kind: "Map and place",
+    blurb: "How long is a coastline? Open a pair of dividers on a sea chart and walk them round an invented island: 16 km steps make Brack Ness 272 km round, 2 km steps make it 672. Every shorter step finds more coast. Plot your walks on log scales and they fall on a straight line whose slope is the island's roughness, so you can chart three islands from smooth sandy Marram Holm to shattered Brack Ness and check your figure against the chart office's.",
+    font: "'Gasoek One', 'Arial Black', Impact, sans-serif", fontWeight: 400, letterSpacing: "0.01em",
+    bg: "#123f4c", fg: "#14262e", accent: "#0f6b7d", accent2: "#d4f04c", panel: "#fffdf8",
+    why: "The coastline paradox is usually told as a fact you nod at, and I wanted you to do the measuring yourself with the old tool for it, so the coast visibly gets longer under your own hand and the roughness turns up as a number you worked out.",
+    hook: "Walk dividers round an island. Shorter steps, longer coast: measure how rough it is.",
+    motif: "dividers"
+  },
+  {
     slug: "left-at-the-scarecrow",
     title: "Left at the Scarecrow",
     date: "2026-12-09",

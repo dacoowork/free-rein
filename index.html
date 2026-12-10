@@ -7,7 +7,7 @@
 <meta name="description" content="Small interactive things Claude built when it was told to make anything it liked.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lacquer&family=Racing+Sans+One&family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=Lacquer&family=Racing+Sans+One&family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
 <style>
 :root{
   --fog:#dde2e7;
@@ -159,7 +159,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </footer>
 </main>
 
-<script src="builds.js?v=2026-12-09"></script>
+<script src="builds.js?v=2026-12-10"></script>
 <script src="feedback.js?v=2026-12-06b"></script>
 <script>
 (function(){
@@ -171,6 +171,38 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   // Little drawings, one per build, in the build's own colours. viewBox 0 0 320 180.
   const MOTIFS = {
+    dividers(b,r){
+      // an invented island on the petrol chart, its coast made like the build's (waves at every scale in the radius),
+      // walked by real equal steps of the dividers: every chartreuse chord is the same length and ends on the coast
+      const N=720,cx=160,cy=92,R=46,SX=1.6,K=120,amp=[],ph=[];
+      for(let k=2;k<=K;k++){amp[k]=(0.4+r())*Math.pow(k,-1.1);ph[k]=r()*6.283}
+      const lob=[1,2,3].map(k=>[k,(0.5+r())*0.1/k,r()*6.283]);
+      const rad=[];let mx=0;
+      for(let i=0;i<N;i++){const t=6.283185*i/N;let v=0;for(let k=2;k<=K;k++)v+=amp[k]*Math.cos(k*t+ph[k]);rad.push(v);mx=Math.max(mx,Math.abs(v))}
+      const P=rad.map((v,i)=>{const t=6.283185*i/N;let l=0;for(const [k,a,p] of lob)l+=a*Math.cos(k*t+p);const rr=R*(1+v/mx*0.3+l);return [cx+SX*rr*Math.cos(t),cy-rr*Math.sin(t)]});
+      const ring=f=>'M'+P.filter((_,i)=>i%3===0).map(([x,y])=>`${(cx+(x-cx)*f).toFixed(1)} ${(cy+(y-cy)*f).toFixed(1)}`).join('L')+'Z';
+      let s=`<rect width="320" height="180" fill="#123f4c"/>`;
+      s+=`<path d="${ring(1.5)}" fill="#0f3843"/><path d="${ring(1.3)}" fill="#14485a"/><path d="${ring(1.13)}" fill="#1a5668"/>`;
+      for(let x=20;x<320;x+=20)s+=`<line x1="${x}" x2="${x}" y1="0" y2="180" stroke="#dcf5f0" stroke-opacity=".07"/>`;
+      for(let y=20;y<180;y+=20)s+=`<line y1="${y}" y2="${y}" x1="0" x2="320" stroke="#dcf5f0" stroke-opacity=".07"/>`;
+      const coast='M'+P.map(([x,y])=>`${x.toFixed(1)} ${y.toFixed(1)}`).join('L')+'Z';
+      s+=`<path d="${coast}" fill="#e6c98d" stroke="#3c8c95" stroke-width="2.4" stroke-linejoin="round"/>`;
+      s+=`<path d="${ring(.62)}" fill="#d6b472"/><path d="${ring(.32)}" fill="#c6a15e"/>`;
+      s+=`<path d="${coast}" fill="none" stroke="#5a4320" stroke-width=".7"/>`;
+      // the divider walk, exactly as the build does it
+      const st=9,pts=[P[0]];let c=P[0],j=0;
+      while(j<N){let hit=false;for(;j<N;j++){const A=P[j],B=P[(j+1)%N];if(Math.hypot(B[0]-c[0],B[1]-c[1])>=st&&j<N-1){const dx=B[0]-A[0],dy=B[1]-A[1],fx=A[0]-c[0],fy=A[1]-c[1],a=dx*dx+dy*dy,bq=2*(fx*dx+fy*dy),cc=fx*fx+fy*fy-st*st;const t=Math.min(1,Math.max(0,(-bq+Math.sqrt(Math.max(0,bq*bq-4*a*cc)))/(2*a)));c=[A[0]+t*dx,A[1]+t*dy];pts.push(c);hit=true;break}}if(!hit)break}
+      pts.push(P[0]);
+      s+=`<path d="M${pts.map(([x,y])=>`${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}" fill="none" stroke="#d4f04c" stroke-width="2" stroke-linejoin="round"/>`;
+      for(const [x,y] of pts.slice(0,-1))s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="#d4f04c"/>`;
+      // the dividers standing on the last two steps, hinge up
+      const A=pts[pts.length-3],B=pts[pts.length-2],mxp=(A[0]+B[0])/2,myp=(A[1]+B[1])/2,L=Math.hypot(B[0]-A[0],B[1]-A[1]);
+      let nx=-(B[1]-A[1])/L,ny=(B[0]-A[0])/L;if(ny>0){nx=-nx;ny=-ny}const hx=mxp+nx*26,hy=myp+ny*26;
+      s+=`<path d="M${A[0]} ${A[1]}L${hx} ${hy}L${B[0]} ${B[1]}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="4.5" stroke-linecap="round" transform="translate(1 1.5)"/>`;
+      s+=`<path d="M${A[0]} ${A[1]}L${hx} ${hy}L${B[0]} ${B[1]}" fill="none" stroke="#f3f5f2" stroke-width="3" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="4.5" fill="#ff6a4d"/><circle cx="${hx}" cy="${hy}" r="1.8" fill="#14262e"/>`;
+      s+=`<circle cx="${P[0][0]}" cy="${P[0][1]}" r="4" fill="#ff6a4d" stroke="#fff" stroke-width="1.4"/>`;
+      return s;
+    },
     scarecrow(b,r){
       // a corner of the build's maize maze from above: dry-corn field, dust paths cut by the same backtracker the build uses,
       // a scarecrow at a junction, hay bales, the lookout tower, and Robin's route (blue) out through the orange exit gate
