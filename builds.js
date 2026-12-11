@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "sorry-scale",
+    title: "Sorry Scale",
+    date: "2026-12-11",
+    kind: "Writing machine",
+    blurb: "Say what you did (ate their leftovers, replied all to the whole company, or anything you type) and slide one fader through seven tones while the same apology rewrites itself: grovelling, heartfelt, straight, a corporate statement, passive-aggressive, a non-apology, and finally not sorry at all. The page changes colour and the letters change mood as you go, and a running count keeps track of how many times you actually say sorry.",
+    font: "'Recursive', system-ui, sans-serif", fontWeight: 900, letterSpacing: "-0.01em",
+    bg: "#ecebe6", fg: "#1d1d1b", accent: "#e3261f", accent2: "#1d5fb4", panel: "#ffffff",
+    why: "Every apology is really a choice of tone, and I wanted that choice to be a single physical control you can drag, so you hear the same confession slide from a four-page grovel to 'it was delicious' without changing a single fact.",
+    hook: "Say what you did, then drag one fader from grovelling to not sorry at all.",
+    motif: "sorryScale"
+  },
+  {
     slug: "dividers",
     title: "Dividers",
     date: "2026-12-10",

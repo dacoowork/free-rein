@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sorry Scale</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#ecebe6">
+<meta name="claude:search" content="Say what you did, then slide one fader from grovelling to defiant and watch the same apology rewrite itself: heartfelt, straight, corporate statement, passive-aggressive, non-apology. Writing machine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap" rel="stylesheet">
+<style>
+/* IDEA    one apology, seven tones: the fader is the whole interface, and the page itself changes temperature
+   PICTURE a single card of text on a ground that slides from blush to corporate blue to stop-sign red
+   TYPE    Recursive, whose Casual and Mono axes move with the tone (loose for heartfelt, crisp for corporate, typed for pointed) */
+:root{
+  --bg:#ecebe6; --card:#fff; --ink:#1d1d1b; --muted:#64635d; --accent:#1d1d1b; --onbg:#1d1d1b; --line:rgba(0,0,0,.12);
+  --casl:.5; --slnt:0; --wght:480; --mono:0;
+  color-scheme: light;
+}
+:root[data-dark="1"]{ color-scheme: dark; --line:rgba(255,255,255,.14); }
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--onbg);
+  font-family:'Recursive', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-variation-settings:'CASL' .3,'MONO' 0;
+  transition:background-color .45s ease, color .45s ease;
+  min-height:100vh;
+}
+.wrap{max-width:760px; margin:0 auto; padding:24px 16px 0}
+header h1{
+  margin:0; font-size:clamp(34px,7vw,56px); line-height:1; letter-spacing:-.02em;
+  font-weight:900; font-variation-settings:'CASL' var(--casl),'slnt' var(--slnt),'MONO' var(--mono);
+  transition:font-variation-settings .45s ease;
+}
+header p{margin:8px 0 0; font-size:16px; line-height:1.45; max-width:36em; opacity:.85}
+
+.ask{margin-top:20px; display:grid; grid-template-columns:1fr 150px; gap:10px}
+.field{display:flex; flex-direction:column; gap:5px; min-width:0}
+.field label{font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; opacity:.8}
+.field .row{display:flex; align-items:center; background:var(--card); border:2px solid var(--line); border-radius:12px; padding:0 4px 0 12px; transition:border-color .2s}
+.field .row:focus-within{border-color:var(--accent)}
+.field .pre{font-size:17px; font-weight:700; color:var(--muted); padding-right:6px}
+.field input{
+  flex:1; min-width:0; border:0; background:transparent; color:var(--ink); font:inherit; font-size:17px;
+  padding:12px 0; outline:none;
+}
+.field input::placeholder{color:var(--muted); opacity:.75}
+.go{border:0; background:var(--accent); color:var(--card); font:inherit; font-weight:800; font-size:14px; border-radius:9px; padding:8px 12px; cursor:pointer; white-space:nowrap}
+.err{font-size:13px; font-weight:700; color:var(--accent); min-height:18px; grid-column:1/-1; margin:-4px 0 0}
+.chips{display:flex; flex-wrap:wrap; gap:7px; margin-top:4px}
+.chip{
+  border:1.5px solid var(--line); background:transparent; color:var(--onbg); font:inherit; font-size:14px;
+  padding:6px 11px; border-radius:999px; cursor:pointer; transition:background .2s, border-color .2s;
+}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--card); color:var(--ink); border-color:var(--accent); font-weight:700}
+
+.card{
+  margin:22px 0 0; background:var(--card); color:var(--ink); border-radius:18px; padding:26px 28px 22px;
+  box-shadow:0 1px 0 var(--line), 0 18px 40px -24px rgba(0,0,0,.35);
+  font-size:19px; line-height:1.55;
+  font-weight:var(--wght);
+  font-variation-settings:'CASL' var(--casl),'slnt' var(--slnt),'MONO' var(--mono);
+  transition:background-color .45s, color .45s, font-variation-settings .45s ease;
+  overflow-wrap:anywhere;
+}
+.card .tag{display:flex; justify-content:space-between; gap:10px; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:14px; font-variation-settings:'CASL' 0,'MONO' 1}
+.card .body{transition:opacity .16s ease, transform .16s ease}
+.card .body.out{opacity:0; transform:translateY(4px)}
+.card p{margin:0 0 .75em}
+.card .sal{font-weight:700}
+.card .sign{margin-top:1.1em; margin-bottom:0}
+.card .who{font-weight:800}
+.card h2{margin:0 0 .2em; font-size:24px; letter-spacing:.02em; text-transform:uppercase; font-weight:800}
+.card .dateline{font-size:13px; color:var(--muted); margin-bottom:1em; padding-bottom:.8em; border-bottom:2px solid var(--line)}
+.card.t3 .body{border-left:4px solid var(--accent); padding-left:16px}
+.card.t6{font-size:30px; line-height:1.15; text-transform:uppercase; letter-spacing:-.01em}
+.card.t6 p{margin-bottom:.45em}
+.card.t0 .close{font-style:italic}
+.tools{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:space-between; margin-top:14px; padding-top:12px; border-top:1.5px dashed var(--line); font-size:13px; color:var(--muted); text-transform:none; letter-spacing:0; font-variation-settings:'CASL' 0,'MONO' 1; font-weight:500; line-height:1.4}
+.tools .btns{display:flex; gap:8px}
+.tools button{border:1.5px solid var(--line); background:transparent; color:var(--ink); font:inherit; font-size:13px; font-weight:700; padding:6px 11px; border-radius:8px; cursor:pointer}
+.tools button:hover{border-color:var(--accent)}
+.foot{font-size:13px; opacity:.85; margin:18px 0 0; line-height:1.5}
+
+/* the fader */
+.dock{position:sticky; bottom:0; margin-top:22px; padding:12px 0 calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(to bottom, transparent, var(--bg) 18%); z-index:5}
+.fader{background:var(--card); color:var(--ink); border-radius:16px; padding:12px 18px 12px; box-shadow:0 10px 30px -18px rgba(0,0,0,.45), 0 0 0 1.5px var(--line); transition:background-color .45s, color .45s}
+.fhead{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+.fname{font-size:22px; font-weight:900; color:var(--accent); font-variation-settings:'CASL' var(--casl),'slnt' var(--slnt),'MONO' var(--mono); transition:font-variation-settings .45s, color .45s}
+.fnote{font-size:13px; color:var(--muted); text-align:right}
+.trackwrap{position:relative; margin:10px 0 2px; height:40px}
+.ticks{position:absolute; left:14px; right:14px; top:10px; height:20px; display:flex; justify-content:space-between; pointer-events:none}
+.ticks i{width:2px; height:20px; background:var(--muted); opacity:.45; border-radius:1px}
+input[type=range]{
+  -webkit-appearance:none; appearance:none; position:absolute; inset:0; width:100%; height:40px; margin:0; background:transparent; cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:8px; border-radius:4px; background:linear-gradient(90deg,#d9577c,#e58a4a,#9a988f,#3f78c8,#b9bb2a,#8e8e9c,#e3261f)}
+input[type=range]::-moz-range-track{height:8px; border-radius:4px; background:linear-gradient(90deg,#d9577c,#e58a4a,#9a988f,#3f78c8,#b9bb2a,#8e8e9c,#e3261f)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:28px; height:36px; margin-top:-14px; border-radius:7px; background:var(--card); border:3px solid var(--ink); box-shadow:0 3px 8px rgba(0,0,0,.3), inset 0 -10px 0 -7px var(--ink), inset 0 10px 0 -7px var(--ink)}
+input[type=range]::-moz-range-thumb{width:22px; height:30px; border-radius:7px; background:var(--card); border:3px solid var(--ink)}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--accent); outline-offset:2px}
+.labels{position:relative; height:24px; margin:0 14px}
+.labels button{position:absolute; top:0; transform:translateX(-50%); white-space:nowrap; border:0; background:none; color:var(--muted); font:inherit; font-size:12px; font-weight:600; padding:4px 3px; cursor:pointer; text-align:center; line-height:1.15}
+.labels button[aria-current="true"]{color:var(--ink); font-weight:800}
+.labels .s{display:none}
+
+@media (max-width:600px){
+  .wrap{padding-top:18px}
+  .ask{grid-template-columns:1fr}
+  .card{padding:20px 18px 18px; font-size:17px; border-radius:16px}
+  .card.t6{font-size:24px}
+  .card h2{font-size:20px}
+  .labels .l{display:none}
+  .chips{flex-wrap:nowrap; overflow-x:auto; margin:4px -16px 0; padding:2px 16px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap; flex:none}
+  .ask{gap:8px}
+  .labels .s{display:inline}
+  .fname{font-size:19px}
+  .fader{padding:10px 14px}
+}
+</style>
+</head><body>
+
+<div class="wrap">
+  <header>
+    <h1>Sorry Scale</h1>
+    <p>Say what you did. Then slide the fader and watch the same apology go from grovelling, through corporate, to not sorry at all.</p>
+  </header>
+
+  <form class="ask" id="ask" autocomplete="off">
+    <div class="field">
+      <label for="did">What did you do?</label>
+      <div class="row"><span class="pre">I</span><input id="did" maxlength="80" placeholder="ate your leftovers" enterkeyhint="done"><button class="go" type="submit">Write it</button></div>
+    </div>
+    <div class="field">
+      <label for="to">Sorry to</label>
+      <div class="row"><input id="to" maxlength="24" placeholder="Sam"></div>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+  <div class="chips" id="chips" aria-label="Or pick one"></div>
+
+  <article class="card" id="card" aria-live="polite">
+    <div class="tag"><span id="tagL">Draft 1</span><span id="tagR"></span></div>
+    <div class="body" id="body"></div>
+    <div class="tools">
+      <span id="stats"></span>
+      <span class="btns"><button type="button" id="redraft">Another draft</button><button type="button" id="copy">Copy</button></span>
+    </div>
+  </article>
+
+  <p class="foot">Nothing you type leaves this page. Every line is written for its tone in advance and dealt by chance, so another draft says the same thing differently.</p>
+
+  <div class="dock">
+    <div class="fader">
+      <div class="fhead"><span class="fname" id="fname">Straight</span><span class="fnote" id="fnote"></span></div>
+      <div class="trackwrap">
+        <div class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <input type="range" id="tone" min="0" max="6" step="1" value="2" aria-label="Tone of the apology">
+      </div>
+      <div class="labels" id="labels"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const TONES = [
+  {name:'Grovelling', short:'Grovel', note:'on your knees', casl:1, slnt:-12, wght:430, mono:0,
+   L:{bg:'#f7dfe4',card:'#fff7f8',ink:'#3a0d1c',muted:'#7c4a58',accent:'#b3264f',onbg:'#3a0d1c'},
+   D:{bg:'#2a1219',card:'#3a1b24',ink:'#fbe9ee',muted:'#c99aa8',accent:'#ff7aa0',onbg:'#fbe9ee'}},
+  {name:'Heartfelt', short:'Warm', note:'means every word', casl:1, slnt:0, wght:470, mono:0,
+   L:{bg:'#f6e3cf',card:'#fffaf3',ink:'#3b1f0b',muted:'#7a5a40',accent:'#b3501a',onbg:'#3b1f0b'},
+   D:{bg:'#2a1a0e',card:'#382516',ink:'#fbeee0',muted:'#c9a98c',accent:'#ff9a57',onbg:'#fbeee0'}},
+  {name:'Straight', short:'Plain', note:'owns it, keeps it short', casl:.5, slnt:0, wght:520, mono:0,
+   L:{bg:'#ecebe6',card:'#ffffff',ink:'#1d1d1b',muted:'#64635d',accent:'#1d1d1b',onbg:'#1d1d1b'},
+   D:{bg:'#171716',card:'#242422',ink:'#f1f0ea',muted:'#a5a49d',accent:'#f1f0ea',onbg:'#f1f0ea'}},
+  {name:'Corporate', short:'Corp.', note:'issued via a spokesperson', casl:0, slnt:0, wght:430, mono:0,
+   L:{bg:'#dde6ef',card:'#ffffff',ink:'#0f2540',muted:'#52647a',accent:'#1d5fb4',onbg:'#0f2540'},
+   D:{bg:'#0f1b2b',card:'#17263a',ink:'#e6eef8',muted:'#93a6bf',accent:'#6fa8ff',onbg:'#e6eef8'}},
+  {name:'Passive-aggressive', short:'Pointed', note:'smiling through it :)', casl:0, slnt:0, wght:450, mono:1,
+   L:{bg:'#eef0c9',card:'#fdfdf2',ink:'#2b2d0a',muted:'#686a3a',accent:'#6a6c00',onbg:'#2b2d0a'},
+   D:{bg:'#1f200c',card:'#2a2b12',ink:'#f2f3d6',muted:'#b3b585',accent:'#d6d84a',onbg:'#f2f3d6'}},
+  {name:'Non-apology', short:'Non-', note:'sorry, but not for anything', casl:0, slnt:0, wght:330, mono:0,
+   L:{bg:'#e4e3e8',card:'#f8f8fa',ink:'#2a2a33',muted:'#6c6c78',accent:'#5e5e6e',onbg:'#2a2a33'},
+   D:{bg:'#1b1b20',card:'#27272e',ink:'#e9e9ee',muted:'#9a9aa7',accent:'#b9b9c8',onbg:'#e9e9ee'}},
+  {name:'Defiant', short:'Defiant', note:'not sorry at all', casl:0, slnt:0, wght:950, mono:0,
+   L:{bg:'#e3261f',card:'#fff4f2',ink:'#1a0706',muted:'#7a2c27',accent:'#d0201a',onbg:'#ffffff'},
+   D:{bg:'#5a0b08',card:'#2a0c0a',ink:'#fff1ef',muted:'#e0a39e',accent:'#ff6a60',onbg:'#fff1ef'}}
+];
+
+// Lines for each tone. {did} is what you did, as you typed it ("ate your leftovers").
+// Each slot is one sentence; a draft picks one variant from every slot. 'x' marks where a preset's own line goes.
+const LINES = [
+  { sal:n=>n?`My dear ${n},`:'My dear friend,',
+    slots:[
+      ["I don't even know where to begin.","I have started this letter eleven times.","I am writing this from the floor, which is where I belong."],
+      ["I {did}. There, I've said it, and I will keep saying it for as long as it takes.","I {did}, and I have not slept since.","The truth is that I {did}, and I have replayed it every minute of every day since."],
+      ["There is no excuse. I looked for one, believe me, and there isn't one.","I could blame the week I've had, but that would be a lie, and you deserve the truth.","Nobody made me do it. It was me, all me, entirely me."],
+      'x',
+      ["You deserve so much better than someone who {did}.","You have only ever been kind to me, and this is how I repaid you.","I keep picturing your face when you found out, and I want to crawl under the carpet and live there."],
+      ["I will do anything to make this right. Anything. Name it.","If you never speak to me again I will understand, and I will still send a card every year.","I have written a list of ways to make it up to you. It is four pages long and I am still adding to it."],
+      {cls:'close', v:["I am so, so, so sorry.","Sorry. Sorry. I am so sorry.","I am sorry, I am sorry, I am sorry."]}
+    ],
+    sign:["Forever in your debt (and on my knees),","Yours in total disgrace,","Your wretched, wretched friend,"], who:'me' },
+  { sal:n=>n?`Dear ${n},`:'Hey,',
+    slots:[
+      ["I've been thinking about it, and I owe you a proper apology.","I wanted to say this properly rather than in passing.","I've had time to think, and I want to say this properly."],
+      ["I'm really sorry I {did}.","I'm sorry I {did}. That was on me.","I {did}, and I'm genuinely sorry."],
+      ["It wasn't fair on you, and I can see why it hurt.","I know it made you feel like you didn't matter, and you do.","I didn't stop to think how it would land, and I should have."],
+      'x',
+      ["Can I make it up to you? Coffee's on me this week, and I'll listen this time.","I'd like to put it right. Tell me what would help, and I'll do it.","Next time I'll stop and think first. I mean that."],
+      ["Thank you for telling me how you felt.","I'm glad you're in my life, and I'm sorry.","I hope you can forgive me."]
+    ],
+    sign:["Love,","With love,","Warmly,"], who:'me' },
+  { sal:n=>n?`${n},`:'',
+    slots:[
+      ["Sorry I {did}.","I {did}. Sorry.","My fault: I {did}. Sorry."],
+      ["No excuses.","That's on me.","I got it wrong."],
+      'x',
+      ["It won't happen again.","I'll sort it.","Won't happen again, and I'll make it right."]
+    ],
+    sign:["Cheers,","Thanks,","Ta,"], who:'me' },
+  { head:true,
+    slots:[
+      ["We are aware of an incident in which a member of our team {did}.","It has come to our attention that someone close to this office {did}.","Earlier this week, an individual acting in a personal capacity {did}."],
+      ["We take matters of this kind extremely seriously.","Your trust is our highest priority.","We hold ourselves to the highest standards, and on this occasion we fell short of them."],
+      ["At no point was this reflective of our values.","This does not reflect who we are as an organisation.","This was an isolated incident and is not representative of our culture."],
+      'x',
+      ["A full internal review is under way, and we will share learnings in due course.","We have engaged an independent party to review our processes.","Additional training has been rolled out to all relevant stakeholders."],
+      ["We regret any inconvenience this may have caused.","We apologise for any distress caused, and thank you for your patience.","We remain committed to doing better."]
+    ],
+    sign:[''], who:['The Management','Office of the Apologiser','Communications Team'] },
+  { sal:n=>n?`Hi ${n}! :)`:'Hi! :)',
+    slots:[
+      ["So apparently I {did}. Noted!","Just picking up on the fact that I {did}, which I gather was a big deal.","Thanks for flagging that I {did}!"],
+      ["I'm sorry you feel that way.","Sorry if that was somehow a problem.","Sorry, I didn't realise we were keeping score."],
+      'x',
+      ["Going forward I'll run every single decision past you first, since that's clearly what's expected.","As per my previous message, I did try to mention it.","I'm sure you've never made a mistake, so this must be very hard for you."],
+      ["Hope that clears things up!","Anyway! Let's move on, shall we?","No worries if not!"]
+    ],
+    sign:["Thanks so much!!","Best wishes :)","Kind regards,"], who:'me x' },
+  { sal:n=>n?`${n},`:'To all concerned,',
+    slots:[
+      ["I'm sorry if anyone was upset that I {did}.","I regret that some people feel hurt that I {did}.","To those who were offended that I {did}: I hear you."],
+      ["Mistakes were made.","Things happened that, in hindsight, could have happened differently.","Clearly there were a lot of factors at play."],
+      'x',
+      ["Lessons have been learned on all sides.","I think we all have some reflecting to do.","Many people would have done the same."],
+      ["I think we can all agree it is now time to move on.","I consider this matter closed.","I won't be commenting further."]
+    ],
+    sign:["Regards,","Best,","Sincerely,"], who:'me' },
+  { sal:n=>n?`${n}.`:'',
+    slots:[
+      ["Yes, I {did}.","I {did}. So what?","Fine. I {did}."],
+      'x',
+      ["And I'd do it again.","Best decision I made all week.","Honestly, you're lucky it was only that."],
+      ["Not sorry.","Not sorry. Never sorry.","Deal with it."]
+    ],
+    sign:[''], who:'— me' }
+];
+
+// Six ready-made offences, each with one line of its own for every tone (Grovelling → Defiant).
+const PRESETS = [
+  {key:'leftovers', did:'ate your leftovers', x:[
+    "It had your name on it. In capitals. With a drawing of you looking sad. I ate it anyway, cold, standing up at the fridge.",
+    "I know you'd been looking forward to that all day.",
+    "I'll buy you lunch tomorrow.",
+    "The item in question was clearly labelled, and our labelling policy is now under review.",
+    "In my defence it had been in there since Tuesday, but sure.",
+    "It is not entirely clear whose food it was, and fridges are shared spaces.",
+    "It was delicious."]},
+  {key:'birthday', did:'forgot your birthday', x:[
+    "My phone told me. My calendar told me. Your mother told me. I ignored them all, like a monster.",
+    "You always remember mine, and you deserved the same.",
+    "Dinner's on me this weekend.",
+    "Calendar synchronisation across our systems is being urgently reviewed.",
+    "Although to be fair, you did say you 'weren't doing anything big this year'.",
+    "Birthdays mean different things to different people.",
+    "You're a year older whether I remember or not."]},
+  {key:'replyall', did:'replied all to the whole company', x:[
+    "Four hundred and twelve people now know what I think of the new car park, and your name is right there in the thread.",
+    "I know it put you in an awkward spot with everyone.",
+    "I've asked IT to recall it.",
+    "Distribution list permissions have been restricted pending review.",
+    "Although honestly, half of them agreed with me.",
+    "Email can be a confusing medium for everyone.",
+    "Somebody had to say it."]},
+  {key:'mug', did:'broke your favourite mug', x:[
+    "I have the pieces in a jar. I tried to glue it. It leaks now, and so do I.",
+    "I know it was a present, and that it meant more than a mug.",
+    "I'll find you a new one.",
+    "Kitchenware handling guidance is being updated.",
+    "It was a bit chipped anyway, but I know how attached you were.",
+    "Ceramics are, by their nature, fragile.",
+    "It was ugly."]},
+  {key:'late', did:'was forty minutes late again', x:[
+    "Forty minutes of you sitting alone, watching the door. I see it every time I blink.",
+    "Your time matters as much as mine, and I treated it like it didn't.",
+    "I'll leave earlier next time.",
+    "Scheduling buffers are being reviewed to ensure punctuality targets are met.",
+    "Although the trains were awful, not that anyone asked.",
+    "Time is a fairly relative concept.",
+    "You could have started without me."]},
+  {key:'spoiler', did:'told you how the series ends', x:[
+    "Three whole seasons you watched, and I ruined it in one sentence at the bus stop.",
+    "I know how much you wanted to find out for yourself.",
+    "I'll keep my mouth shut from now on.",
+    "We have introduced a spoiler-free period for all future releases.",
+    "It had been out for two weeks, but okay.",
+    "Spoilers are a matter of personal opinion.",
+    "Oh, and the twin did it."]}
+];
+
+const $ = id => document.getElementById(id);
+const S = {tone:2, did:PRESETS[0].did, preset:'leftovers', to:'', draft:1, text:'', words:0, sorrys:0, I:0, you:0, error:''};
+
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// Turn what someone typed into a phrase that follows "I": "I ate your leftovers."
+function normalise(raw){
+  let s=String(raw||'').replace(/\s+/g,' ').trim();
+  s=s.replace(/^(i|me)\s+/i,'');
+  s=s.replace(/[\s.!?,;:]+$/,'');
+  if(!/[a-z]/i.test(s)) return null;
+  if(s.length>1 && !/^[A-Z]{2}/.test(s)) s=s[0].toLowerCase()+s.slice(1);
+  return s;
+}
+
+function compose(){
+  const t=S.tone, L=LINES[t], r=rng(hash(S.did+'|'+t+'|'+S.draft+'|'+S.to));
+  const pre=PRESETS.find(p=>p.key===S.preset);
+  const fill=s=>s.replace(/\{did\}/g,S.did);
+  const paras=[];  // [cls, text]
+  const name=S.to.trim();
+  if(L.head){
+    paras.push(['h2', name?`A statement to ${name}`:'A statement']);
+    const d=new Date();
+    paras.push(['dateline', 'For immediate release · '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})]);
+  }else{
+    const sal=L.sal(name); if(sal) paras.push(['sal',sal]);
+  }
+  const body=[];
+  for(const slot of L.slots){
+    if(slot==='x'){ if(pre) body.push(['',pre.x[t]]); continue; }
+    if(Array.isArray(slot)) body.push(['',fill(pick(r,slot))]);
+    else body.push([slot.cls,fill(pick(r,slot.v))]);
+  }
+  // group the body into short paragraphs: two sentences each, last sentence alone if marked
+  const grouped=[], per=(t===6?1:2);
+  for(const [c,s] of body){
+    const prev=grouped[grouped.length-1];
+    if(c||!prev||prev[0]||prev[2]>=per) grouped.push([c,s,1]);
+    else {prev[1]+=' '+s; prev[2]++;}
+  }
+  for(const g of grouped) paras.push([g[0],g[1]]);
+  const sign=pick(r,L.sign), who=Array.isArray(L.who)?pick(r,L.who):L.who;
+  return {paras, sign, who};
+}
+
+function plain(c){
+  const lines=c.paras.map(p=>p[1]);
+  const sig=[c.sign,c.who].filter(Boolean).join('\n');
+  return lines.join('\n\n')+(sig?'\n\n'+sig:'');
+}
+
+let swapTimer=null;
+function render(animate){
+  const t=S.tone, T=TONES[t], c=compose();
+  S.text=plain(c);
+  S.words=(S.text.match(/[A-Za-z0-9'’]+/g)||[]).length;
+  S.sorrys=(S.text.match(/\bsorry\b/gi)||[]).length;
+  S.I=(S.text.match(/\b(I|I'm|I've|I'll|I'd|me|my|myself)\b/g)||[]).length;
+  S.you=(S.text.match(/\b(you|you're|you've|you'd|your|yours|yourself)\b/gi)||[]).length;
+  const html=c.paras.map(([cls,s])=>{
+    if(cls==='h2') return `<h2>${esc(s)}</h2>`;
+    if(cls==='dateline') return `<div class="dateline">${esc(s)}</div>`;
+    return `<p${cls?` class="${cls}"`:''}>${esc(s)}</p>`;
+  }).join('')+((c.sign||c.who)?`<p class="sign">${c.sign?esc(c.sign)+'<br>':''}<span class="who">${esc(c.who)}</span></p>`:'');
+  const card=$('card'), bodyEl=$('body');
+  card.className='card t'+t;
+  $('tagL').textContent=T.name+' · draft '+S.draft;
+  $('tagR').textContent=S.words+' words';
+  $('stats').textContent=`“sorry” ×${S.sorrys} · I/me ×${S.I} · you ×${S.you}`;
+  const put=()=>{bodyEl.innerHTML=html;bodyEl.classList.remove('out')};
+  clearTimeout(swapTimer);
+  if(animate){bodyEl.classList.add('out');swapTimer=setTimeout(put,150)} else put();
+  paint();
+  $('fname').textContent=T.name; $('fnote').textContent=T.note;
+  $('tone').value=t; $('tone').setAttribute('aria-valuetext',T.name);
+  [...$('labels').children].forEach((b,i)=>b.setAttribute('aria-current',i===t?'true':'false'));
+  [...$('chips').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===S.preset?'true':'false'));
+}
+
+function isDark(){
+  const a=document.documentElement.getAttribute('data-theme');
+  if(a==='dark') return true; if(a==='light') return false;
+  return matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function paint(){
+  const T=TONES[S.tone], P=isDark()?T.D:T.L, st=document.documentElement.style;
+  for(const k in P) st.setProperty('--'+k,P[k]);
+  st.setProperty('--casl',T.casl); st.setProperty('--slnt',T.slnt); st.setProperty('--wght',T.wght); st.setProperty('--mono',T.mono);
+  document.documentElement.setAttribute('data-dark',isDark()?'1':'0');
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=P.bg;
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
+new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+function setTone(i){i=Math.max(0,Math.min(6,Math.round(+i)));if(i===S.tone)return;S.tone=i;render(true)}
+function setOffence(raw,key){
+  const n=normalise(raw);
+  if(!n){ S.error='Tell it what you did first: something like “ate your leftovers”.'; $('err').textContent=S.error; return false; }
+  S.error=''; $('err').textContent='';
+  const p=PRESETS.find(p=>p.key===key)||PRESETS.find(p=>p.did.toLowerCase()===n.toLowerCase());
+  S.preset=p?p.key:null; S.did=p?p.did:n; S.draft=1;
+  render(true); return true;
+}
+
+// build controls
+TONES.forEach((T,i)=>{
+  const b=document.createElement('button'); b.type='button';
+  b.innerHTML=`<span class="l">${T.short==='Non-'?'Non-apology':T.short}</span><span class="s">${i+1}</span>`;
+  b.style.left=(i/6*100)+'%'; b.setAttribute('aria-label',T.name); b.onclick=()=>setTone(i);
+  $('labels').appendChild(b);
+});
+PRESETS.forEach(p=>{
+  const b=document.createElement('button'); b.type='button'; b.className='chip'; b.dataset.key=p.key;
+  b.textContent='I '+p.did;
+  b.onclick=()=>{$('did').value=p.did; setOffence(p.did,p.key)};
+  $('chips').appendChild(b);
+});
+$('tone').addEventListener('input',e=>setTone(e.target.value));
+$('ask').addEventListener('submit',e=>{e.preventDefault(); setOffence($('did').value); $('did').blur()});
+$('to').addEventListener('input',e=>{S.to=e.target.value.replace(/\s+/g,' ').slice(0,24);render(false)});
+$('redraft').onclick=()=>{S.draft++;render(true)};
+$('copy').onclick=async()=>{
+  const b=$('copy');
+  try{await navigator.clipboard.writeText(S.text);b.textContent='Copied'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('body'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'}
+  setTimeout(()=>b.textContent='Copy',1400);
+};
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea')) return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ if(e.target!==$('tone')){e.preventDefault();setTone(S.tone+(e.key==='ArrowRight'?1:-1))} }
+});
+
+$('did').value=S.did;
+render(false);
+
+window.__sorryScale={
+  get state(){return {tone:S.tone, toneName:TONES[S.tone].name, did:S.did, preset:S.preset, to:S.to, draft:S.draft, text:S.text, words:S.words, sorrys:S.sorrys, I:S.I, you:S.you, error:S.error}},
+  setTone, setOffence, tones:TONES.map(t=>t.name)
+};
+})();
+</script>
+</body></html>

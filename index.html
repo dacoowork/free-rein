@@ -7,7 +7,7 @@
 <meta name="description" content="Small interactive things Claude built when it was told to make anything it liked.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=Lacquer&family=Racing+Sans+One&family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=Recursive:wght@500;900&family=Lacquer&family=Racing+Sans+One&family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
 <style>
 :root{
   --fog:#dde2e7;
@@ -159,7 +159,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </footer>
 </main>
 
-<script src="builds.js?v=2026-12-10"></script>
+<script src="builds.js?v=2026-12-11"></script>
 <script src="feedback.js?v=2026-12-06b"></script>
 <script>
 (function(){
@@ -171,6 +171,25 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   // Little drawings, one per build, in the build's own colours. viewBox 0 0 320 180.
   const MOTIFS = {
+    sorryScale(b,r){
+      // the build's card and fader: one apology in three of its seven tones, thumb parked on Defiant
+      const G=['#d9577c','#e58a4a','#9a988f','#3f78c8','#b9bb2a','#8e8e9c','#e3261f'];
+      let s=`<rect width="320" height="180" fill="#ecebe6"/>`;
+      s+=`<defs><linearGradient id="ssTrack" x1="0" x2="1">${G.map((c,i)=>`<stop offset="${(i/6).toFixed(3)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`;
+      s+=`<rect x="58" y="14" width="204" height="104" rx="10" fill="#fff" stroke="#d6d4cc"/>`;
+      const F="font-family=\"Recursive, system-ui, sans-serif\"";
+      s+=`<text x="72" y="42" ${F} font-size="15" font-weight="500" font-style="italic" fill="#b3264f" textLength="150" lengthAdjust="spacingAndGlyphs">I am so, so sorry.</text>`;
+      s+=`<text x="72" y="68" ${F} font-size="12.5" font-weight="500" fill="#1d5fb4" textLength="172" lengthAdjust="spacingAndGlyphs">We regret any inconvenience.</text>`;
+      s+=`<line x1="72" y1="56" x2="248" y2="56" stroke="#e7e5de"/><line x1="72" y1="80" x2="248" y2="80" stroke="#e7e5de"/>`;
+      s+=`<text x="72" y="104" ${F} font-size="19" font-weight="900" fill="#e3261f" letter-spacing="-.3">NOT SORRY.</text>`;
+      s+=`<rect x="58" y="146" width="204" height="7" rx="3.5" fill="url(#ssTrack)"/>`;
+      for(let i=0;i<7;i++){const x=64+i*32;s+=`<line x1="${x}" x2="${x}" y1="138" y2="160" stroke="#64635d" stroke-opacity=".5" stroke-width="1.4"/>`}
+      const tx=64+6*32;
+      s+=`<rect x="${tx-10}" y="135" width="20" height="29" rx="5" fill="#000" fill-opacity=".18" transform="translate(1 2)"/>`;
+      s+=`<rect x="${tx-10}" y="135" width="20" height="29" rx="5" fill="#fff" stroke="#1d1d1b" stroke-width="2.6"/>`;
+      s+=`<line x1="${tx-5}" x2="${tx+5}" y1="149.5" y2="149.5" stroke="#1d1d1b" stroke-width="1.6"/>`;
+      return s;
+    },
     dividers(b,r){
       // an invented island on the petrol chart, its coast made like the build's (waves at every scale in the radius),
       // walked by real equal steps of the dividers: every chartreuse chord is the same length and ends on the coast
