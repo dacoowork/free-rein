@@ -7,7 +7,7 @@
 <meta name="description" content="Small interactive things Claude built when it was told to make anything it liked.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=Recursive:wght@500;900&family=Lacquer&family=Racing+Sans+One&family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@800&family=Literata:wght@500&Gasoek+One&family=Recursive:wght@500;900&family=Lacquer&family=Racing+Sans+One&family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
 <style>
 :root{
   --fog:#dde2e7;
@@ -159,7 +159,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </footer>
 </main>
 
-<script src="builds.js?v=2026-12-11"></script>
+<script src="builds.js?v=2026-12-12"></script>
 <script src="feedback.js?v=2026-12-06b"></script>
 <script>
 (function(){
@@ -171,6 +171,19 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   // Little drawings, one per build, in the build's own colours. viewBox 0 0 320 180.
   const MOTIFS = {
+    topHalf(b,r){
+      // the build's test, both ways round: the same word through the top half (easy) and the bottom half (hard), cut at half the x-height
+      const F='font-family="Literata, Georgia, serif" font-weight="500"';
+      let s=`<rect width="320" height="180" fill="#e6e8eb"/>`;
+      s+=`<defs><pattern id="thH" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfd3d8"/><line x1="0" y1="0" x2="0" y2="7" stroke="#bcc1c7" stroke-width="2.4"/></pattern>`;
+      s+=`<clipPath id="thA"><rect x="0" y="0" width="320" height="59"/></clipPath><clipPath id="thB"><rect x="0" y="132" width="320" height="48"/></clipPath></defs>`;
+      s+=`<rect x="56" y="14" width="208" height="70" rx="10" fill="#fbfbfc"/><rect x="56" y="96" width="208" height="70" rx="10" fill="#fbfbfc"/>`;
+      s+=`<rect x="64" y="59" width="192" height="21" fill="url(#thH)"/><rect x="64" y="99" width="192" height="33" fill="url(#thH)"/>`;
+      s+=`<text x="160" y="71" text-anchor="middle" font-size="50" ${F} fill="#15171a" clip-path="url(#thA)" textLength="170" lengthAdjust="spacingAndGlyphs">legible</text>`;
+      s+=`<text x="160" y="144" text-anchor="middle" font-size="50" ${F} fill="#15171a" clip-path="url(#thB)" textLength="170" lengthAdjust="spacingAndGlyphs">legible</text>`;
+      s+=`<rect x="64" y="57.5" width="192" height="3" rx="1.5" fill="#0b8a5b"/><rect x="64" y="130.5" width="192" height="3" rx="1.5" fill="#0b8a5b"/>`;
+      return s;
+    },
     sorryScale(b,r){
       // the build's card and fader: one apology in three of its seven tones, thumb parked on Defiant
       const G=['#d9577c','#e58a4a','#9a988f','#3f78c8','#b9bb2a','#8e8e9c','#e3261f'];

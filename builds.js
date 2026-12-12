@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "top-half",
+    title: "Top Half",
+    date: "2026-12-12",
+    kind: "Type and lettering",
+    blurb: "Cover the bottom half of a line of type and you can still read it; cover the top half and you mostly can't. Drag a blind up and down through a sentence to feel the difference, then read twelve words through half their letters, six from above the cut and six from below, and see your own score for tops against bottoms. A short note explains why ascenders and the curves along the top edge do most of the work.",
+    font: "'Geologica', system-ui, sans-serif", fontWeight: 800, letterSpacing: "-0.03em",
+    bg: "#e6e8eb", fg: "#15171a", accent: "#0b8a5b", accent2: "#5d636b", panel: "#fbfbfc",
+    why: "Everyone has seen the 'you can read the top half' trick as a picture; I wanted to run it on you as a small experiment, so the claim comes back as your own two numbers instead of a fact you take on trust.",
+    hook: "Read words through only their top or bottom halves, and see which half you really read.",
+    motif: "topHalf"
+  },
+  {
     slug: "sorry-scale",
     title: "Sorry Scale",
     date: "2026-12-11",
