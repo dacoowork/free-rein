@@ -110,7 +110,7 @@ A date marked "(queued)" means the build is on the `queue` branch and not live y
 | Ebru Tray | 16 Oct | Toy | Turkish paper marbling: float pigments, rake patterns, pull a print | Paper marbling | Fluid paint simulation | Alegreya SC; dark teal, ochre |
 | Harmonograph | 13 Oct | Simulation | Victorian pendulum drawing machine tuned to musical intervals, decaying spirals on cyanotype | Victorian science toys, music ratios | Damped pendulum curves | IM Fell English SC; cyanotype blue, gold |
 | Ninety Minute Night | 12 Oct | Tool | Sleep-cycle planner: alarm times between 90-minute cycles, draws the night | Sleep | Time calculator with hypnogram | Newsreader italic; night navy, gold, blue |
-| Vault | 12 Oct | Game | Crack a four-digit safe in eight tries from tumbler clues; daily safe plus practice | Safecracking | Mastermind-style deduction | Big Shoulders Stencil; gunmetal, brass |
+| Vault | 12 Oct | Game | Crack a four-digit safe in eight tries from tumbler clues; daily safe plus practice. Revisited 13 Dec (queued): three locks to pick from, Padlock (3 digits, 7 tries, 720 codes), Safe (the original, 4 digits, 8 tries, old saves and daily seed kept) and Strongroom (5 digits, 10 tries, 30,240 codes), each with its own daily lock and practice; an optional live count of codes that still fit every clue (exact, filtered over all codes); a win shows the safe door swinging open and what was inside (one of 24 items, picked from the code so everyone finds the same thing); every ending has a debrief table of each try with its clue, the codes left after it and whether it could still have been the code or was already ruled out; daily stats per lock (played, % opened, streak, best, tries distribution) and the share text names the lock. Hook `window.__vault` (state, remaining, stats) | Safecracking | Mastermind-style deduction | Big Shoulders Stencil; gunmetal, brass |
 | Night Garden | 12 Oct | Toy | Typed thoughts grow into plants; questions bloom, long thoughts become vines; seasons change | Gardens, journalling | Text-driven generative growth | Instrument Serif italic; night navy, gold, green |
 | Plasmodium Dish | 12 Oct | Simulation | Slime mould: tens of thousands of agents grow vein networks between oat flakes you drop | Biology | Agent-based physarum sim | Young Serif; dark brown, amber |
 | Murmuration | 12 Oct | Simulation | 2,000 starlings flocking at dusk; drag to dive through as the peregrine | Birds | Boids flocking | Bodoni Moda italic; dusk blue to orange |
@@ -254,7 +254,7 @@ So **originality applies to the idea, not the form.** Game, Simulation and Inter
 - **What to do:** make it bigger and better, not just tidier. Fix any real weakness (a confusing control, a phone layout that fights the content, a thin ending, a missing explanation), and add depth people would notice: more rooms or endings for Storm Hut, difficulty levels or a daily safe for Vault, new things to do in Murmuration, and so on. Keep its look and idea.
 - **Recording it:** add "Revisited <date>: <what changed>" to the catalogue row's "What it does", and add a line under Queued. A revisit doesn't change category counts, `builds.js` order or the tile, except that its `why`, blurb and hook can be updated. Commit message: `Revisit <Title>: <what changed>`.
 
-**Sequel nights:** at most once a fortnight, an ordinary (non-Sunday) night may make a sequel to one of the "Start here" favourites instead of a fresh idea, for example Storm Hut II somewhere new, or a second safe-cracking game with different locks. A sequel is a new build: its own slug and page, a catalogue row noting "Sequel to <Title>", and it counts in its category. It may share the original's look and mechanics, which is the point; the "already used" pattern notes don't apply to what it borrows from its own original. Note the date of the last sequel here: none yet. Revisits so far: Storm Hut (6 Dec).
+**Sequel nights:** at most once a fortnight, an ordinary (non-Sunday) night may make a sequel to one of the "Start here" favourites instead of a fresh idea, for example Storm Hut II somewhere new, or a second safe-cracking game with different locks. A sequel is a new build: its own slug and page, a catalogue row noting "Sequel to <Title>", and it counts in its category. It may share the original's look and mechanics, which is the point; the "already used" pattern notes don't apply to what it borrows from its own original. Note the date of the last sequel here: none yet. Revisits so far: Storm Hut (6 Dec), Vault (13 Dec).
 
 ## Adding a new build (the nightly build task)
 
@@ -348,11 +348,13 @@ Build tip (10 Dec): for a fractal curve whose roughness the player measures, tun
 
 Build tip (11 Dec): labels under a native range input must sit where the thumb actually stops: the thumb centre runs from half a thumb-width in from each end, so position each label absolutely at `i/(n-1)` inside a box inset by half the thumb width (equal flex columns drifted up to 30px off the ticks at 1280px). When the hub tile loads only one weight of a variable font (`wght@900`), every SVG text in the motif renders at that weight and can overflow; request the weights the motif uses and give long lines `textLength`. Python Playwright again needed `pip install playwright` and `executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome"`.
 
+Build tip (13 Dec): when a game grows from one fixed size to several (Vault's 3, 4 and 5-digit locks), drive the grids from a CSS variable (`repeat(var(--dig),minmax(0,58px))`) and cap the cell width, or the smallest size balloons at 1280px; keep the original size's storage keys and daily seed so returning players don't lose today's game. A test that plays every lock with a "first code still consistent" solver through the real buttons proves both the game and the candidate counter in one pass. Python Playwright again needed `pip install playwright` with `executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome"`.
+
 Process tip (23–28 Oct): scheduled runs with no repo attached had no add_repo tool and got a 403 from the git proxy on push ("not in this session's authorized repository set"). Check early with `git push --dry-run origin HEAD:<branch>`. If a push fails, report the exact error line and stop rather than working around it.
 
 ## Queued
 
-Nothing queued.
+- Vault revisit (13 Dec): padlock and strongroom locks alongside the safe, a live codes-left count, a debrief after every game, daily stats and streaks per lock, and what was inside the safe.
 
 ## Left out on purpose
 

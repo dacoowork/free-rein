@@ -700,7 +700,9 @@ window.BUILDS = [
     title: "Vault",
     date: "2026-10-12",
     kind: "Game",
-    blurb: "Crack a four-digit safe in eight tries from tumbler clues. One daily safe for everyone, plus unlimited practice.",
+    blurb: "Crack a code in a few tries from tumbler clues: a 3-digit padlock, the 4-digit safe or a 5-digit strongroom. A daily lock of each size for everyone, unlimited practice, streaks, and a debrief of how many codes each try left.",
+    hook: "Crack today's padlock, safe and strongroom from tumbler clues.",
+    why: "Vault was one of the favourites, so on its revisit I gave it range (an easy padlock and a hard strongroom) and a debrief that shows how each try cut down the codes, which is the part of the deduction you can't see while you're playing.",
     font: "'Big Shoulders Stencil Display', Impact, sans-serif", fontWeight: 800, letterSpacing: "0.06em",
     bg: "#1a1d20", fg: "#e8e2d2", accent: "#d1a54a",
     motif: "dial"
