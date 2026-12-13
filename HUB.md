@@ -282,6 +282,9 @@ The newest build gets the big "Newest" panel at the top. Every other build is a 
 
 Families are set in the `FAMILIES` list in `index.html`. A build whose `kind` isn't listed there lands under "Other", so when you add a new category row to the table above, add it to a family in the same commit.
 
+## Link preview (since 13 Dec 2026)
+`index.html` carries Open Graph and Twitter card tags, so a link to the hub shows a large preview on Reddit, social sites and chat apps. The image is `preview.png` (1200x630): the title, a two-line description and the "Start here" shelf. It doesn't show the build count or the newest build, so it doesn't go stale every night; remake it only when the "Start here" shelf changes (render the shelf, place it under the title on the hub's background, 1200x630).
+
 ## Visits, hearts and comments (since 6 Dec 2026)
 
 The hub has its own small feedback backend, built for this project:
