@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sun Says</title>
+<meta name="theme-color" content="#de4a7f">
+<meta name="claude:search" content="A working sundial for twenty cities. Set the place, the date and the clock time and the gnomon's shadow falls where the real sun would put it, with the gap between sun time and clock time split into longitude, summer time and the equation of time. Then a five-round game: guess where the shadow will fall. Time and ritual.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;700;800&family=Asap:ital,wght@0,400;0,600;1,400&family=B612+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* IDEA    a sundial you can trust: the real shadow for a real city, and why it disagrees with the clock
+   PICTURE a hot-pink plaster wall in hard sun, a pale stone dial with a cobalt clock and an amber sun
+   TYPE    League Spartan for the page, Asap for reading, B612 Mono for every time */
+:root{
+  --bg:#de4a7f; --bg-ink:#2a0a19; --panel:#fbf4ea; --ink:#2a1820; --muted:#6e5560; --line:rgba(42,24,32,.14);
+  --stone:#efe5d3; --stone2:#e2d4bc; --engrave:#5b4636; --shadow:rgba(48,22,40,.62);
+  --clock:#1d4fd0; --clock-soft:rgba(29,79,208,.14); --sun:#b85c00; --sun-glow:#ffb21e; --ok:#167a4a; --bad:#c0262d;
+  --btn-ink:#ffffff; --wall-line:rgba(255,255,255,.12);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#2a0c1b; --bg-ink:#fbe3ee; --panel:#381a28; --ink:#f7e9ef; --muted:#c3a6b3; --line:rgba(247,233,239,.15);
+    --stone:#d8ccb8; --stone2:#c6b79e; --engrave:#4a382b; --shadow:rgba(30,10,24,.66);
+    --clock:#8fb0ff; --clock-soft:rgba(143,176,255,.16); --sun:#ffb54a; --sun-glow:#ffc44d; --ok:#5fd394; --bad:#ff7a7f;
+    --btn-ink:#0d1838; --wall-line:rgba(255,255,255,.05); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#2a0c1b; --bg-ink:#fbe3ee; --panel:#381a28; --ink:#f7e9ef; --muted:#c3a6b3; --line:rgba(247,233,239,.15);
+  --stone:#d8ccb8; --stone2:#c6b79e; --engrave:#4a382b; --shadow:rgba(30,10,24,.66);
+  --clock:#8fb0ff; --clock-soft:rgba(143,176,255,.16); --sun:#ffb54a; --sun-glow:#ffc44d; --ok:#5fd394; --bad:#ff7a7f;
+  --btn-ink:#0d1838; --wall-line:rgba(255,255,255,.05); color-scheme:dark;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.55 'Asap',system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(115deg,transparent 0 62%,rgba(40,0,20,.13) 62% 100%);background-attachment:fixed}
+.wrap{max-width:1000px;margin:0 auto;padding:26px 16px 64px}
+header{color:var(--bg-ink);padding:10px 0 6px}
+.title{font:800 clamp(56px,12vw,118px)/.9 'League Spartan',system-ui,sans-serif;letter-spacing:-.045em;margin:0;display:flex;align-items:center;gap:.18em}
+.title svg{width:.8em;height:.8em;flex:none}
+.lede{font-size:clamp(18px,2.3vw,21px);max-width:34em;margin:14px 0 0}
+.mono,.t{font-family:'B612 Mono',ui-monospace,monospace}
+section{background:var(--panel);border-radius:20px;padding:22px 20px;margin-top:22px;box-shadow:10px 12px 0 rgba(40,0,20,.18)}
+h2{font:800 25px/1.15 'League Spartan',sans-serif;letter-spacing:-.02em;margin:0 0 6px;display:flex;align-items:baseline;gap:10px}
+h2 .n{font:700 13px 'B612 Mono',monospace;color:var(--clock);letter-spacing:.02em}
+.sub{color:var(--muted);margin:0 0 16px;max-width:40em}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:26px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr);gap:16px}.dial{max-width:340px}}
+.dialbox{position:relative}
+.dial{display:block;width:100%;height:auto;max-width:480px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.dial text{pointer-events:none}
+label.f{display:block;font:700 13px 'League Spartan',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+select{font:600 17px 'Asap',sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:9px 12px;width:100%;min-height:46px}
+.reads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 12px}
+.read{border-radius:14px;padding:10px 14px 12px;border:2px solid var(--line)}
+.read .k{font:700 13px 'League Spartan',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.read .v{font:700 clamp(32px,5vw,44px)/1.05 'B612 Mono',monospace;letter-spacing:-.03em;margin-top:2px}
+.read.clock{background:var(--clock-soft);border-color:var(--clock)}
+.read.clock .k,.read.clock .v{color:var(--clock)}
+.read.sun{border-color:var(--sun)}
+.read.sun .k,.read.sun .v{color:var(--sun)}
+.say{font-size:18px;margin:0 0 14px}
+.say b{font-weight:600}
+.bars{display:grid;gap:7px;margin:0 0 16px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 150px 92px;gap:10px;align-items:center;font-size:15px}
+.bar .lab{line-height:1.25}
+.bar .lab small{display:block;color:var(--muted);font-size:13px}
+.bar .trk{position:relative;height:14px;background:var(--line);border-radius:7px}
+.bar .trk::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);opacity:.6}
+.bar .fill{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--clock)}
+.bar .fill.neg{background:var(--sun)}
+.bar .val{font:700 14px 'B612 Mono',monospace;text-align:right}
+.bar.total{border-top:2px solid var(--line);padding-top:8px;font-weight:600}
+@media (max-width:440px){.bar{grid-template-columns:minmax(0,1fr) 92px 78px;gap:8px}.bar .val{font-size:13px}}
+.ctl{margin:0 0 14px}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctl .row .t{font-weight:700;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--clock);height:30px;margin:2px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button{font:700 16px 'League Spartan',sans-serif;letter-spacing:.01em;border-radius:999px;padding:12px 20px 10px;min-height:46px;cursor:pointer;border:2px solid var(--ink);background:transparent;color:var(--ink)}
+button.primary{background:var(--clock);border-color:var(--clock);color:var(--btn-ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sun-glow);outline-offset:2px}
+.live{display:inline-flex;align-items:center;gap:6px;font:700 13px 'League Spartan',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.live.on{color:var(--ok)}.live.on i{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent)}
+.prompt{border:2px dashed var(--line);border-radius:14px;padding:12px 14px;margin:0 0 16px}
+.prompt .where{font:800 26px/1.1 'League Spartan',sans-serif;letter-spacing:-.02em}
+.prompt .when{font:700 18px 'B612 Mono',monospace;color:var(--clock);margin-top:2px}
+.prompt .facts{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:14.5px;margin-top:8px}
+.pips{display:flex;gap:6px;margin:0 0 12px}
+.pips span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.pips span.done{background:var(--ok)}.pips span.cur{background:var(--clock)}
+.aim .t{font-size:20px;font-weight:700;color:var(--clock)}
+.result{border-radius:14px;padding:12px 14px;margin:12px 0 0;background:var(--clock-soft)}
+.result .big{font:800 24px/1.15 'League Spartan',sans-serif;letter-spacing:-.01em}
+.result p{margin:6px 0 0}
+.tally{width:100%;border-collapse:collapse;margin:10px 0 0;font-size:15px}
+.tally td{padding:6px 4px;border-top:1px solid var(--line)}
+.tally td.n{font-family:'B612 Mono',monospace;text-align:right;white-space:nowrap}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:760px){.notes{grid-template-columns:minmax(0,1fr)}}
+.notes h3{font:800 19px/1.2 'League Spartan',sans-serif;margin:0 0 4px}
+.notes p{margin:0;font-size:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);justify-content:center;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+footer{color:var(--bg-ink);font-size:14px;margin-top:22px;opacity:.85}
+</style>
+</head><body>
+<div class="wrap">
+<header>
+  <h1 class="title"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--panel)"/><path d="M20 30 L20 6 L23 30 Z" fill="var(--bg-ink)"/><path d="M20 30 L36 17 L23 30Z" fill="rgba(42,10,25,.45)"/></svg>Sun Says</h1>
+  <p class="lede">A sundial and your watch almost never agree. Pick a city and this dial throws the shadow the real sun would throw there, right now or at any hour of the year, and splits the gap into the three things that cause it. Then see if you can guess where the shadow will fall.</p>
+</header>
+
+<section id="dialSec">
+  <h2><span class="n">01</span>The dial</h2>
+  <p class="sub">A horizontal garden dial, laid out for the city's latitude. The shadow's edge (amber) is the sun's own time; the cobalt line is where the clock says it should be.</p>
+  <div class="grid">
+    <div class="dialbox">
+      <svg id="dial" class="dial" viewBox="-115 -115 230 230" role="img" aria-label="Sundial"></svg>
+      <div class="legend"><span><i style="background:var(--shadow)"></i>Shadow</span><span><i style="background:var(--sun)"></i>Sun time</span><span><i style="background:var(--clock)"></i>Clock time</span><span>☀ where the sun is</span></div>
+    </div>
+    <div>
+      <label class="f" for="city">Where</label>
+      <select id="city"></select>
+      <div class="reads">
+        <div class="read clock"><div class="k">Clock says</div><div class="v" id="clockV">--:--</div></div>
+        <div class="read sun"><div class="k">Sun says</div><div class="v" id="sunV">--:--</div></div>
+      </div>
+      <p class="say" id="say"></p>
+      <div class="bars" id="bars"></div>
+      <div class="ctl">
+        <div class="row"><label class="f" for="dateR">Date</label><span class="t" id="dateT"></span></div>
+        <input type="range" id="dateR" min="1" max="365" step="1">
+      </div>
+      <div class="ctl">
+        <div class="row"><label class="f" for="timeR">Clock time</label><span class="t" id="timeT"></span></div>
+        <input type="range" id="timeR" min="0" max="1439" step="1">
+      </div>
+      <div class="btns">
+        <button class="primary" id="playDay">Play the day</button>
+        <button id="nowB">Back to now</button>
+        <span class="live" id="live"><i></i>Live</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gameSec">
+  <h2><span class="n">02</span>Where will the shadow fall?</h2>
+  <p class="sub">Five places, five clock times. Drag on the dial (or use the slider) to aim the shadow where you think the sun will put it, then cast. The cobalt line marks the clock time, so start by asking: is the sun running late here, or early?</p>
+  <div class="pips" id="pips"></div>
+  <div class="prompt" id="gPrompt">
+    <div class="where" id="gWhere"></div>
+    <div class="when" id="gWhen"></div>
+    <div class="facts" id="gFacts"></div>
+  </div>
+  <div class="grid">
+    <div class="dialbox">
+      <svg id="gdial" class="dial" viewBox="-115 -115 230 230" role="img" aria-label="Guessing dial: drag to aim the shadow"></svg>
+    </div>
+    <div>
+      <div id="gplay">
+        <div class="ctl aim">
+          <div class="row"><label class="f" for="aimR">Your shadow says</label><span class="t" id="aimT"></span></div>
+          <input type="range" id="aimR" min="300" max="1140" step="1">
+        </div>
+        <div class="btns"><button class="primary" id="castB">Cast the shadow</button><button id="nextB" hidden>Next place</button></div>
+        <div class="result" id="gRes" hidden></div>
+      </div>
+      <div id="gEnd" hidden>
+        <div class="result"><div class="big" id="endBig"></div><p id="endSay"></p></div>
+        <table class="tally" id="tally"></table>
+        <div class="btns" style="margin-top:14px"><button class="primary" id="againB">Five more places</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">03</span>Why they disagree</h2>
+  <div class="notes">
+    <div><h3>Longitude</h3><p>Sun time moves 4 minutes for every degree you travel east or west. A time zone keeps one meridian's time for everybody, so a city far west of its meridian sees the sun late. Madrid keeps Berlin's time; Kashgar keeps Beijing's, 40° away.</p></div>
+    <div><h3>Summer time</h3><p>Moving the clocks forward an hour in summer makes everything happen an hour later by the sun. The dial doesn't care: it reads the same in June as it would have if nobody had touched a clock.</p></div>
+    <div><h3>The equation of time</h3><p>Even at the exact meridian, the sun runs up to 16 minutes fast (early November) or 14 minutes slow (mid February), because Earth's orbit is an ellipse and its axis is tilted. Old dials came with a table to correct for it.</p></div>
+  </div>
+  <p class="sub" style="margin:16px 0 0">How the dial is laid out: the gnomon's sloping edge points at the celestial pole, so it rises at the city's latitude, and the hour lines sit at angles θ where tan θ = sin(latitude) × tan(15° × hours from noon). That's why the lines bunch around noon in Mumbai and spread out evenly in Reykjavik. Sun positions use the NOAA solar formulas; good to about a minute.</p>
+</section>
+<footer>Times shown are each city's own local time, with its summer-time rules, for the current year.</footer>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const D2R=Math.PI/180, R2D=180/Math.PI;
+
+const CITIES=[
+  {n:'London',lat:51.51,lon:-0.13,tz:'Europe/London'},
+  {n:'Madrid',lat:40.42,lon:-3.70,tz:'Europe/Madrid',far:1},
+  {n:'Berlin',lat:52.52,lon:13.40,tz:'Europe/Berlin'},
+  {n:'Reykjavík',lat:64.15,lon:-21.94,tz:'Atlantic/Reykjavik',far:1},
+  {n:'Istanbul',lat:41.01,lon:28.98,tz:'Europe/Istanbul'},
+  {n:'Cairo',lat:30.04,lon:31.24,tz:'Africa/Cairo'},
+  {n:'Cape Town',lat:-33.92,lon:18.42,tz:'Africa/Johannesburg'},
+  {n:'Mumbai',lat:19.08,lon:72.88,tz:'Asia/Kolkata'},
+  {n:'Kashgar',lat:39.47,lon:75.99,tz:'Asia/Shanghai',far:1},
+  {n:'Beijing',lat:39.90,lon:116.40,tz:'Asia/Shanghai'},
+  {n:'Tokyo',lat:35.68,lon:139.69,tz:'Asia/Tokyo'},
+  {n:'Perth',lat:-31.95,lon:115.86,tz:'Australia/Perth'},
+  {n:'Sydney',lat:-33.87,lon:151.21,tz:'Australia/Sydney'},
+  {n:'Auckland',lat:-36.85,lon:174.76,tz:'Pacific/Auckland'},
+  {n:'Anchorage',lat:61.22,lon:-149.90,tz:'America/Anchorage',far:1},
+  {n:'Los Angeles',lat:34.05,lon:-118.24,tz:'America/Los_Angeles'},
+  {n:'Mexico City',lat:19.43,lon:-99.13,tz:'America/Mexico_City'},
+  {n:'Detroit',lat:42.33,lon:-83.05,tz:'America/Detroit',far:1},
+  {n:'New York',lat:40.71,lon:-74.01,tz:'America/New_York'},
+  {n:'Buenos Aires',lat:-34.60,lon:-58.38,tz:'America/Argentina/Buenos_Aires',far:1}
+];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* ---------- time zones ---------- */
+const fmts={};
+function fmt(tz){return fmts[tz]||(fmts[tz]=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}))}
+function parts(tz,ms){const o={};for(const p of fmt(tz).formatToParts(new Date(ms)))o[p.type]=+p.value;if(o.hour===24)o.hour=0;return o}
+function offMin(tz,ms){ms=Math.floor(ms/1000)*1000;const o=parts(tz,ms);return Math.round((Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute,o.second)-ms)/60000)}
+function localToUTC(tz,y,doy,min){const g=Date.UTC(y,0,doy,0,min);let o=offMin(tz,g),t=g-o*60000;const o2=offMin(tz,t);if(o2!==o)t=g-o2*60000;return t}
+function stdOff(tz,y){return Math.min(offMin(tz,Date.UTC(y,0,1,12)),offMin(tz,Date.UTC(y,6,1,12)))}
+function doyOf(y,m,d){return Math.round((Date.UTC(y,m-1,d)-Date.UTC(y,0,0))/864e5)}
+function daysIn(y){return (y%4===0&&y%100!==0)||y%400===0?366:365}
+
+/* ---------- the sun (NOAA general solar position) ---------- */
+function solar(c,ms){
+  const d=new Date(ms),y=d.getUTCFullYear();
+  const doy=Math.floor((ms-Date.UTC(y,0,1))/864e5)+1;
+  const hr=d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600;
+  const g=2*Math.PI/daysIn(y)*(doy-1+(hr-12)/24);
+  const eqt=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  let tst=hr*60+eqt+4*c.lon; tst=((tst%1440)+1440)%1440;
+  const ha=(tst/4-180)*D2R, phi=c.lat*D2R;
+  const cz=Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(ha);
+  const alt=Math.asin(Math.max(-1,Math.min(1,cz)));
+  const az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(phi)-Math.tan(dec)*Math.cos(phi))*R2D+180+360)%360;
+  return {eqt,dec:dec*R2D,tst,ha:ha*R2D,alt:alt*R2D,az};
+}
+function snapshot(c,ms){
+  const y=new Date(ms).getUTCFullYear();
+  const off=offMin(c.tz,ms), std=stdOff(c.tz,y), s=solar(c,ms);
+  const p=parts(c.tz,ms);
+  const clock=p.hour*60+p.minute+p.second/60;
+  const lonPart=std-4*c.lon, dstPart=off-std, eotPart=-s.eqt;
+  return {ms,clock,sun:s.tst,alt:s.alt,az:s.az,ha:s.ha,eqt:s.eqt,off,std,lonPart,dstPart,eotPart,gap:lonPart+dstPart+eotPart,p};
+}
+
+/* ---------- formatting ---------- */
+const pad=n=>String(n).padStart(2,'0');
+function hm(min){min=((Math.round(min)%1440)+1440)%1440;return pad(Math.floor(min/60))+':'+pad(min%60)}
+function dur(m){m=Math.round(Math.abs(m));const h=Math.floor(m/60),r=m%60;return h?(h+' h'+(r?' '+r+' min':'')):(r+' min')}
+function sdur(m){return (Math.round(m)>0?'+':Math.round(m)<0?'−':'±')+dur(m)}
+function utcLabel(off){const s=off<0?'−':'+',a=Math.abs(off);return 'UTC'+s+Math.floor(a/60)+(a%60?':'+pad(a%60):'')}
+function compass(az){return ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(az/22.5)%16]}
+function lonText(l){return Math.abs(l).toFixed(1)+'°'+(l<0?'W':'E')}
+function latText(l){return Math.abs(l).toFixed(1)+'°'+(l<0?'S':'N')}
+
+/* ---------- dial geometry ----------
+   world coords: x east, y north, z up; svg: (x, -y). Root of the gnomon sits 42 units toward the equator. */
+const RING=100, FOOT=46;
+function geo(lat){
+  const s=lat>=0?1:-1, a=Math.abs(lat)*D2R;
+  return {s,a,root:{x:0,y:-s*42},foot:{x:0,y:-s*42+s*FOOT},H:FOOT*Math.tan(a)};
+}
+function hourDir(G,haDeg){ // direction of the shadow line for hour angle
+  const h=haDeg*D2R, th=Math.atan2(Math.sin(G.a)*Math.sin(h),Math.cos(h));
+  return {x:Math.sin(th),y:G.s*Math.cos(th)};
+}
+function rayToCircle(o,d,r){ // from point o inside the circle, along unit d, distance to circle radius r
+  const b=o.x*d.x+o.y*d.y, c=o.x*o.x+o.y*o.y-r*r; return -b+Math.sqrt(b*b-c);
+}
+function dirToHa(G,dx,dy){ // inverse of hourDir
+  const th=Math.atan2(dx,G.s*dy); return Math.atan2(Math.sin(th),Math.cos(th)*Math.sin(G.a))*R2D;
+}
+const P=(x,y)=>`${x.toFixed(2)},${(-y).toFixed(2)}`;
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+
+function drawDial(svg,lat,o){
+  // o: {snap, showClock, guessHa, showShadow, night}
+  const G=geo(lat), id=svg.id;
+  svg.innerHTML='';
+  const defs=el('defs',{},svg);
+  const cp=el('clipPath',{id:id+'Clip'},defs); el('circle',{cx:0,cy:0,r:RING},cp);
+  const rg=el('radialGradient',{id:id+'Stone',cx:'40%',cy:'35%',r:'75%'},defs);
+  el('stop',{offset:'0','style':'stop-color:var(--stone)'},rg); el('stop',{offset:'1','style':'stop-color:var(--stone2)'},rg);
+  // plinth shadow and stone
+  el('circle',{cx:5,cy:6,r:RING+2,style:'fill:rgba(40,0,20,.22)'},svg);
+  el('circle',{cx:0,cy:0,r:RING,fill:`url(#${id}Stone)`,style:'stroke:var(--engrave);stroke-opacity:.5',['stroke-width']:1.2},svg);
+  el('circle',{cx:0,cy:0,r:80,fill:'none',style:'stroke:var(--engrave);stroke-opacity:.45','stroke-width':.8},svg);
+  el('circle',{cx:0,cy:0,r:77,fill:'none',style:'stroke:var(--engrave);stroke-opacity:.3','stroke-width':.5},svg);
+  const g=el('g',{'clip-path':`url(#${id}Clip)`},svg);
+  // hour lines and half-hour ticks (apparent solar time 4:00 to 20:00)
+  for(let q=10;q<=38;q++){
+    const t=q/2, ha=(t-12)*15, d=hourDir(G,ha);
+    const L80=rayToCircle(G.root,d,80), L77=rayToCircle(G.root,d,77);
+    if(q%2===0){
+      const L0=Math.min(14,L77-4);
+      el('line',{x1:G.root.x+d.x*L0,y1:-(G.root.y+d.y*L0),x2:G.root.x+d.x*L80,y2:-(G.root.y+d.y*L80),style:'stroke:var(--engrave)','stroke-width':t===12?1.4:.8,'stroke-opacity':t===12?.85:.6},g);
+      const Ln=rayToCircle(G.root,d,90), x=G.root.x+d.x*Ln, y=G.root.y+d.y*Ln;
+      const lab=t===12?'12':String(t>12?t-12:t);
+      const off=Math.acos(Math.max(-1,Math.min(1,(-G.s*y)/Math.hypot(x,y))))*R2D; // angle from the equator-side axis
+      if(off<36&&t!==12) continue; // keep the motto clear at low latitudes
+      const tx=el('text',{x:x,y:-y+3.4,'text-anchor':'middle','font-size':t===12?11:9.5,'font-family':"'League Spartan',sans-serif",'font-weight':800,style:'fill:var(--engrave)'},svg);
+      tx.textContent=lab;
+    }else{
+      el('line',{x1:G.root.x+d.x*L77,y1:-(G.root.y+d.y*L77),x2:G.root.x+d.x*L80,y2:-(G.root.y+d.y*L80),style:'stroke:var(--engrave)','stroke-width':.7,'stroke-opacity':.55},g);
+    }
+  }
+  // motto along the rim on the equator side, between the 5 and 7 o'clock numerals
+  const mp=el('path',{id:id+'Motto',d:G.s>0?'M-56,77.5 A95,95 0 0 0 56,77.5':'M-56,-72.5 A90,90 0 0 1 56,-72.5',fill:'none'},defs);
+  const mt=el('text',{'font-size':6,'letter-spacing':1.1,'font-family':"'League Spartan',sans-serif",'font-weight':700,style:'fill:var(--engrave);fill-opacity:.7'},svg);
+  const tp=el('textPath',{href:'#'+id+'Motto',startOffset:'50%','text-anchor':'middle'},mt); tp.textContent='ONLY THE SUNNY HOURS';
+  // north mark
+  const nm=el('g',{},svg);
+  el('path',{d:'M0,-113 L4,-105 L-4,-105 Z',style:'fill:var(--bg-ink)'},nm);
+  const nt=el('text',{x:9,y:-105,'font-size':8.5,'font-family':"'League Spartan',sans-serif",'font-weight':800,style:'fill:var(--bg-ink)'},nm); nt.textContent='N';
+  // clock line
+  const sn=o.snap;
+  if(sn&&o.showClock){
+    const clockHa=(sn.clock-720)/4, d=hourDir(G,clockHa), L=rayToCircle(G.root,d,80);
+    el('line',{x1:G.root.x,y1:-G.root.y,x2:G.root.x+d.x*L,y2:-(G.root.y+d.y*L),style:'stroke:var(--clock)','stroke-width':2.6,'stroke-linecap':'round','stroke-dasharray':'1 5'},g);
+    el('circle',{cx:G.root.x+d.x*L,cy:-(G.root.y+d.y*L),r:3.4,style:'fill:var(--clock)'},svg);
+  }
+  // guess (ghost shadow)
+  if(o.guessHa!=null){
+    const d=hourDir(G,o.guessHa), L=rayToCircle(G.root,d,RING);
+    const nx=-d.y*4, ny=d.x*4;
+    el('path',{d:`M${P(G.root.x,G.root.y)} L${P(G.root.x+d.x*L+nx,G.root.y+d.y*L+ny)} L${P(G.root.x+d.x*L-nx,G.root.y+d.y*L-ny)} Z`,style:'fill:var(--clock);fill-opacity:.22;stroke:var(--clock);stroke-dasharray:3 2','stroke-width':1.1},g);
+  }
+  // real shadow
+  const up=sn&&sn.alt>0;
+  if(sn&&o.showShadow&&up){
+    const altR=sn.alt*D2R, azR=sn.az*D2R;
+    const sv={x:Math.sin(azR)*Math.cos(altR),y:Math.cos(azR)*Math.cos(altR),z:Math.sin(altR)};
+    const k=Math.min(G.H/Math.max(sv.z,1e-4),4000);
+    const ts={x:G.foot.x-k*sv.x,y:G.foot.y-k*sv.y};
+    el('path',{d:`M${P(G.root.x,G.root.y)} L${P(G.foot.x,G.foot.y)} L${P(ts.x,ts.y)} Z`,style:'fill:var(--shadow)','stroke-linejoin':'round'},g);
+  }
+  if(sn&&o.showShadow&&up){ // sun-time line along the shadow's edge
+    const d=hourDir(G,sn.ha), L=rayToCircle(G.root,d,80);
+    el('line',{x1:G.root.x,y1:-G.root.y,x2:G.root.x+d.x*L,y2:-(G.root.y+d.y*L),style:'stroke:var(--sun)','stroke-width':1.8,'stroke-linecap':'round'},g);
+    el('circle',{cx:G.root.x+d.x*L,cy:-(G.root.y+d.y*L),r:3.6,style:'fill:var(--sun-glow);stroke:#7a3c00','stroke-width':.7},svg);
+  }
+  // gnomon plate seen from above
+  el('line',{x1:G.root.x,y1:-G.root.y,x2:G.foot.x,y2:-G.foot.y,style:'stroke:#3a2a22','stroke-width':3.4,'stroke-linecap':'round'},svg);
+  el('line',{x1:G.root.x,y1:-G.root.y,x2:G.foot.x,y2:-G.foot.y,style:'stroke:#a88b5a','stroke-width':1.2,'stroke-linecap':'round'},svg);
+  // sun marker on the rim
+  if(sn&&o.showShadow){
+    if(up){
+      const a=sn.az*D2R, x=Math.sin(a)*107, y=Math.cos(a)*107;
+      const sg=el('g',{transform:`translate(${x.toFixed(2)},${(-y).toFixed(2)})`},svg);
+      for(let i=0;i<8;i++){const r=i*Math.PI/4;el('line',{x1:Math.cos(r)*5.5,y1:Math.sin(r)*5.5,x2:Math.cos(r)*8,y2:Math.sin(r)*8,style:'stroke:var(--sun-glow)','stroke-width':1.6,'stroke-linecap':'round'},sg)}
+      el('circle',{r:4.2,style:'fill:var(--sun-glow);stroke:#7a3c00','stroke-width':.6},sg);
+    }else{
+      el('circle',{cx:0,cy:0,r:RING,style:'fill:#12081a;fill-opacity:.55'},svg);
+      const t1=el('text',{x:0,y:-4,'text-anchor':'middle','font-size':13,'font-family':"'League Spartan',sans-serif",'font-weight':800,fill:'#fff'},svg); t1.textContent='The sun is down';
+      const t2=el('text',{x:0,y:12,'text-anchor':'middle','font-size':8.5,'font-family':"'B612 Mono',monospace",fill:'#fff','fill-opacity':.85},svg); t2.textContent=Math.abs(sn.alt).toFixed(0)+'° below the horizon';
+    }
+  }
+  return G;
+}
+
+/* ---------- part 1: the dial ---------- */
+const S={city:0,live:true,y:0,doy:1,min:720,snap:null,playing:0};
+const sel=$('#city');
+CITIES.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c.n+'  ·  '+latText(c.lat)+' '+lonText(c.lon);sel.appendChild(o)});
+function guessCity(){
+  try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;const i=CITIES.findIndex(c=>c.tz===tz);if(i>=0)return i}catch(e){}
+  return 0;
+}
+function syncFromNow(){
+  const c=CITIES[S.city], now=Date.now(), p=parts(c.tz,now);
+  S.y=p.year; S.doy=doyOf(p.year,p.month,p.day); S.min=p.hour*60+p.minute;
+}
+function currentMs(){
+  if(S.live) return Date.now();
+  return localToUTC(CITIES[S.city].tz,S.y,S.doy,S.min);
+}
+function bar(label,small,v,cls){
+  const lim=120, w=Math.min(Math.abs(v),lim)/lim*50;
+  const left=v>=0?50:50-w;
+  return `<div class="bar ${cls||''}"><div class="lab">${label}${small?`<small>${small}</small>`:''}</div><div class="trk"><div class="fill ${v<0?'neg':''}" style="left:${left}%;width:${w}%"></div></div><div class="val">${Math.round(v)===0?'0 min':sdur(v)}</div></div>`;
+}
+function render(){
+  const c=CITIES[S.city], ms=currentMs(), sn=snapshot(c,ms);
+  S.snap=sn;
+  if(S.live){S.y=sn.p.year;S.doy=doyOf(sn.p.year,sn.p.month,sn.p.day);S.min=sn.p.hour*60+sn.p.minute}
+  $('#dateR').max=daysIn(S.y); $('#dateR').value=S.doy; $('#timeR').value=S.min;
+  const dt=new Date(Date.UTC(S.y,0,S.doy));
+  $('#dateT').textContent=dt.getUTCDate()+' '+MON[dt.getUTCMonth()];
+  $('#timeT').textContent=hm(S.min)+' · '+utcLabel(sn.off);
+  $('#clockV').textContent=hm(sn.clock);
+  $('#sunV').textContent=sn.alt>0?hm(sn.sun):hm(sn.sun);
+  drawDial($('#dial'),c.lat,{snap:sn,showClock:true,showShadow:true});
+  const gap=Math.round(sn.gap), noon=720+gap;
+  let say;
+  if(Math.abs(gap)<1) say=`In <b>${c.n}</b> today the sun and the clock agree to the minute. Rare.`;
+  else say=`In <b>${c.n}</b> the sun is running <b>${dur(gap)} ${gap>0?'behind':'ahead of'}</b> the clock. It's highest in the sky at <b class="t">${hm(noon)}</b> by the clock`+(sn.alt>0?`, and right now it's ${sn.alt.toFixed(0)}° up in the ${compass(sn.az)}.`:'.');
+  $('#say').innerHTML=say;
+  const zoneMer=sn.std/4;
+  const lonSmall=Math.abs(c.lon-zoneMer)<0.05?'on its zone\'s meridian':`${lonText(c.lon)}; its zone keeps ${lonText(zoneMer)} time`;
+  const dstSmall=sn.dstPart?`clocks are ${dur(sn.dstPart)} forward today`:'not in force today';
+  const eotSmall=Math.abs(sn.eqt)<0.5?'the sun is on schedule today':`the sun itself is ${dur(sn.eqt)} ${sn.eqt>0?'fast':'slow'} today`;
+  $('#bars').innerHTML=
+    bar('Longitude',lonSmall,sn.lonPart)+
+    bar('Summer time',dstSmall,sn.dstPart)+
+    bar('Equation of time',eotSmall,sn.eotPart)+
+    bar('Clock ahead of sun','',sn.gap,'total');
+  $('#live').classList.toggle('on',S.live);
+  $('#nowB').disabled=S.live;
+}
+sel.addEventListener('change',()=>{S.city=+sel.value; if(!S.live){/* keep date & clock time */} render()});
+$('#dateR').addEventListener('input',e=>{stopPlay();S.live=false;S.doy=+e.target.value;render()});
+$('#timeR').addEventListener('input',e=>{stopPlay();S.live=false;S.min=+e.target.value;render()});
+$('#nowB').addEventListener('click',()=>{stopPlay();S.live=true;render()});
+function stopPlay(){if(S.playing){cancelAnimationFrame(S.playing);S.playing=0;$('#playDay').textContent='Play the day'}}
+$('#playDay').addEventListener('click',()=>{
+  if(S.playing){stopPlay();return}
+  S.live=false;
+  const c=CITIES[S.city];
+  // find the hours of daylight by clock on this date
+  let first=-1,last=-1;
+  for(let m=0;m<1440;m+=5){const sn=snapshot(c,localToUTC(c.tz,S.y,S.doy,m));if(sn.alt>0){if(first<0)first=m;last=m}}
+  let a=0,b=1439;
+  if(first>=0&&!(first===0&&last>=1435)){a=Math.max(0,first-40);b=Math.min(1439,last+40)}
+  const dur=Math.max(4000,(b-a)*9), t0=performance.now();
+  $('#playDay').textContent='Stop';
+  const step=t=>{const k=Math.min(1,(t-t0)/dur);S.min=Math.round(a+(b-a)*k);render();if(k<1)S.playing=requestAnimationFrame(step);else{S.playing=0;$('#playDay').textContent='Play the day'}};
+  S.playing=requestAnimationFrame(step);
+});
+S.city=guessCity(); sel.value=S.city;
+render();
+setInterval(()=>{if(S.live)render()},15000);
+
+/* ---------- part 2: the game ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const qs=new URLSearchParams(location.search);
+let seed=qs.has('seed')?(+qs.get('seed')>>>0):(Math.random()*2**32)>>>0;
+const Gm={rounds:[],i:0,aim:720,cast:false,res:[]};
+function makeRounds(){
+  const r=rng(seed), y=new Date().getUTCFullYear();
+  const far=CITIES.map((c,i)=>i).filter(i=>CITIES[i].far), rest=CITIES.map((c,i)=>i).filter(i=>!CITIES[i].far);
+  const pick=(arr,n)=>{const a=arr.slice(),out=[];while(out.length<n){out.push(a.splice(Math.floor(r()*a.length),1)[0])}return out};
+  const idx=pick(far,2).concat(pick(rest,3));
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  const rounds=[];
+  for(const ci of idx){
+    const c=CITIES[ci];
+    for(let tries=0;tries<60;tries++){
+      const doy=1+Math.floor(r()*daysIn(y)), min=9*60+30*Math.floor(r()*15);
+      const ms=localToUTC(c.tz,y,doy,min), sn=snapshot(c,ms);
+      if(sn.alt>10||tries===59){rounds.push({ci,y,doy,min,ms,sn});break}
+    }
+  }
+  return rounds;
+}
+function startGame(){
+  Gm.rounds=makeRounds(); Gm.i=0; Gm.res=[]; showRound();
+  $('#gplay').hidden=false; $('#gPrompt').hidden=false; $('#gEnd').hidden=true;
+}
+function pipsDraw(){
+  $('#pips').innerHTML=Gm.rounds.map((_,i)=>`<span class="${i<Gm.res.length?'done':i===Gm.i?'cur':''}"></span>`).join('');
+}
+function showRound(){
+  const R=Gm.rounds[Gm.i], c=CITIES[R.ci], dt=new Date(Date.UTC(R.y,0,R.doy));
+  Gm.cast=false; Gm.aim=R.min;
+  $('#gWhere').textContent=c.n;
+  $('#gWhen').textContent=dt.getUTCDate()+' '+MON[dt.getUTCMonth()]+' · '+hm(R.min)+' on the clock';
+  $('#gFacts').innerHTML=`<span>${latText(c.lat)}, ${lonText(c.lon)}</span><span>Zone ${utcLabel(R.sn.std)} (meridian ${lonText(R.sn.std/4)})</span><span>Summer time: ${R.sn.dstPart?'yes, +'+dur(R.sn.dstPart):'no'}</span>`;
+  $('#aimR').value=Gm.aim; $('#aimR').disabled=false;
+  $('#castB').hidden=false; $('#nextB').hidden=true; $('#gRes').hidden=true;
+  pipsDraw(); drawGame();
+}
+function drawGame(){
+  const R=Gm.rounds[Gm.i], c=CITIES[R.ci];
+  drawDial($('#gdial'),c.lat,{snap:R.sn,showClock:true,showShadow:Gm.cast,guessHa:(Gm.aim-720)/4});
+  $('#aimT').textContent=hm(Gm.aim);
+}
+function setAim(m){if(Gm.cast)return;Gm.aim=Math.max(300,Math.min(1140,Math.round(m)));$('#aimR').value=Gm.aim;drawGame()}
+$('#aimR').addEventListener('input',e=>setAim(+e.target.value));
+(function(){
+  const svg=$('#gdial'); let drag=false;
+  function at(e){
+    const R=Gm.rounds[Gm.i]; if(!R)return;
+    const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
+    const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const G=geo(CITIES[R.ci].lat);
+    const dx=q.x-G.root.x, dy=-q.y-G.root.y;
+    if(Math.hypot(dx,dy)<4)return;
+    const ha=dirToHa(G,dx,dy);
+    setAim(720+ha*4);
+  }
+  svg.addEventListener('pointerdown',e=>{if(Gm.cast)return;drag=true;svg.setPointerCapture(e.pointerId);at(e)});
+  svg.addEventListener('pointermove',e=>{if(drag)at(e)});
+  const end=()=>{drag=false};
+  svg.addEventListener('pointerup',end); svg.addEventListener('pointercancel',end);
+})();
+function scoreFor(err){return Math.max(0,Math.round(100-Math.abs(err)*100/120))}
+function cast(){
+  if(Gm.cast)return;
+  const R=Gm.rounds[Gm.i], c=CITIES[R.ci], sn=R.sn;
+  let err=Gm.aim-sn.sun; err=((err+720)%1440+1440)%1440-720;
+  const pts=scoreFor(err);
+  Gm.cast=true; Gm.res.push({ci:R.ci,aim:Gm.aim,sun:sn.sun,err,pts});
+  $('#aimR').disabled=true; $('#castB').hidden=true; $('#nextB').hidden=false;
+  $('#nextB').textContent=Gm.i<Gm.rounds.length-1?'Next place':'See the score';
+  const g=Math.round(sn.gap);
+  const why=[];
+  if(Math.abs(sn.lonPart)>=4) why.push(`longitude ${sdur(sn.lonPart)}`);
+  if(sn.dstPart) why.push(`summer time ${sdur(sn.dstPart)}`);
+  if(Math.abs(sn.eotPart)>=1) why.push(`equation of time ${sdur(sn.eotPart)}`);
+  const verdict=Math.abs(err)<=5?'Spot on.':Math.abs(err)<=20?'Close.':Math.abs(err)<=60?'Not bad.':'Way off.';
+  $('#gRes').hidden=false;
+  $('#gRes').innerHTML=`<div class="big">${verdict} The sun said <span class="t" style="color:var(--sun)">${hm(sn.sun)}</span>. You were ${Math.round(Math.abs(err))?dur(err)+' '+(err>0?'late':'early'):'exact'}: <span class="t">${pts}</span> points.</div><p>${c.n}'s clock runs ${Math.abs(g)<1?'level with':dur(g)+' '+(g>0?'ahead of':'behind')} the sun on this day${why.length?' ('+why.join(', ')+')':''}.</p>`;
+  pipsDraw(); drawGame();
+}
+function next(){
+  if(!Gm.cast)return;
+  if(Gm.i<Gm.rounds.length-1){Gm.i++;showRound();return}
+  // end
+  const tot=Gm.res.reduce((a,r)=>a+r.pts,0);
+  $('#gplay').hidden=true; $('#gPrompt').hidden=true; $('#gEnd').hidden=false;
+  $('#endBig').textContent=`${tot} / 500`;
+  $('#endSay').textContent=tot>=430?'You read the sky like a sundial maker.':tot>=330?'Good instincts: you knew which way the clocks lie.':tot>=200?'Half right. Longitude is the big one; summer time adds the hour.':'The clock fooled you. Try again: start from the zone meridian and count 4 minutes a degree.';
+  $('#tally').innerHTML=Gm.res.map(r=>`<tr><td>${CITIES[r.ci].n}</td><td class="n">you ${hm(r.aim)}</td><td class="n">sun ${hm(r.sun)}</td><td class="n">${r.pts}</td></tr>`).join('');
+  pipsDraw();
+}
+$('#castB').addEventListener('click',cast);
+$('#nextB').addEventListener('click',next);
+$('#againB').addEventListener('click',()=>{seed=(seed*1664525+1013904223)>>>0;startGame()});
+startGame();
+
+new MutationObserver(()=>{render();drawGame()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+window.__sunSays={
+  get state(){return {city:S.city,live:S.live,y:S.y,doy:S.doy,min:S.min,snap:S.snap&&{...S.snap,p:undefined},game:{i:Gm.i,aim:Gm.aim,cast:Gm.cast,res:Gm.res.slice(),rounds:Gm.rounds.map(r=>({city:CITIES[r.ci].n,doy:r.doy,min:r.min,sun:r.sn.sun,gap:r.sn.gap}))}}},
+  CITIES,snapshot,localToUTC,solar,geo,hourDir,dirToHa,
+  setCity(i){S.city=i;sel.value=i;render()},
+  setWhen(doy,min){stopPlay();S.live=false;S.doy=doy;S.min=min;render()},
+  now(){S.live=true;render()},
+  setAim,cast,next,start:startGame
+};
+})();
+</script>
+</body></html>

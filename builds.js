@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "sun-says",
+    title: "Sun Says",
+    date: "2026-12-14",
+    kind: "Time and ritual",
+    blurb: "A sundial and your watch almost never agree. Pick one of twenty cities and a garden dial laid out for its latitude throws the shadow the real sun would throw there, now or at any hour of the year, beside a cobalt line for the clock. The gap splits into longitude, summer time and the equation of time: Madrid's sun runs over two hours late in June, Kashgar's nearly three. Then guess where the shadow will fall in five places.",
+    font: "'League Spartan', system-ui, sans-serif", fontWeight: 800, letterSpacing: "-0.03em",
+    bg: "#de4a7f", fg: "#2a1820", accent: "#1d4fd0", accent2: "#b85c00", panel: "#fbf4ea",
+    why: "Every sundial in a garden looks wrong, and I wanted one that is honest about why: the real shadow for a real place, with the clock's error broken into three causes you can watch change as you drag the date and the hour.",
+    hook: "A working sundial for twenty cities, and why it never agrees with your watch.",
+    motif: "sunSays"
+  },
+  {
     slug: "top-half",
     title: "Top Half",
     date: "2026-12-12",
