@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "who-went-by",
+    title: "Who Went By",
+    date: "2026-12-15",
+    kind: "Field guide and reference",
+    blurb: "Something crossed the snow before you got up. Drag a tape measure across the trail to get its stride, tap a print to see it under a hand lens on a centimetre grid, then name who it was from twelve animals and birds: fox, dog, cat, badger, hedgehog, stoat, squirrel, rabbit, hare, roe deer, pheasant, blackbird. Eight trails a round, each one walked, trotted, bounded or hopped at its own spacing. The guide below has every print drawn to scale, and Lay a trail walks any of them across the snow with the stride marked.",
+    font: "'Hanken Grotesk', system-ui, sans-serif", fontWeight: 900, letterSpacing: "-0.035em",
+    bg: "#f6f8fb", fg: "#14202c", accent: "#c8460f", accent2: "#f2bf0a", panel: "#ffffff",
+    why: "A field guide to tracks is only half the skill; the other half is kneeling in the snow with a tape, so I wanted the guide and the kneeling together: real print sizes and real gait spacings, and a ruler that tells you a fox from a dog before the pictures do.",
+    hook: "Measure a trail in fresh snow and name the animal that made it.",
+    motif: "whoWentBy"
+  },
+  {
     slug: "sun-says",
     title: "Sun Says",
     date: "2026-12-14",
