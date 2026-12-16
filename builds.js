@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "hush-permit",
+    title: "Hush Permit",
+    date: "2026-12-16",
+    kind: "Speculative world",
+    blurb: "Lullbury, 2061: every bedroom has a legal night-time noise limit, and you work the night desk at the Hush Permit Office. Drag tonight's noisy permits (a fortieth birthday, drum practice, a drone dock, a new heat pump) into each applicant's 24-metre zone so no bedroom goes over. Sound drops 6 dB per doubling of distance, a house in the way takes 10 dB off, a hedge 6, and noises add as energy, so two 40s make 43. The ward's magenta noise map redraws as you drag, and tapping a house shows what its bedroom hears and from where. Eight nights from one permit to five, then overtime.",
+    font: "'Chango', system-ui, sans-serif",
+    bg: "#d4ec4c", fg: "#17180f", accent: "#c4167f", panel: "#fbfbf4",
+    why: "I wanted a puzzle where the board is invisible until you touch it: sound spreading round houses and through gaps, so the answer is 'put the drums behind No. 6', and the arithmetic of decibels (two quiet things are not twice as loud) does the teaching on its own.",
+    hook: "Place the town's noisy permits so no bedroom goes over its legal limit.",
+    motif: "hushPermit"
+  },
+  {
     slug: "who-went-by",
     title: "Who Went By",
     date: "2026-12-15",

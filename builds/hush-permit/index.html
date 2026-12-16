@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hush Permit</title>
+<meta name="theme-color" content="#d4ec4c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chango&family=Gantari:wght@400;500;600;700;800&family=Inconsolata:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* IDEA    Lullbury, 2061: every bedroom has a legal night-time noise limit, and you place tonight's noisy permits
+   PICTURE a hi-vis lime council page, a white planning sheet of the ward with magenta noise contours
+   MOVES   drag a permit into its applicant's zone; houses and hedges screen sound; levels add as energy */
+:root{
+  --ground:#d4ec4c; --ground2:#c4df36; --ink:#17180f; --ink2:#45473a; --sheet:#fbfbf4; --sheet-line:#e7e8d9;
+  --card:#ffffff; --card-line:#17180f; --mag:#c4167f; --mag-soft:#f7d6ea; --ok:#1b7a3d; --hedge:#2f6b2b;
+  --roof:#ffffff; --roof-line:#17180f; --shadow:rgba(23,24,15,.18); --muted:#5a5c4c; --chipbg:#f4f8dc;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#141609; --ground2:#1c1f0e; --ink:#eef3d2; --ink2:#c9cfac; --sheet:#1f2213; --sheet-line:#2c301b;
+  --card:#22251a; --card-line:#d4ec4c; --mag:#ff5cb6; --mag-soft:#4a1838; --ok:#7fd88f; --hedge:#5aa451;
+  --roof:#2d311f; --roof-line:#d4ec4c; --shadow:rgba(0,0,0,.45); --muted:#a3a98a; --chipbg:#2a2e1c; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --ground:#141609; --ground2:#1c1f0e; --ink:#eef3d2; --ink2:#c9cfac; --sheet:#1f2213; --sheet-line:#2c301b;
+  --card:#22251a; --card-line:#d4ec4c; --mag:#ff5cb6; --mag-soft:#4a1838; --ok:#7fd88f; --hedge:#5aa451;
+  --roof:#2d311f; --roof-line:#d4ec4c; --shadow:rgba(0,0,0,.45); --muted:#a3a98a; --chipbg:#2a2e1c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:16px/1.5 Gantari,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(-45deg,transparent 0 22px,var(--ground2) 22px 30px);opacity:.55;z-index:-1}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 16px 56px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 22px;margin-bottom:14px}
+.kicker{font:700 12px/1.2 Inconsolata,ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 6px}
+h1{font:400 clamp(38px,7vw,64px)/.95 Chango,Gantari,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+.lede{max-width:520px;margin:0;font-size:16px;color:var(--ink2);flex:1 1 300px}
+.lede b{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--card);border:2px solid var(--card-line);border-radius:14px 14px 0 0;padding:10px 12px;border-bottom:0}
+.night{font:800 14px/1.2 Inconsolata,ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+.status{flex:1 1 100%;order:3;font-weight:600;font-size:15px;line-height:1.5;height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.night{flex:1 1 auto}
+.status .bad{color:var(--mag)}
+.status .good{color:var(--ok)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:700 14px/1 Gantari,system-ui,sans-serif;border-radius:999px;border:2px solid var(--card-line);background:var(--card);color:var(--ink);padding:9px 14px;cursor:pointer;min-height:40px}
+button:hover{background:var(--chipbg)}
+button:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+button.go{background:var(--mag);border-color:var(--mag);color:#fff}
+button.go:hover{filter:brightness(1.08);background:var(--mag)}
+button[hidden]{display:none}
+.stage{position:relative;background:var(--sheet);border:2px solid var(--card-line);border-radius:0 0 14px 14px;overflow:hidden;box-shadow:0 10px 0 -2px var(--shadow)}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+.stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-7deg) scale(.6);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .25s;border:5px solid var(--mag);color:var(--mag);border-radius:12px;padding:8px 18px 10px;text-align:center;background:color-mix(in srgb,var(--sheet) 86%,transparent)}
+.stamp.on{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(1)}
+.stamp b{display:block;font:400 clamp(22px,4.4vw,38px)/1 Chango,Gantari,sans-serif;letter-spacing:.02em}
+.stamp span{font:700 13px/1.3 Inconsolata,ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:12px 2px 0;font:600 12px/1 Inconsolata,ui-monospace,monospace;color:var(--ink2)}
+.legend i{display:inline-block;width:22px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:3px;border:1px solid var(--shadow);background-color:var(--sheet)!important}
+.play{max-width:max(560px,min(100%,calc((100vh - 385px)*1.4)));margin:14px auto 0}
+.memo{margin:0 0 10px;font-size:15px;color:var(--ink2);max-width:760px}
+.memo b{color:var(--ink)}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+.inspect,.ledger{max-width:max(560px,min(100%,calc((100vh - 385px)*1.4)));margin-left:auto;margin-right:auto}
+.permit{position:relative;display:flex;gap:10px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--card-line);border-radius:12px;padding:9px 11px;min-height:64px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font:inherit;color:inherit;width:100%}
+.permit:hover{background:var(--chipbg)}
+.permit.sel{outline:3px solid var(--mag);outline-offset:1px}
+.permit.placed{border-style:dashed}
+.permit .disc{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--sheet);display:grid;place-items:center;font:800 16px/1 Inconsolata,ui-monospace,monospace}
+.permit.placed .disc{background:var(--mag);color:#fff}
+.permit .t{display:block;font-weight:700;font-size:15px;line-height:1.2}
+.permit .s{display:block;font:600 12.5px/1.3 Inconsolata,ui-monospace,monospace;color:var(--muted);margin-top:2px}
+.inspect{margin-top:14px;background:var(--card);border:2px solid var(--card-line);border-radius:12px;padding:12px 14px;font-size:15px;min-height:56px}
+.inspect h3{margin:0 0 4px;font:800 14px/1.2 Inconsolata,ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase}
+.inspect ul{margin:6px 0 0;padding:0;list-style:none;font:600 14px/1.55 Inconsolata,ui-monospace,monospace}
+.inspect .hint{color:var(--muted);margin:0}
+.ledger{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 0;align-items:center;font:700 12px/1 Inconsolata,ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+.ledger button{min-height:32px;padding:6px 10px;font:800 12px/1 Inconsolata,ui-monospace,monospace}
+.ledger button.done{background:var(--ink);color:var(--sheet)}
+.ledger button.cur{outline:3px solid var(--mag);outline-offset:1px}
+.ledger button:disabled{opacity:.4;cursor:default}
+.act{margin-top:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px}
+.act h2{grid-column:1/-1;font:400 26px/1.1 Chango,Gantari,sans-serif;margin:0 0 2px}
+.clause{background:var(--sheet);border:2px solid var(--card-line);border-radius:12px;padding:12px 14px;font-size:15px}
+.clause b{display:block;font:800 12px/1.2 Inconsolata,ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mag);margin-bottom:4px}
+.foot{margin-top:22px;font-size:13px;color:var(--ink2)}
+@media (max-width:560px){
+  .wrap{padding:14px 12px 40px}
+  header{margin-bottom:10px}
+  .lede{font-size:15px}
+  .bar{padding:8px 10px;gap:6px 8px}
+  .status{font-size:14px}
+  .stamp{padding:6px 12px 8px;border-width:4px}
+  .stamp span{font-size:11px}
+  .tray{grid-template-columns:1fr 1fr;gap:8px}
+  .play,.inspect,.ledger{max-width:none}
+  .memo{font-size:14px;margin-bottom:8px}
+  .permit{padding:8px;gap:8px;min-height:58px}
+  .permit .disc{width:28px;height:28px;font-size:14px}
+  .permit .t{font-size:13.5px}
+  .permit .s{font-size:11.5px}
+  button{padding:8px 11px;font-size:13px;min-height:38px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="kicker">Lullbury Hush Permit Office · Ward 3 · 2061</p>
+      <h1>Hush Permit</h1>
+    </div>
+    <p class="lede">Every bedroom in Lullbury has a <b>legal night-time limit</b>. Tonight's applicants want to make noise anyway. Drag each permit into its applicant's zone so <b>no bedroom goes over</b>.</p>
+  </header>
+
+  <p class="memo" id="memo"></p>
+  <div class="tray" id="tray"></div>
+  <div class="play">
+  <div class="bar">
+    <span class="night" id="night">Night 1 of 8</span>
+    <span class="status" id="status" aria-live="polite"></span>
+    <div class="btns">
+      <button id="hint" title="The night clerk puts one permit where it can go">Clerk's hint</button>
+      <button id="reset">Clear</button>
+      <button id="next" class="go" hidden>Next night →</button>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="map" width="1400" height="1000" aria-label="Plan of the ward: houses with bedroom windows, hedges, and permits you place"></canvas>
+    <div class="stamp" id="stamp"><b>GRANTED</b><span id="stampSub">Lullbury sleeps</span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  </div>
+
+
+  <div class="inspect" id="inspect"></div>
+
+  <div class="ledger" id="ledger"></div>
+
+  <section class="act">
+    <h2>The Hush Act, as the clerk explains it</h2>
+    <div class="clause"><b>1 · Limits</b>Every bedroom window has a limit, set by who sleeps behind it. A newborn gets about 30 dB; someone with earplugs in, nearer 50.</div>
+    <div class="clause"><b>2 · Zones</b>A permit must sit within 24 metres of the applicant's house, out in the open. Applicants waive their own limit for their own noise, never for a neighbour's.</div>
+    <div class="clause"><b>3 · Distance</b>Sound loses 6 dB every time the distance doubles. Fifty metres is quieter than twenty-five, but not by as much as you'd hope.</div>
+    <div class="clause"><b>4 · Screens</b>A house standing in the way takes 10 dB off, a hedge 6 (two of each at most). That includes the sleeper's own house: put noise behind it.</div>
+    <div class="clause"><b>5 · Adding up</b>Noises add as energy, not as numbers. Two 40 dB sounds make 43 dB, not 80. Ten of them make 50.</div>
+  </section>
+  <p class="foot">Each night is generated around a placement the office knows works, with a little slack, so every night can be signed off. Tap a house to see what it hears, and from where.</p>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const W=140,H=100,ZONE=24,AMBIENT=22;
+const NIGHTS=8;
+const CFG={ // per night 1..8
+  k:[1,2,2,3,3,4,4,5], n:[7,8,8,9,9,10,10,10], hedges:[0,1,1,2,2,2,3,3],
+  margin:[3,3,2.5,2.5,2,2,2,2],
+  hi:[.45,.3,.2,.12,.08,.05,.035,.025], lo:[.06,.02,.006,.003,.0025,.0017,.0017,.0017]
+};
+const TYPES=[
+  {k:'P',name:'Fortieth birthday',S:84},
+  {k:'D',name:'Drum practice',S:88},
+  {k:'H',name:'New heat pump',S:68},
+  {k:'B',name:'Night bakery fan',S:74},
+  {k:'T',name:'Hot tub + speaker',S:78},
+  {k:'R',name:'Drone dock',S:76},
+  {k:'K',name:'Karaoke rehearsal',S:86},
+  {k:'C',name:'Telescope club',S:70},
+  {k:'F',name:'Fox-scaring chimes',S:72},
+  {k:'G',name:'Glass recycling',S:82}
+];
+const NAMES=['Okafor','Brennan','Hale','Nakamura','Price','Adeyemi','Lund','Moss','Varga','Quinn','Ruiz','Ashby','Feld','Imrie','Petrov','Shah','Toller','Wynn','Cole','Dunmore'];
+const MEMOS=[
+  "Just the one application tonight. Drag it into the dashed zone round the applicant's house and watch the bedroom numbers.",
+  "Two applicants, one street. Remember a house in the way takes 10 dB off: the far side of a house is the quiet side.",
+  "Hedges help too, but only 6 dB. Tap any house to see exactly what it is hearing, and from where.",
+  "Three permits. Noises add up, so two that are each fine alone can still keep someone awake together.",
+  "The office is busy tonight. Settle the loudest permit first, then fit the rest around it.",
+  "Four applicants. If you're stuck, the night clerk will place one for you.",
+  "A newborn has moved in somewhere on the ward. You'll find out where.",
+  "The last night of the month and everybody wants a permit. Five noises, ten bedrooms, one quiet ward."
+];
+function sleeper(a){
+  if(a<=30)return 'a newborn';
+  if(a<=33)return 'a night nurse, finally asleep';
+  if(a<=36)return 'an exam in the morning';
+  if(a<=40)return 'the 5 a.m. shift';
+  if(a<=44)return 'a light snorer';
+  if(a<=49)return 'a heavy sleeper';
+  return 'earplugs in';
+}
+// ---------- rng ----------
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// ---------- geometry ----------
+function segRect(ax,ay,bx,by,r){
+  const x0=r.x+.25,y0=r.y+.25,x1=r.x+r.w-.25,y1=r.y+r.h-.25;
+  const dx=bx-ax,dy=by-ay;let t0=0,t1=1;
+  const p=[-dx,dx,-dy,dy],q=[ax-x0,x1-ax,ay-y0,y1-ay];
+  for(let i=0;i<4;i++){
+    if(p[i]===0){if(q[i]<0)return false}
+    else{const t=q[i]/p[i];if(p[i]<0){if(t>t1)return false;if(t>t0)t0=t}else{if(t<t0)return false;if(t<t1)t1=t}}
+  }
+  return t1-t0>1e-6;
+}
+function segSeg(a,b,c,d){
+  const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  const d1=o(c,d,a),d2=o(c,d,b),d3=o(a,b,c),d4=o(a,b,d);
+  return ((d1>0)!==(d2>0))&&((d3>0)!==(d4>0))&&d1!==0&&d2!==0;
+}
+function inRect(x,y,r,pad){return x>r.x-pad&&x<r.x+r.w+pad&&y>r.y-pad&&y<r.y+r.h+pad}
+// one source at (sx,sy) heard at point (px,py)
+function hear(S,sx,sy,px,py,houses,hedges){
+  const d=Math.max(1,Math.hypot(px-sx,py-sy));
+  let L=S-20*Math.log10(d),nb=0,nh=0;
+  for(const h of houses){if(segRect(sx,sy,px,py,h)){nb++;if(nb>=2)break}}
+  for(const e of hedges){if(segSeg([sx,sy],[px,py],e.a,e.b)){nh++;if(nh>=2)break}}
+  return {L:L-10*nb-6*nh,nb,nh,d};
+}
+const sum=arr=>10*Math.log10(arr.reduce((s,L)=>s+Math.pow(10,L/10),Math.pow(10,AMBIENT/10)));
+// ---------- generator ----------
+function validPos(lv,i,x,y){
+  if(x<2||x>W-2||y<2||y>H-2)return false;
+  const o=lv.houses[lv.src[i].owner];
+  if(Math.hypot(x-o.cx,y-o.cy)>ZONE)return false;
+  for(const h of lv.houses)if(inRect(x,y,h,1.5))return false;
+  return true;
+}
+function samplePos(lv,i,rnd){
+  const o=lv.houses[lv.src[i].owner];
+  for(let t=0;t<400;t++){
+    const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*ZONE,x=o.cx+Math.cos(a)*r,y=o.cy+Math.sin(a)*r;
+    if(validPos(lv,i,x,y))return [x,y];
+  }
+  return null;
+}
+function levels(lv,pos){ // pos: array of [x,y] or null per source
+  return lv.houses.map((h,hi)=>{
+    const parts=[];
+    lv.src.forEach((s,i)=>{if(!pos[i]||s.owner===hi)return;parts.push(hear(s.S,pos[i][0],pos[i][1],h.wx,h.wy,lv.houses,lv.hedges).L)});
+    return sum(parts);
+  });
+}
+function solvedBy(lv,pos){const L=levels(lv,pos);return L.every((v,i)=>v<=lv.houses[i].allow+1e-9)}
+function build(seed,night){
+  const ni=Math.min(night,NIGHTS)-1,rnd=mulberry(seed);
+  const lv={seed,night,houses:[],hedges:[],src:[]};
+  const N=CFG.n[ni];
+  for(let t=0;t<3000&&lv.houses.length<N;t++){
+    const big=rnd()<.5,w=big?11+rnd()*3:8+rnd()*2.5,h=big?8+rnd()*2:11+rnd()*3;
+    const x=4+rnd()*(W-8-w),y=4+rnd()*(H-8-h);
+    const r={x,y,w,h};
+    if(lv.houses.some(o=>x<o.x+o.w+8&&x+w+8>o.x&&y<o.y+o.h+8&&y+h+8>o.y))continue;
+    lv.houses.push(r);
+  }
+  if(lv.houses.length<N)return null;
+  lv.houses.sort((a,b)=>(a.y+a.h/2>b.y+b.h/2+15?1:b.y+b.h/2>a.y+a.h/2+15?-1:a.x-b.x));
+  lv.houses.forEach((h,i)=>{
+    h.cx=h.x+h.w/2;h.cy=h.y+h.h/2;h.no=i+1;
+    const side=Math.floor(rnd()*4);h.side=side;
+    if(side===0){h.wx=h.cx;h.wy=h.y-.6}else if(side===1){h.wx=h.x+h.w+.6;h.wy=h.cy}
+    else if(side===2){h.wx=h.cx;h.wy=h.y+h.h+.6}else{h.wx=h.x-.6;h.wy=h.cy}
+    h.name=NAMES[Math.floor(rnd()*NAMES.length)];
+  });
+  for(let t=0;t<400&&lv.hedges.length<CFG.hedges[ni];t++){
+    const vert=rnd()<.5,len=14+rnd()*16,x=6+rnd()*(W-12),y=6+rnd()*(H-12);
+    const a=[x,y],b=vert?[x,Math.min(H-4,y+len)]:[Math.min(W-4,x+len),y];
+    if(Math.hypot(b[0]-a[0],b[1]-a[1])<12)continue;
+    if(lv.houses.some(h=>segRect(a[0],a[1],b[0],b[1],{x:h.x-3,y:h.y-3,w:h.w+6,h:h.h+6})))continue;
+    if(lv.hedges.some(e=>Math.hypot(e.a[0]-a[0],e.a[1]-a[1])<20))continue;
+    lv.hedges.push({a,b});
+  }
+  const k=CFG.k[ni];
+  const owners=[],types=[];
+  while(owners.length<k){const o=Math.floor(rnd()*N);if(!owners.includes(o))owners.push(o)}
+  while(types.length<k){const t=Math.floor(rnd()*TYPES.length);if(!types.includes(t))types.push(t)}
+  lv.src=owners.map((o,i)=>({id:i,owner:o,...TYPES[types[i]]}));
+  const sol=[];
+  for(let i=0;i<k;i++){const p=samplePos(lv,i,rnd);if(!p)return null;sol.push(p)}
+  lv.sol=sol;
+  const L=levels(lv,sol);
+  for(let i=0;i<N;i++){
+    let a=Math.ceil(L[i]+CFG.margin[ni]);
+    if(a>52)return null;
+    lv.houses[i].allow=Math.max(28,a);
+  }
+  // how often a careless clerk gets it right
+  const mc=mulberry(seed^0x5eed),M=600;let hits=0;
+  for(let t=0;t<M;t++){
+    const pos=lv.src.map((_,i)=>samplePos(lv,i,mc));
+    if(pos.some(p=>!p))continue;
+    if(solvedBy(lv,pos))hits++;
+  }
+  lv.frac=hits/M;
+  return lv;
+}
+function makeNight(night,base){
+  const ni=Math.min(night,NIGHTS)-1;let last=null;
+  for(let s=base;s<base+400;s++){
+    const lv=build(s,night);if(!lv)continue;last=lv;
+    if(lv.frac<=CFG.hi[ni]&&lv.frac>=CFG.lo[ni])return lv;
+  }
+  return last;
+}
+
+// ---------- state ----------
+let store={};try{store=JSON.parse(localStorage.getItem('hushPermit')||'{}')||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem('hushPermit',JSON.stringify(store))}catch(e){}};
+store.done=store.done||[];
+let night=1,lv=null,pos=[],sel=null,insp=null,hints=0,solved=false,drag=null,extraSeed=0;
+const cache={};
+function load(n,seedOverride){
+  night=n;
+  const base=seedOverride!=null?seedOverride:(n*1013+77);
+  const key=n+':'+base;
+  lv=cache[key]||(cache[key]=makeNight(n,base));
+  pos=lv.src.map(()=>null);sel=null;insp=null;hints=0;solved=false;drag=null;
+  $('#stamp').classList.remove('on');
+  renderTray();renderLedger();update();
+  $('#memo').innerHTML=n<=NIGHTS?MEMOS[n-1]:"Overtime. A fresh ward, five applicants, and the same Act. Sign off as many nights as you like.";
+}
+const $=s=>document.querySelector(s);
+const cv=$('#map'),ctx=cv.getContext('2d');
+
+// ---------- tray ----------
+function renderTray(){
+  $('#tray').innerHTML=lv.src.map((s,i)=>{
+    const o=lv.houses[s.owner];
+    return `<button class="permit" data-i="${i}" aria-label="${s.name} for No. ${o.no}, ${s.S} dB. Drag onto the map or tap, then tap the map."><span class="disc">${s.k}</span><span><span class="t">${s.name}</span><span class="s">No. ${o.no} · ${o.name} · ${s.S} dB</span></span></button>`;
+  }).join('');
+  document.querySelectorAll('.permit').forEach(el=>{
+    el.addEventListener('pointerdown',e=>startDrag(e,+el.dataset.i,'tray'));
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(+el.dataset.i)}});
+  });
+}
+function syncTray(){
+  document.querySelectorAll('.permit').forEach(el=>{
+    const i=+el.dataset.i;el.classList.toggle('placed',!!pos[i]);el.classList.toggle('sel',sel===i);
+  });
+}
+function renderLedger(){
+  let h='<span>Nights signed off</span>';
+  for(let n=1;n<=NIGHTS;n++){
+    const done=store.done.includes(n),open=n===1||store.done.includes(n-1)||done;
+    h+=`<button data-n="${n}" class="${done?'done':''} ${n===night?'cur':''}" ${open?'':'disabled'} aria-label="Night ${n}${done?', signed off':''}">${n}</button>`;
+  }
+  if(store.done.includes(NIGHTS))h+=`<button data-n="x" class="${night>NIGHTS?'cur':''}">Overtime${store.extra?' · '+store.extra:''}</button>`;
+  $('#ledger').innerHTML=h;
+  $('#ledger').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.n==='x'){extraSeed=Math.floor(Math.random()*1e6);load(NIGHTS+1,50000+extraSeed)}else load(+b.dataset.n);
+  }));
+}
+function select(i){sel=sel===i?null:i;insp=null;syncTray();update()}
+
+// ---------- evaluation + ui ----------
+let cur=[];
+function evaluate(extra){ // extra: {i,x,y} drag preview
+  const p=pos.slice();if(extra)p[extra.i]=[extra.x,extra.y];
+  return levels(lv,p);
+}
+function update(){
+  const preview=drag&&drag.over?{i:drag.i,x:drag.x,y:drag.y}:null;
+  cur=evaluate(preview);
+  const over=cur.map((v,i)=>v>lv.houses[i].allow+1e-9?i:-1).filter(i=>i>=0);
+  const unplaced=pos.filter(p=>!p).length;
+  const was=solved;
+  solved=!preview&&unplaced===0&&over.length===0;
+  const nTxt=night<=NIGHTS?`Night ${night} of ${NIGHTS}`:`Overtime`;
+  $('#night').textContent=nTxt;
+  let st='';
+  if(solved)st=`<span class="good">${lv.src.length>1?'All '+lv.src.length+' granted':'Granted'}. Every bedroom is under its limit.</span>`;
+  else{
+    const parts=[];
+    if(over.length)parts.push(`<span class="bad">${over.length} bedroom${over.length>1?'s':''} over the limit</span>`);
+    else if(pos.some(p=>p)||preview)parts.push('<span class="good">no bedroom over</span>');
+    if(unplaced)parts.push(`${unplaced} permit${unplaced>1?'s':''} to place`);
+    st=parts.join(' · ');
+  }
+  $('#status').innerHTML=st;
+  $('#next').hidden=!solved;
+  $('#hint').hidden=solved;
+  if(solved&&!was){
+    if(night<=NIGHTS&&!store.done.includes(night)){store.done.push(night);}
+    if(night>NIGHTS)store.extra=(store.extra||0)+1;
+    save();renderLedger();
+    $('#stampSub').textContent=hints?`with ${hints} clerk's hint${hints>1?'s':''}`:'Lullbury sleeps';
+    $('#stamp').classList.add('on');
+    $('#next').textContent=night<NIGHTS?'Next night →':night===NIGHTS?'Overtime →':'Another night →';
+  }
+  if(!solved)$('#stamp').classList.remove('on');
+  renderInspect();syncTray();requestDraw();
+}
+function renderInspect(){
+  const el=$('#inspect');
+  if(insp==null){
+    const s=sel!=null?lv.src[sel]:null;
+    el.innerHTML=s?`<h3>${s.name} · ${s.S} dB at 1 m</h3><p class="hint">Applicant: No. ${lv.houses[s.owner].no} (${lv.houses[s.owner].name}). Tap inside the dashed zone on the map to place it.</p>`
+      :`<h3>Inspector</h3><p class="hint">Tap a house to hear what its bedroom hears. Each house shows its limit (big) and what it's hearing now (small).</p>`;
+    return;
+  }
+  const h=lv.houses[insp];
+  const rows=[];
+  lv.src.forEach((s,i)=>{
+    const p=drag&&drag.over&&drag.i===i?[drag.x,drag.y]:pos[i];
+    if(!p)return;
+    if(s.owner===insp){rows.push(`<li>${s.k} ${s.name}: own permit, waived</li>`);return}
+    const r=hear(s.S,p[0],p[1],h.wx,h.wy,lv.houses,lv.hedges);
+    const scr=[r.nb?`${Math.min(r.nb,2)} house${r.nb>1?'s':''} −${10*Math.min(r.nb,2)}`:'',r.nh?`${Math.min(r.nh,2)} hedge${r.nh>1?'s':''} −${6*Math.min(r.nh,2)}`:''].filter(Boolean).join(', ');
+    rows.push(`<li>${s.k} ${s.name}: ${r.L.toFixed(1)} dB <span style="color:var(--muted)">(${Math.round(r.d)} m${scr?', '+scr:''})</span></li>`);
+  });
+  const v=cur[insp],ok=v<=h.allow+1e-9;
+  el.innerHTML=`<h3>No. ${h.no} · ${h.name} · ${sleeper(h.allow)}</h3>
+  <p class="hint">Limit <b style="color:var(--ink)">${h.allow} dB</b> · hearing <b style="color:${ok?'var(--ok)':'var(--mag)'}">${v.toFixed(1)} dB</b>${ok?'':' · over'}</p>
+  <ul>${rows.length?rows.join(''):'<li>Nothing yet but the town hum (22 dB).</li>'}</ul>`;
+}
+
+// ---------- drawing ----------
+let dpr=1,scale=10,needs=false;
+function resize(){
+  const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.max(200,Math.round(r.width));
+  cv.width=Math.round(w*dpr);cv.height=Math.round(w*H/W*dpr);
+  scale=cv.width/W;requestDraw();
+}
+function requestDraw(){if(!needs){needs=true;requestAnimationFrame(()=>{needs=false;draw()})}}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const BANDS=[30,35,40,45,50,55];
+function bandColors(){
+  const dark=css('--ground')==='#141609';
+  return dark?['rgba(255,92,182,.10)','rgba(255,92,182,.20)','rgba(255,92,182,.32)','rgba(255,92,182,.46)','rgba(255,92,182,.62)','rgba(255,150,210,.8)']
+             :['rgba(196,22,127,.07)','rgba(196,22,127,.15)','rgba(196,22,127,.26)','rgba(196,22,127,.40)','rgba(196,22,127,.56)','rgba(120,8,76,.72)'];
+}
+const field=document.createElement('canvas');const FX=140,FY=100;field.width=FX;field.height=FY;
+const fctx=field.getContext('2d');
+function drawField(p){
+  const cols=bandColors().map(c=>{const m=c.match(/[\d.]+/g);return m.map(Number)});
+  const img=fctx.createImageData(FX,FY),d=img.data;
+  const live=lv.src.map((s,i)=>p[i]?{S:s.S,x:p[i][0],y:p[i][1]}:null).filter(Boolean);
+  if(live.length){
+    for(let j=0;j<FY;j++)for(let i=0;i<FX;i++){
+      const x=(i+.5)*W/FX,y=(j+.5)*H/FY;
+      let e=0;for(const s of live)e+=Math.pow(10,hear(s.S,s.x,s.y,x,y,lv.houses,lv.hedges).L/10);
+      const L=10*Math.log10(e);
+      let b=-1;for(let k=BANDS.length-1;k>=0;k--)if(L>=BANDS[k]){b=k;break}
+      if(b<0)continue;const c=cols[b],o=(j*FX+i)*4;
+      d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=Math.round(c[3]*255);
+    }
+  }
+  fctx.putImageData(img,0,0);
+}
+function draw(){
+  if(!lv)return;
+  const c=ctx,s=scale;
+  c.setTransform(1,0,0,1,0,0);
+  c.fillStyle=css('--sheet');c.fillRect(0,0,cv.width,cv.height);
+  // planning grid every 10 m
+  c.strokeStyle=css('--sheet-line');c.lineWidth=Math.max(1,dpr);
+  c.beginPath();for(let x=10;x<W;x+=10){c.moveTo(x*s,0);c.lineTo(x*s,cv.height)}for(let y=10;y<H;y+=10){c.moveTo(0,y*s);c.lineTo(cv.width,y*s)}c.stroke();
+  const p=pos.slice();if(drag&&drag.over)p[drag.i]=[drag.x,drag.y];
+  drawField(p);
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(field,0,0,cv.width,cv.height);
+  const ink=css('--ink'),mag=css('--mag');
+  // zone for selected / dragged
+  const zi=drag?drag.i:sel;
+  if(zi!=null){
+    const o=lv.houses[lv.src[zi].owner];
+    c.save();c.setLineDash([1.6*s,1.1*s]);c.lineWidth=Math.max(2,.35*s);c.strokeStyle=mag;c.fillStyle=css('--mag-soft');c.globalAlpha=.55;
+    c.beginPath();c.arc(o.cx*s,o.cy*s,ZONE*s,0,Math.PI*2);c.fill();c.globalAlpha=1;c.stroke();c.restore();
+  }
+  // hedges
+  for(const e of lv.hedges){
+    c.strokeStyle=css('--hedge');c.lineCap='round';c.lineWidth=2.2*s;
+    c.beginPath();c.moveTo(e.a[0]*s,e.a[1]*s);c.lineTo(e.b[0]*s,e.b[1]*s);c.stroke();
+    const len=Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]),n=Math.floor(len/1.8);
+    c.fillStyle=css('--hedge');
+    for(let k=0;k<=n;k++){const t=k/n,x=e.a[0]+(e.b[0]-e.a[0])*t,y=e.a[1]+(e.b[1]-e.a[1])*t;c.beginPath();c.arc(x*s,y*s,1.35*s,0,Math.PI*2);c.fill()}
+  }
+  // inspector rays
+  if(insp!=null){
+    const h=lv.houses[insp];
+    c.save();c.lineWidth=Math.max(1.5,.22*s);c.setLineDash([.8*s,.6*s]);c.strokeStyle=ink;
+    lv.src.forEach((src,i)=>{if(!p[i]||src.owner===insp)return;c.beginPath();c.moveTo(h.wx*s,h.wy*s);c.lineTo(p[i][0]*s,p[i][1]*s);c.stroke()});
+    c.restore();
+  }
+  // houses
+  const small=cv.width/dpr<600;
+  lv.houses.forEach((h,i)=>{
+    const over=cur[i]>h.allow+1e-9,own=lv.src.some(q=>q.owner===i);
+    c.fillStyle=css('--shadow');c.fillRect((h.x+.5)*s,(h.y+.7)*s,h.w*s,h.h*s);
+    c.fillStyle=over?mag:css('--roof');c.fillRect(h.x*s,h.y*s,h.w*s,h.h*s);
+    c.lineWidth=Math.max(1.5,(insp===i?.55:.25)*s);c.strokeStyle=insp===i?mag:css('--roof-line');
+    if(over)c.strokeStyle=ink;
+    c.strokeRect(h.x*s,h.y*s,h.w*s,h.h*s);
+    // ridge
+    c.globalAlpha=.16;c.lineWidth=Math.max(1,.15*s);c.beginPath();
+    if(h.w>h.h){c.moveTo((h.x+h.h/2)*s,h.cy*s);c.lineTo((h.x+h.w-h.h/2)*s,h.cy*s)}else{c.moveTo(h.cx*s,(h.y+h.w/2)*s);c.lineTo(h.cx*s,(h.y+h.h-h.w/2)*s)}
+    c.stroke();c.globalAlpha=1;
+    // bedroom window
+    c.strokeStyle=over?mag:ink;c.lineWidth=1.1*s;c.lineCap='butt';c.beginPath();
+    const wl=1.6;
+    if(h.side===0||h.side===2){const y=h.side===0?h.y:h.y+h.h;c.moveTo((h.cx-wl)*s,y*s);c.lineTo((h.cx+wl)*s,y*s)}
+    else{const x=h.side===3?h.x:h.x+h.w;c.moveTo(x*s,(h.cy-wl)*s);c.lineTo(x*s,(h.cy+wl)*s)}
+    c.stroke();
+    // label
+    c.fillStyle=over?'#fff':ink;c.textAlign='center';c.textBaseline='middle';
+    const big=Math.max(12*dpr,Math.min(h.w,h.h)*s*(small?.44:.36));
+    c.font=`800 ${big}px Inconsolata, ui-monospace, monospace`;
+    c.fillText(String(h.allow),h.cx*s,(h.cy-(small?0.9:1.1))*s);
+    c.font=`700 ${Math.max(9.5*dpr,big*.62)}px Inconsolata, ui-monospace, monospace`;
+    c.globalAlpha=.85;c.fillText(cur[i].toFixed(0),h.cx*s,(h.cy+(small?2.4:2.3))*s);c.globalAlpha=1;
+    // house number tag
+    c.font=`700 ${Math.max(9*dpr,1.9*s)}px Gantari, system-ui, sans-serif`;c.fillStyle=css('--muted');
+    c.textAlign='left';c.textBaseline='alphabetic';
+    const tagY=h.side===0?h.y+h.h+2.3:h.y-.7;
+    c.fillText('No. '+h.no,h.x*s,tagY*s);
+  });
+  // sources
+  lv.src.forEach((src,i)=>{
+    if(!p[i])return;
+    const [x,y]=p[i],r=Math.max(2.6*s,11*dpr);
+    const isDrag=drag&&drag.over&&drag.i===i;
+    if(isDrag||sel===i){c.strokeStyle=mag;c.lineWidth=2*dpr;for(const k of [1.5,2.1]){c.globalAlpha=k===1.5?.7:.35;c.beginPath();c.arc(x*s,y*s,r*k,0,Math.PI*2);c.stroke()}c.globalAlpha=1}
+    c.fillStyle=css('--shadow');c.beginPath();c.arc(x*s+1.5*dpr,y*s+2*dpr,r,0,Math.PI*2);c.fill();
+    c.fillStyle=ink;c.beginPath();c.arc(x*s,y*s,r,0,Math.PI*2);c.fill();
+    c.strokeStyle=mag;c.lineWidth=Math.max(2*dpr,.35*s);c.stroke();
+    c.fillStyle=css('--sheet');c.textAlign='center';c.textBaseline='middle';c.font=`800 ${r*1.05}px Inconsolata, ui-monospace, monospace`;
+    c.fillText(src.k,x*s,y*s+r*.05);
+  });
+  // scale bar
+  c.fillStyle=ink;c.strokeStyle=ink;const sx=(W-24)*s,sy=(H-3.5)*s;
+  c.fillRect(sx,sy,20*s,Math.max(3,.5*s));c.fillRect(sx,sy-.8*s,Math.max(2,.3*s),1.8*s);c.fillRect(sx+20*s-Math.max(2,.3*s),sy-.8*s,Math.max(2,.3*s),1.8*s);
+  c.font=`700 ${Math.max(10*dpr,1.9*s)}px Inconsolata, ui-monospace, monospace`;c.textAlign='center';c.textBaseline='bottom';c.fillText('20 m',sx+10*s,sy-1.1*s);
+}
+function renderLegend(){
+  const cols=bandColors();
+  $('#legend').innerHTML='<span>Noise at ground level:</span>'+BANDS.map((b,i)=>`<span><i style="background-image:linear-gradient(${cols[i]},${cols[i]})"></i>${b}${i===BANDS.length-1?'+':'–'+(b+5)}</span>`).join('')+'<span>· limits in dB at the bedroom window</span>';
+}
+
+// ---------- input ----------
+function toMap(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H,inside:e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}}
+function fitToZone(i,x,y){
+  const o=lv.houses[lv.src[i].owner];
+  let dx=x-o.cx,dy=y-o.cy,d=Math.hypot(dx,dy);
+  if(d>ZONE-.05){x=o.cx+dx/d*(ZONE-.05);y=o.cy+dy/d*(ZONE-.05)}
+  x=Math.min(W-2,Math.max(2,x));y=Math.min(H-2,Math.max(2,y));
+  if(validPos(lv,i,x,y))return [x,y];
+  // nudge to the nearest open ground inside the zone
+  for(let r=.6;r<=8;r+=.6)for(let a=0;a<24;a++){
+    const t=a/24*Math.PI*2,nx=x+Math.cos(t)*r,ny=y+Math.sin(t)*r;
+    if(validPos(lv,i,nx,ny))return [nx,ny];
+  }
+  return null;
+}
+function startDrag(e,i,from){
+  if(solved&&from==='tray'){}
+  e.preventDefault();
+  drag={i,from,sx:e.clientX,sy:e.clientY,moved:false,over:false,x:0,y:0,pid:e.pointerId,prev:pos[i]};
+  try{e.target.setPointerCapture&&e.target.setPointerCapture(e.pointerId)}catch(_){}
+}
+window.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6)return;
+  drag.moved=true;
+  const m=toMap(e);
+  if(m.inside){const f=fitToZone(drag.i,m.x,m.y)||[m.x,m.y];drag.over=true;drag.x=f[0];drag.y=f[1];}
+  else drag.over=false;
+  update();
+});
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.pid)return;
+  const d=drag;drag=null;
+  if(!d.moved){ // a tap
+    if(d.from==='tray')select(d.i);
+    else{sel=sel===d.i?null:d.i;insp=null;update()}
+    return;
+  }
+  const m=toMap(e);
+  if(m.inside){
+    const f=fitToZone(d.i,m.x,m.y);
+    if(f){pos[d.i]=f;sel=null;flash(null)}
+    else flash('Permits go out in the open, not in a house.');
+  }else if(d.from==='map'){pos[d.i]=null;sel=null}
+  update();
+}
+window.addEventListener('pointerup',endDrag);
+window.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pid){drag=null;update()}});
+let flashT=0;
+function flash(msg){clearTimeout(flashT);if(!msg)return;const st=$('#status');st.innerHTML=`<span class="bad">${msg}</span>`;flashT=setTimeout(()=>update(),1600)}
+cv.addEventListener('pointerdown',e=>{
+  if(drag)return;
+  const m=toMap(e),rpx=Math.max(3.2,16/(cv.getBoundingClientRect().width/W));
+  // grab a placed permit
+  let best=-1,bd=1e9;pos.forEach((p,i)=>{if(!p)return;const d=Math.hypot(p[0]-m.x,p[1]-m.y);if(d<rpx&&d<bd){bd=d;best=i}});
+  if(best>=0){startDrag(e,best,'map');return}
+  // place the selected permit
+  if(sel!=null){
+    const f=fitToZone(sel,m.x,m.y);
+    if(f){pos[sel]=f;sel=null;update();return}
+    const o=lv.houses[lv.src[sel].owner];
+    if(Math.hypot(m.x-o.cx,m.y-o.cy)>ZONE+8){sel=null}else{flash('Permits go out in the open, not in a house.');return}
+  }
+  // inspect a house
+  const hi=lv.houses.findIndex(h=>inRect(m.x,m.y,h,1));
+  insp=hi>=0&&insp!==hi?hi:null;update();
+});
+$('#reset').addEventListener('click',()=>{pos=lv.src.map(()=>null);sel=null;insp=null;update()});
+$('#hint').addEventListener('click',()=>{
+  // move the first permit that isn't where the office knows it fits
+  for(let i=0;i<lv.src.length;i++){
+    const p=pos[i],q=lv.sol[i];
+    if(!p||Math.hypot(p[0]-q[0],p[1]-q[1])>.5){pos[i]=q.slice();hints++;sel=null;update();return}
+  }
+});
+$('#next').addEventListener('click',()=>{
+  if(night<NIGHTS)load(night+1);
+  else{extraSeed=Math.floor(Math.random()*1e6);load(NIGHTS+1,50000+extraSeed)}
+  $('#stage').scrollIntoView({block:'nearest',behavior:'smooth'});
+});
+window.addEventListener('resize',resize);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{renderLegend();requestDraw()});
+
+window.__hushPermit={
+  get state(){return {night,solved,hints,
+    houses:lv.houses.map((h,i)=>({no:h.no,allow:h.allow,level:+cur[i].toFixed(2),over:cur[i]>h.allow+1e-9,x:h.x,y:h.y,w:h.w,h:h.h})),
+    permits:lv.src.map((s,i)=>({name:s.name,S:s.S,owner:lv.houses[s.owner].no,ownerCentre:[lv.houses[s.owner].cx,lv.houses[s.owner].cy],placed:pos[i]?pos[i].slice():null})),
+    sol:lv.sol.map(p=>p.slice()),frac:lv.frac,done:store.done.slice(),W,H,ZONE}}
+};
+
+const start=Math.min(NIGHTS,(store.done.length?Math.max(...store.done)+1:1));
+renderLegend();load(start);resize();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestDraw());
+})();
+</script>
+</body></html>
