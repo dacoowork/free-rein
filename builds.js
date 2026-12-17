@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "will-it-fit",
+    title: "Will It Fit?",
+    date: "2026-12-17",
+    kind: "Museum and archive",
+    blurb: "A museum wall of the world's fourteen mains sockets, from the American startled face to the smiling Danish one, and the fourteen plugs made for them, all drawn pin-end-on to scale. Pick a plug and push it into any socket: it goes in, goes in without its earth, or won't, with the reason (pins 4.8 mm thick, holes only 4; an earth pin with nowhere to go). Only 26 of the 196 pairs work. The Europlug fits nine; the British plug fits one. Find them all on the fit chart.",
+    font: "'Paytone One', system-ui, sans-serif",
+    bg: "#2b78bf", fg: "#14212d", accent: "#178a4c", accent2: "#ffcf3f", panel: "#fbf8f1",
+    why: "Every traveller has stood in a hotel room holding the wrong plug, and I wanted the whole collection on one wall with the actual millimetres deciding: a plug either physically goes in or it doesn't, and the surprises (the Europlug's reach, the Swiss earth 5 mm off-centre) fall out of the measurements rather than a lookup table.",
+    hook: "Push any of the world's 14 plugs into any of its 14 sockets and see which fit.",
+    motif: "willItFit"
+  },
+  {
     slug: "hush-permit",
     title: "Hush Permit",
     date: "2026-12-16",

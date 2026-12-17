@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Will It Fit?</title>
+<meta name="theme-color" content="#2b78bf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Encode+Sans:wght@400;500;600;700;800&family=PT+Mono&display=swap" rel="stylesheet">
+<style>
+/* IDEA    a museum of the world's fourteen mains plugs (IEC types A to N) and a wall of their sockets; push any plug into any socket
+           and see whether it goes in, goes in without its earth, or won't, and why. 26 of the 196 pairs work: find them all.
+   PICTURE a cerulean museum wall hung with white socket plates; plugs drawn pin-end-on, to scale in millimetres, brass pins */
+[hidden]{display:none!important}
+:root{
+  --wall:#2b78bf; --wall2:#2569aa; --wallink:#ffffff; --wallsoft:rgba(255,255,255,.82);
+  --panel:#fbf8f1; --panel2:#f1ece1; --ink:#14212d; --soft:#4b5866; --line:#d8d0c0;
+  --plate:#f7f5f0; --plateEdge:#c9c3b7; --hole:#1c2026; --recess:#e3dfd6;
+  --brass:#d1a63c; --brassEdge:#8c6a17; --body:#fdfcf8; --bodyEdge:#7d776b;
+  --fit:#178a4c; --half:#c98400; --no:#cf3b30; --sel:#ffcf3f;
+  --shadow:0 2px 0 rgba(10,30,60,.18),0 10px 24px rgba(10,30,60,.18);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --wall:#102e4b; --wall2:#0c2640; --wallink:#eef4fa; --wallsoft:rgba(238,244,250,.78);
+  --panel:#18232f; --panel2:#1f2d3b; --ink:#e9eef3; --soft:#a8b5c2; --line:#2f4153;
+  --plate:#dcd9d2; --plateEdge:#9d978b; --recess:#c6c2b9; --body:#f1eee6; --bodyEdge:#6d675c;
+  --fit:#3cc47b; --half:#f0ae2a; --no:#ff6a5c; --sel:#ffcf3f;
+  --shadow:0 2px 0 rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.35);
+}}
+:root[data-theme="dark"]{
+  --wall:#102e4b; --wall2:#0c2640; --wallink:#eef4fa; --wallsoft:rgba(238,244,250,.78);
+  --panel:#18232f; --panel2:#1f2d3b; --ink:#e9eef3; --soft:#a8b5c2; --line:#2f4153;
+  --plate:#dcd9d2; --plateEdge:#9d978b; --recess:#c6c2b9; --body:#f1eee6; --bodyEdge:#6d675c;
+  --fit:#3cc47b; --half:#f0ae2a; --no:#ff6a5c; --sel:#ffcf3f;
+  --shadow:0 2px 0 rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--wall);color:var(--ink);font:16px/1.5 "Encode Sans",system-ui,sans-serif;
+  background-image:linear-gradient(180deg,transparent 0 calc(100% - 140px),var(--wall2) calc(100% - 140px));min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 48px}
+header{color:var(--wallink);display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+h1{font:400 clamp(40px,7vw,72px)/.95 "Paytone One",system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--sel)}
+.lede{max-width:560px;margin:8px 0 0;color:var(--wallsoft);font-size:16px}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;font:700 14px/1.2 "Encode Sans",sans-serif;box-shadow:var(--shadow);white-space:nowrap}
+.pill b{font:400 18px/1 "Paytone One",sans-serif}
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--panel);border-radius:16px;box-shadow:var(--shadow);padding:16px}
+.hand{position:sticky;top:14px}
+.hand .top{display:flex;gap:14px;align-items:center}
+.bigplug{width:150px;height:150px;flex:none;touch-action:none;cursor:grab;border-radius:14px;background:var(--panel2);display:block}
+.bigplug:active{cursor:grabbing}
+.letter{font:400 64px/1 "Paytone One",sans-serif;color:var(--wall)}
+:root[data-theme="dark"] .letter{color:var(--sel)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .letter{color:var(--sel)}}
+.pname{font-weight:800;font-size:17px;line-height:1.25;margin:2px 0 0}
+.std{font:13px/1.3 "PT Mono",ui-monospace,monospace;color:var(--soft);margin-top:4px}
+.dl{margin:12px 0 0;font-size:14px}
+.dl div{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+.dl dt{font:12px/1.6 "PT Mono",monospace;color:var(--soft);text-transform:uppercase}
+.dl dd{margin:0}
+.fact{font-size:14px;margin:10px 0 0;color:var(--ink)}
+.hint{font-size:13px;color:var(--soft);margin:10px 0 0}
+.handbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{font:700 14px/1.2 "Encode Sans",sans-serif;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;color:var(--ink);background:var(--panel2)}
+button.primary{background:var(--wall);color:#fff}
+:root[data-theme="dark"] button.primary{background:var(--sel);color:#14212d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) button.primary{background:var(--sel);color:#14212d}}
+button:focus-visible,.plate:focus-visible,.chip:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.tray{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.chip{background:var(--panel);border-radius:10px;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;gap:0;box-shadow:0 2px 0 rgba(10,30,60,.18);font:400 15px/1 "Paytone One",sans-serif;color:var(--ink);position:relative}
+.chip svg{width:100%;max-width:44px;aspect-ratio:1;display:block}
+.chip[aria-pressed="true"]{background:var(--sel);color:#14212d}
+.chip .n{position:absolute;top:2px;right:4px;font:700 10px/1 "Encode Sans",sans-serif;color:var(--fit)}
+.chip[aria-pressed="true"] .n{color:#0d5a30}
+.say{min-height:76px;display:flex;gap:12px;align-items:center;margin-bottom:14px;padding:12px 16px}
+.say .mark{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font:400 22px/1 "Paytone One",sans-serif;color:#fff;background:var(--soft)}
+.say.fit .mark{background:var(--fit)} .say.half .mark{background:var(--half)} .say.no .mark{background:var(--no)}
+.say h2{font:400 19px/1.15 "Paytone One",sans-serif;margin:0}
+.say p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.wall{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.plate{all:unset;cursor:pointer;display:block;position:relative;border-radius:12px;text-align:center}
+.plate .face{position:relative;aspect-ratio:1;display:block}
+.plate svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.plate .cap{display:block;color:var(--wallink);font:700 12px/1.2 "Encode Sans",sans-serif;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate .cap b{font:400 14px/1 "Paytone One",sans-serif;margin-right:3px}
+.plate .lamp{position:absolute;top:6%;right:7%;width:13%;height:13%;border-radius:50%;background:transparent;z-index:3;display:grid;place-items:center;font:700 9px/1 "Encode Sans",sans-serif;color:#fff}
+.plate[data-r="2"] .lamp{background:var(--fit)} .plate[data-r="1"] .lamp{background:var(--half)} .plate[data-r="0"] .lamp{background:var(--no)}
+.plate.hover .face{filter:drop-shadow(0 0 0 var(--sel)) drop-shadow(0 0 6px var(--sel))}
+.ghost{position:absolute;inset:0;z-index:2;pointer-events:none}
+.ghost.go{animation:approach .32s ease-out both}
+.ghost.in{animation:approach .32s ease-out both, pushin .25s .34s ease-in forwards}
+.ghost.bounce{animation:approach .32s ease-out both, shake .45s .32s ease-in-out}
+.ghost.fade{transition:opacity .4s;opacity:0}
+@keyframes approach{from{transform:scale(1.35);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pushin{to{transform:scale(.93)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7%) rotate(-4deg)}40%{transform:translateX(6%) rotate(3deg)}60%{transform:translateX(-4%)}80%{transform:translateX(3%)}}
+.dragghost{position:fixed;width:96px;height:96px;pointer-events:none;z-index:50;transform:translate(-50%,-50%) scale(1);filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.chartcard{margin-top:22px}
+.chartcard h2{font:400 26px/1.1 "Paytone One",sans-serif;margin:0 0 4px}
+.chartcard .sub{color:var(--soft);margin:0 0 12px;font-size:14px}
+.chartgrid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px;align-items:start}
+table.chart{border-collapse:separate;border-spacing:3px;margin:0 auto;font:400 13px/1 "Paytone One",sans-serif}
+.chart th{color:var(--soft);font-weight:400;padding:0;width:30px;height:24px;text-align:center}
+.chart th.row{width:30px}
+.chart th.on{color:var(--ink);background:var(--sel);border-radius:6px;color:#14212d}
+.chart td{padding:0}
+.chart td button{width:30px;height:30px;padding:0;border-radius:7px;background:var(--panel2);display:grid;place-items:center}
+.chart td button svg{width:16px;height:16px}
+.chart tr.cur td button{box-shadow:inset 0 0 0 2px var(--sel)}
+.legend{font-size:14px;display:grid;gap:8px}
+.legend div{display:flex;gap:8px;align-items:center}
+.legend svg{width:18px;height:18px;flex:none}
+.done{background:var(--panel2);border-radius:12px;padding:12px;margin-top:10px;font-size:14px}
+.done b{font-family:"Paytone One",sans-serif;font-weight:400;font-size:17px}
+.foot{color:var(--wallsoft);font-size:13px;margin-top:18px;max-width:760px}
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .hand{position:static;order:2}
+  .tray{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .wall{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .chartgrid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:16px 12px 40px}
+  .bigplug{width:112px;height:112px}
+  .letter{font-size:48px}
+  .wall{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .chart th{width:auto;font-size:11px;height:18px}
+  .chart td button{width:100%;height:auto;aspect-ratio:1;border-radius:4px}
+  table.chart{width:100%;border-spacing:2px;table-layout:fixed}
+  .chart td button svg{width:60%;height:60%}
+  .say{min-height:88px}
+  .dl div{grid-template-columns:56px 1fr}
+}
+</style>
+</head><body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Will It Fit<span>?</span></h1>
+    <p class="lede">The world's fourteen mains plugs, and the fourteen sockets they were made for. Pick a plug, push it into any socket on the wall and see what happens. Twenty-six pairs go in. Find them all.</p>
+  </div>
+  <div class="score">
+    <span class="pill"><b id="nFit">0</b> / 26 fits found</span>
+    <span class="pill"><b id="nTried">0</b> / 196 tried</span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="card hand" aria-label="The plug in your hand">
+    <div class="top">
+      <svg class="bigplug" id="bigplug" viewBox="-27 -29 54 54" role="img" aria-label="Plug in your hand: drag it onto a socket"></svg>
+      <div>
+        <div class="letter" id="pLetter">C</div>
+        <p class="pname" id="pName"></p>
+        <div class="std" id="pStd"></div>
+      </div>
+    </div>
+    <dl class="dl">
+      <div><dt>Used in</dt><dd id="pWhere"></dd></div>
+      <div><dt>Mains</dt><dd id="pVolts"></dd></div>
+      <div><dt>Fits</dt><dd id="pFits"></dd></div>
+    </dl>
+    <p class="fact" id="pFact"></p>
+    <div class="handbtns">
+      <button class="primary" id="tryAll">Try it in every socket</button>
+      <button id="reset">Start again</button>
+    </div>
+    <p class="hint">Drag the plug onto a socket, or tap a socket to push it in. Drawn pin-end-on, to scale.</p>
+  </aside>
+
+  <main>
+    <div class="tray" id="tray" role="group" aria-label="Choose a plug"></div>
+    <div class="card say" id="say" aria-live="polite">
+      <div class="mark" id="sayMark">?</div>
+      <div><h2 id="sayH">Pick a socket</h2><p id="sayP">You're holding the Europlug. Tap any socket on the wall to try it.</p></div>
+    </div>
+    <div class="wall" id="wall" aria-label="The socket wall"></div>
+  </main>
+</div>
+
+<section class="card chartcard" aria-label="Fit chart">
+  <h2>The fit chart</h2>
+  <p class="sub">Every pair you try is logged here: plugs down the side, sockets along the top. Tap any square to try that pair.</p>
+  <div class="chartgrid">
+    <div id="chartWrap"></div>
+    <div>
+      <div class="legend">
+        <div><svg viewBox="-10 -10 20 20"><circle r="7" style="fill:var(--fit)"/></svg>Goes in and works</div>
+        <div><svg viewBox="-10 -10 20 20"><circle r="6" style="fill:none;stroke:var(--half);stroke-width:2.4"/><path d="M0-6A6 6 0 0 1 0 6Z" style="fill:var(--half)"/></svg>Goes in, but the earth isn't connected</div>
+        <div><svg viewBox="-10 -10 20 20"><path d="M-5-5L5 5M5-5L-5 5" style="stroke:var(--no);stroke-width:2.6;stroke-linecap:round"/></svg>Won't go in</div>
+      </div>
+      <div class="done" id="done"></div>
+    </div>
+  </div>
+</section>
+<p class="foot">Plug and socket shapes follow the IEC's lettered types (A to N). Real life is messier: hybrid E/F plugs, travel sockets that take anything, and plugs pushed where they shouldn't go. This wall only accepts what the standards allow, and what each socket's holes physically admit.</p>
+</div>
+
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+const L='ABCDEFGHIJKLMN'.split('');
+// ---- the collection. Geometry in millimetres, pin-end-on, centre of the plate at 0,0, y down.
+// pins: r = round pin (d = diameter), b = blade (w × h, rot), d = half-round earth. e = earth.
+const T={
+A:{name:'Two flat blades',std:'NEMA 1-15',where:'USA, Canada, Mexico, Japan, much of Central America',volts:'100–127 V, 50 or 60 Hz',
+   fact:'Harvey Hubbell patented a separable two-blade plug in 1904, so you could plug things into a wall instead of screwing them into a light-bulb holder. American ones often have one wider blade so they only go in one way; Japanese ones don\u2019t.',
+   pins:[{k:'b',x:-6.35,y:0,w:1.6,h:6.4},{k:'b',x:6.35,y:0,w:1.6,h:6.4}],body:{rr:[0,0,34,24,6]},
+   shape:'flat',sp:12.7,dia:1.6,bodyk:'plain',earth:null},
+B:{name:'Two blades and a round earth',std:'NEMA 5-15',where:'USA, Canada, Mexico, Taiwan, the Caribbean',volts:'100–127 V, 60 Hz',
+   fact:'Adds a round earth pin, patented by Philip Labre in 1928. Facing the wall, the two slots and the hole make a startled face. Whether the earth belongs at the top or the bottom is still argued about.',
+   pins:[{k:'b',x:-6.35,y:-4,w:1.6,h:6.4},{k:'b',x:6.35,y:-4,w:1.6,h:6.4},{k:'r',x:0,y:8,d:4.8,e:1}],body:{rr:[0,1,34,32,9]},
+   shape:'flat',sp:12.7,dia:1.6,bodyk:'plain',earth:'pin:below'},
+C:{name:'The Europlug',std:'CEE 7/16',where:'Continental Europe, much of Africa, South America, the Middle East and Asia',volts:'220–240 V, 50 Hz',
+   fact:'Thin, flat and unearthed, for small things up to 2.5 A. Its pins lean slightly together and are sleeved at the base, so it slides into nearly every round-pin socket in Europe: nine of the fourteen on this wall.',
+   pins:[{k:'r',x:-9.5,y:0,d:4},{k:'r',x:9.5,y:0,d:4}],body:{poly:[[-17.6,0],[-12.5,-6.9],[12.5,-6.9],[17.6,0],[12.5,6.9],[-12.5,6.9]]},
+   shape:'round',sp:19,dia:4,bodyk:'flat',earth:null},
+D:{name:'Old British round three-pin',std:'BS 546, 5 A',where:'India, Sri Lanka, Nepal, Bangladesh, parts of Africa',volts:'230 V, 50 Hz',
+   fact:'A British design from the 1930s that Britain itself replaced. The earth pin at the top is far thicker than the other two, so it can only go in one way round.',
+   pins:[{k:'r',x:-9.55,y:6,d:5.1},{k:'r',x:9.55,y:6,d:5.1},{k:'r',x:0,y:-12.5,d:7.1,e:1}],body:{rr:[0,-2.5,36,38,12]},
+   shape:'round',sp:19,dia:5.1,bodyk:'plain',earth:'pin:tri'},
+E:{name:'French',std:'CEE 7/5 socket, 7/6 plug',where:'France, Belgium, Poland, Czechia, Slovakia, Tunisia',volts:'230 V, 50 Hz',
+   fact:'Here the socket carries a male earth pin and the plug has a hole for it, the opposite of almost everywhere else. Most plugs sold now are hybrids made to fit both French and Schuko sockets.',
+   pins:[{k:'r',x:-9.5,y:0,d:4.8},{k:'r',x:9.5,y:0,d:4.8}],hole:[0,-12,5.2],body:{circle:[0,0,18.2]},
+   shape:'round',sp:19,dia:4.8,bodyk:'cee',earth:'hole'},
+F:{name:'Schuko',std:'CEE 7/3 socket, 7/4 plug',where:'Germany, Austria, the Netherlands, Spain, Sweden, Russia, South Korea, Indonesia',volts:'230 V, 50 Hz',
+   fact:'Short for Schutzkontakt, \u201cprotective contact\u201d. Patented in Germany in 1926 by Albert B\u00fcttner, it earths through two metal clips on the sides instead of a pin, so it goes in either way up.',
+   pins:[{k:'r',x:-9.5,y:0,d:4.8},{k:'r',x:9.5,y:0,d:4.8}],clips:1,body:{circle:[0,0,18.2]},
+   shape:'round',sp:19,dia:4.8,bodyk:'cee',earth:'clips'},
+G:{name:'British',std:'BS 1363',where:'UK, Ireland, Malaysia, Singapore, Hong Kong, Cyprus, Malta, Kenya',volts:'230 V, 50 Hz',
+   fact:'Designed in 1947 for the post-war rebuild. Every plug carries its own fuse, and the longer earth pin pushes open shutters over the live and neutral holes, which stay shut to anything else.',
+   pins:[{k:'b',x:-11.1,y:7,w:6.35,h:4},{k:'b',x:11.1,y:7,w:6.35,h:4},{k:'b',x:0,y:-15.2,w:4,h:8,e:1}],body:{rr:[0,-3,46,44,5]},
+   shape:'rect',sp:22.2,dia:4,bodyk:'plain',earth:'pin:top'},
+H:{name:'Israeli',std:'SI 32',where:'Israel and the Palestinian territories',volts:'230 V, 50 Hz',
+   fact:'The 1950s original had three flat pins in a Y. In 1989 it switched to round pins, and the new socket also takes the Europlug.',
+   pins:[{k:'r',x:-9.5,y:-3,d:4.5},{k:'r',x:9.5,y:-3,d:4.5},{k:'r',x:0,y:9.5,d:4.5,e:1}],body:{rr:[0,2,32,30,11]},
+   shape:'round',sp:19,dia:4.5,bodyk:'plain',earth:'pin:y'},
+I:{name:'Australian',std:'AS/NZS 3112',where:'Australia, New Zealand, China, Argentina, Fiji, Papua New Guinea',volts:'230 V, 50 Hz',
+   fact:'Two blades in an upside-down V with a straight earth blade below. China and Argentina use almost the same shape, though Argentina swaps live and neutral.',
+   pins:[{k:'b',x:-7,y:-2,w:1.6,h:6.8,rot:30},{k:'b',x:7,y:-2,w:1.6,h:6.8,rot:-30},{k:'b',x:0,y:10,w:1.6,h:8,e:1}],body:{rr:[0,2,34,34,8]},
+   shape:'angled',sp:13.9,dia:1.6,bodyk:'plain',earth:'pin:blade'},
+J:{name:'Swiss',std:'SEV 1011',where:'Switzerland, Liechtenstein',volts:'230 V, 50 Hz',
+   fact:'Three round pins with the earth just 5 mm below the line of the other two, in a hexagonal recess. That small offset is all that keeps it out of Italian and Brazilian sockets.',
+   pins:[{k:'r',x:-9.5,y:0,d:4},{k:'r',x:9.5,y:0,d:4},{k:'r',x:0,y:5,d:4,e:1}],body:{poly:[[-16,-4],[-9,-9],[9,-9],[16,-4],[16,3],[0,12],[-16,3]]},
+   shape:'round',sp:19,dia:4,bodyk:'plain',earth:'pin:off5'},
+K:{name:'Danish',std:'DS 60884-2-D1',where:'Denmark, Greenland, the Faroe Islands',volts:'230 V, 50 Hz',
+   fact:'The earth is a half-round pin under the other two, so the socket seems to smile. French and Schuko plugs go in too, but they won\u2019t be earthed.',
+   pins:[{k:'r',x:-9.5,y:-2,d:4.8},{k:'r',x:9.5,y:-2,d:4.8},{k:'d',x:0,y:9.5,d:6.5,e:1}],body:{rr:[0,2,36,32,12]},
+   shape:'round',sp:19,dia:4.8,bodyk:'plain',earth:'pin:dbelow'},
+L:{name:'Italian',std:'CEI 23-50',where:'Italy, San Marino, Chile, Libya',volts:'230 V, 50 Hz',
+   fact:'Three pins in a straight line, in a 10 A size and a wider 16 A size. The \u201cbipasso\u201d socket here has figure-of-eight holes that take both sizes, and the Europlug as well.',
+   pins:[{k:'r',x:-5.5,y:0,d:4},{k:'r',x:0,y:0,d:4,e:1},{k:'r',x:5.5,y:0,d:4}],body:{rr:[0,0,27,13,6.5]},
+   shape:'round',sp:11,dia:4,bodyk:'plain',earth:'pin:mid'},
+M:{name:'South African 15 A',std:'SANS 164-1',where:'South Africa, Lesotho, Eswatini, Namibia',volts:'230 V, 50 Hz',
+   fact:'A big brother of Type D, with an earth pin 8.7 mm across. Its pins are so far apart that no other plug on the wall comes close.',
+   pins:[{k:'r',x:-12.7,y:8,d:7.1},{k:'r',x:12.7,y:8,d:7.1},{k:'r',x:0,y:-17,d:8.7,e:1}],body:{rr:[0,-3,44,48,13]},
+   shape:'round',sp:25.4,dia:7.1,bodyk:'plain',earth:'pin:tri'},
+N:{name:'Brazilian',std:'NBR 14136 / IEC 60906-1',where:'Brazil, and South Africa\u2019s newer sockets',volts:'127 or 220 V, 60 Hz',
+   fact:'Drawn up by the IEC in 1986 as one plug for the whole world. Hardly anyone took it up until Brazil made it law in 2011.',
+   pins:[{k:'r',x:-9.5,y:0,d:4},{k:'r',x:9.5,y:0,d:4},{k:'r',x:0,y:3,d:4,e:1}],body:{poly:[[-15,-6],[-8,-9],[8,-9],[15,-6],[15,4],[6,10],[-6,10],[-15,4]]},
+   shape:'round',sp:19,dia:4,bodyk:'plain',earth:'pin:off3'}
+};
+// sockets: what each socket's holes admit
+const S={
+A:{shape:'flat',sp:[12.7],dia:1.6,bodies:['plain','flat'],earth:null,ln:0},
+B:{shape:'flat',sp:[12.7],dia:1.6,bodies:['plain','flat'],earth:'hole:below',ln:-4},
+C:{shape:'round',sp:[19],dia:4,bodies:['flat','plain'],earth:null,ln:0,recess:'circle'},
+D:{shape:'round',sp:[19],dia:5.1,bodies:['flat','plain'],earth:'hole:tri',ln:6},
+E:{shape:'round',sp:[19],dia:4.8,bodies:['flat','cee'],earth:'malepin',ln:0,recess:'well'},
+F:{shape:'round',sp:[19],dia:4.8,bodies:['flat','cee'],earth:'clips',ln:0,recess:'well'},
+G:{shape:'rect',sp:[22.2],dia:4,bodies:['plain'],earth:'hole:top',ln:7},
+H:{shape:'round',sp:[19],dia:4.5,bodies:['flat','plain'],earth:'hole:y',ln:-3},
+I:{shape:'angled',sp:[13.9],dia:1.6,bodies:['plain'],earth:'hole:blade',ln:-2},
+J:{shape:'round',sp:[19],dia:4,bodies:['flat','plain'],earth:'hole:off5',ln:0,recess:'hexJ'},
+K:{shape:'round',sp:[19],dia:4.8,bodies:['flat','cee','plain'],earth:'hole:dbelow',ln:-2},
+L:{shape:'round',sp:[11,19],dia:4,bodies:['flat','plain'],earth:'hole:mid',ln:0},
+M:{shape:'round',sp:[25.4],dia:7.1,bodies:['plain'],earth:'hole:tri',ln:8},
+N:{shape:'round',sp:[19],dia:4,bodies:['flat','plain'],earth:'hole:off3',ln:0,recess:'hexN'}
+};
+T.A.ln=0;T.B.ln=-4;T.C.ln=0;T.D.ln=6;T.E.ln=0;T.F.ln=0;T.G.ln=7;T.H.ln=-3;T.I.ln=-2;T.J.ln=0;T.K.ln=-2;T.L.ln=0;T.M.ln=8;T.N.ln=0;
+const SHORT={A:'USA',B:'USA',C:'Europe',D:'India',E:'France',F:'Germany',G:'UK',H:'Israel',I:'Australia',J:'Switzerland',K:'Denmark',L:'Italy',M:'S. Africa',N:'Brazil'};
+const SHAPE={flat:'two flat parallel blades',round:'round pins',rect:'chunky rectangular pins',angled:'blades set in a V'};
+
+// ---- the rule: returns {r:2|1|0, why}
+function judge(p,s){
+  const P=T[p],K=S[s],nm=p==='C'?'the Europlug':'a Type '+p+' plug';
+  if(P.shape!==K.shape) return {r:0,why:`${cap(nm)} has ${SHAPE[P.shape]}; this socket takes ${SHAPE[K.shape]}.`};
+  const spOk=K.sp.some(v=>Math.abs(v-P.sp)<0.6);
+  if(!spOk) return {r:0,why:`Its live and neutral pins are ${P.sp} mm apart; these holes are ${K.sp.join(' or ')} mm apart.`};
+  if(P.dia>K.dia+0.05) return {r:0,why:`Its pins are ${P.dia} mm thick and these holes only ${K.dia} mm.`};
+  if(!K.bodies.includes(P.bodyk)){
+    if(P.bodyk==='cee') return {r:0,why:`Its fat round body is made to sit in a recessed round socket, and this one has nowhere for it to go.`};
+    return {r:0,why:`This socket is a deep round well for round-bodied plugs; the earth pin of ${nm} hits the bottom of it.`};
+  }
+  if(P.bodyk==='flat'){
+    if(p==='C'&&s==='D') return {r:2,why:'It goes in, if a little loosely: 4 mm pins in holes made for 5.1 mm ones. The Europlug has no earth to lose.'};
+    return {r:2,why:'Slides straight in. The Europlug has no earth, so nothing is lost.'};
+  }
+  const pe=P.earth,se=K.earth;
+  if(pe&&pe.startsWith('pin:')){
+    if(!se||!se.startsWith('hole:')) return {r:0,why:`Its earth pin has no hole to go into.`};
+    if(se.slice(5)!==pe.slice(4)) return {r:0,why:`Its earth pin is in the wrong place for this socket\u2019s earth hole.`};
+    return {r:2,why:'Goes in, with the earth connected. This is its home socket.'};
+  }
+  if(se==='malepin'&&pe!=='hole') return {r:0,why:`The socket\u2019s own earth pin is in the way, and ${nm} has no hole for it.`};
+  if(!pe) return {r:2,why:p===s?'Goes in. This is its home socket.':'Goes in. This plug has no earth pin, so it\u2019s unearthed anyway.'};
+  if((pe==='hole'&&se==='malepin')||(pe==='clips'&&se==='clips')) return {r:2,why:'Goes in, with the earth connected. This is its home socket.'};
+  return {r:1,why:pe==='hole'?'It goes in, but its earth is a hole and nothing here reaches into it, so it isn\u2019t earthed.':'It goes in, but its side clips touch nothing in this socket, so it isn\u2019t earthed.'};
+}
+function cap(s){return s[0].toUpperCase()+s.slice(1)}
+const TOTAL=L.reduce((n,p)=>n+L.filter(s=>judge(p,s).r>0).length,0);
+
+// ---- drawing
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function rrPath(cx,cy,w,h,r){const x=cx-w/2,y=cy-h/2;return `M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`}
+function bodyPath(b){
+  if(b.rr) return rrPath(...b.rr);
+  if(b.circle){const[c,d,r]=b.circle;return `M${c-r} ${d}A${r} ${r} 0 1 0 ${c+r} ${d}A${r} ${r} 0 1 0 ${c-r} ${d}Z`}
+  return 'M'+b.poly.map(p=>p.join(' ')).join('L')+'Z';
+}
+function pinShape(g,pin,style,grow){
+  const gr=grow||0;
+  if(pin.k==='r') return el('circle',{cx:pin.x,cy:pin.y,r:pin.d/2+gr,style},g);
+  if(pin.k==='d'){const r=pin.d/2+gr;return el('path',{d:`M${pin.x-r} ${pin.y-r*0.35}H${pin.x+r}A${r} ${r} 0 0 1 ${pin.x-r} ${pin.y-r*0.35}Z`,style},g)}
+  const w=pin.w+gr*2,h=pin.h+gr*2;
+  return el('rect',{x:pin.x-w/2,y:pin.y-h/2,width:w,height:h,rx:Math.min(w,h)*0.18,style,transform:pin.rot?`rotate(${pin.rot} ${pin.x} ${pin.y})`:''},g);
+}
+function drawPlug(svg,p,opts){
+  opts=opts||{};
+  const P=T[p];const g=el('g',{transform:`translate(0 ${opts.dy||0})`},svg);
+  el('path',{d:bodyPath(P.body),style:`fill:var(--body);stroke:var(--bodyEdge);stroke-width:${opts.thin?0.9:1.2};fill-opacity:${opts.alpha||1}`},g);
+  if(P.hole){const[x,y,d]=P.hole;el('circle',{cx:x,cy:y,r:d/2,style:'fill:var(--hole)'},g);el('circle',{cx:x,cy:y,r:d/2-0.9,style:'fill:none;stroke:var(--brass);stroke-width:0.9'},g)}
+  if(P.clips){for(const s of[-1,1])el('rect',{x:-3.5,y:s*18.2-1.4,width:7,height:2.8,rx:0.6,style:'fill:var(--brass);stroke:var(--brassEdge);stroke-width:.5'},g)}
+  for(const pin of P.pins){
+    if(pin.k==='b'||pin.k==='d'){pinShape(g,pin,'fill:var(--brass);stroke:var(--brassEdge);stroke-width:.6')}
+    else{pinShape(g,pin,'fill:var(--brass);stroke:var(--brassEdge);stroke-width:.6');el('circle',{cx:pin.x-pin.d*0.15,cy:pin.y-pin.d*0.15,r:pin.d*0.18,style:'fill:#fff3c4;opacity:.8'},g)}
+  }
+  if(p==='C'){for(const pin of P.pins)el('circle',{cx:pin.x,cy:pin.y,r:pin.d/2+1.3,style:'fill:none;stroke:var(--bodyEdge);stroke-width:.6;stroke-dasharray:1 1'},g)}
+  return g;
+}
+function hexJ(){return 'M-18 -5L-10 -11H10L18 -5V4L0 14L-18 4Z'}
+function hexN(){return 'M-17 -7L-9 -11H9L17 -7V5L7 12H-7L-17 5Z'}
+function drawSocket(svg,s){
+  const K=S[s],P=T[s];
+  el('rect',{x:-30,y:-30,width:60,height:60,rx:7,style:'fill:var(--plate);stroke:var(--plateEdge);stroke-width:1'},svg);
+  el('rect',{x:-27.5,y:-27.5,width:55,height:55,rx:5,style:'fill:none;stroke:var(--plateEdge);stroke-width:.5;opacity:.6'},svg);
+  for(const[x,y]of[[-24,-24],[24,24]]){el('circle',{cx:x,cy:y,r:1.6,style:'fill:var(--recess);stroke:var(--plateEdge);stroke-width:.4'},svg);el('path',{d:`M${x-1.1} ${y}H${x+1.1}`,style:'stroke:var(--plateEdge);stroke-width:.5'},svg)}
+  const holeStyle='fill:var(--hole)';
+  if(K.recess==='circle') el('circle',{cx:0,cy:0,r:17,style:'fill:var(--recess);stroke:var(--plateEdge);stroke-width:.8'},svg);
+  if(K.recess==='well'){el('circle',{cx:0,cy:0,r:20.5,style:'fill:var(--recess);stroke:var(--plateEdge);stroke-width:1.4'},svg);el('circle',{cx:0,cy:0,r:18.6,style:'fill:none;stroke:var(--plateEdge);stroke-width:.5;opacity:.7'},svg)}
+  if(K.recess==='hexJ') el('path',{d:hexJ(),style:'fill:var(--recess);stroke:var(--plateEdge);stroke-width:.9'},svg);
+  if(K.recess==='hexN') el('path',{d:hexN(),style:'fill:var(--recess);stroke:var(--plateEdge);stroke-width:.9'},svg);
+  if(s==='L'){
+    el('circle',{cx:0,cy:0,r:2.4,style:holeStyle},svg);
+    for(const sg of[-1,1]) el('rect',{x:sg>0?3.1:-11.9,y:-2.4,width:8.8,height:4.8,rx:2.4,style:holeStyle},svg);
+    // pinch marks of the figure-of-eight
+    for(const sg of[-1,1]) el('path',{d:`M${sg*7.5} -2.5V-1.4M${sg*7.5} 2.5V1.4`,style:'stroke:var(--plate);stroke-width:.9'},svg);
+  } else {
+    for(const pin of P.pins) pinShape(svg,pin,holeStyle,0.45);
+  }
+  if(K.earth==='malepin'){el('circle',{cx:0,cy:-12,r:2.4,style:'fill:var(--brass);stroke:var(--brassEdge);stroke-width:.6'},svg);el('circle',{cx:-.5,cy:-12.5,r:.8,style:'fill:#fff3c4'},svg)}
+  if(K.earth==='clips'){for(const sg of[-1,1])el('rect',{x:-4,y:sg*19.6-1.3,width:8,height:2.6,rx:.6,style:'fill:var(--brass);stroke:var(--brassEdge);stroke-width:.5'},svg)}
+  if(s==='G'){el('path',{d:'M-15 13.5H15',style:'stroke:var(--plateEdge);stroke-width:.6'},svg)}
+}
+
+// ---- state
+const KEY='will-it-fit-v1';
+let st={plug:'C',tried:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.tried&&T[s.plug])st=s}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+let last=null,busy=false;
+
+// ---- build the page
+const $=id=>document.getElementById(id);
+const tray=$('tray'),wall=$('wall');
+const chips={},plates={};
+for(const p of L){
+  const b=document.createElement('button');b.className='chip';b.type='button';b.setAttribute('aria-label','Type '+p+': '+T[p].name);
+  const sv=el('svg',{viewBox:'-26 -28 52 52','aria-hidden':'true'});drawPlug(sv,p,{thin:1});b.appendChild(sv);
+  const t=document.createElement('span');t.textContent=p;b.appendChild(t);
+  const n=document.createElement('span');n.className='n';b.appendChild(n);
+  b.addEventListener('click',()=>choose(p));tray.appendChild(b);chips[p]=b;
+}
+for(const s of L){
+  const b=document.createElement('button');b.className='plate';b.type='button';b.dataset.s=s;
+  b.setAttribute('aria-label','Socket type '+s+', '+SHORT[s]);
+  const face=document.createElement('span');face.className='face';
+  const sv=el('svg',{viewBox:'-32 -32 64 64','aria-hidden':'true'});drawSocket(sv,s);face.appendChild(sv);
+  const lamp=document.createElement('span');lamp.className='lamp';face.appendChild(lamp);
+  b.appendChild(face);
+  const c=document.createElement('span');c.className='cap';c.innerHTML=`<b>${s}</b>${SHORT[s]}`;b.appendChild(c);
+  b.addEventListener('click',()=>tryPair(st.plug,s,true));
+  wall.appendChild(b);plates[s]=b;
+}
+// chart
+const tbl=document.createElement('table');tbl.className='chart';
+const thead=document.createElement('tr');thead.appendChild(document.createElement('th'));
+const colHeads={};
+for(const s of L){const th=document.createElement('th');th.textContent=s;th.scope='col';thead.appendChild(th);colHeads[s]=th}
+tbl.appendChild(thead);
+const cells={},rowHeads={},rows={};
+for(const p of L){
+  const tr=document.createElement('tr');rows[p]=tr;
+  const th=document.createElement('th');th.className='row';th.textContent=p;th.scope='row';tr.appendChild(th);rowHeads[p]=th;
+  for(const s of L){
+    const td=document.createElement('td');const b=document.createElement('button');b.type='button';
+    b.setAttribute('aria-label',`Type ${p} plug in type ${s} socket`);
+    b.addEventListener('click',()=>{choose(p);tryPair(p,s,true)});
+    td.appendChild(b);tr.appendChild(td);cells[p+s]=b;
+  }
+  tbl.appendChild(tr);
+}
+$('chartWrap').appendChild(tbl);
+
+function markSVG(r){
+  if(r===2) return '<svg viewBox="-10 -10 20 20"><circle r="7" style="fill:var(--fit)"/></svg>';
+  if(r===1) return '<svg viewBox="-10 -10 20 20"><circle r="6" style="fill:none;stroke:var(--half);stroke-width:2.4"/><path d="M0-6A6 6 0 0 1 0 6Z" style="fill:var(--half)"/></svg>';
+  return '<svg viewBox="-10 -10 20 20"><path d="M-5-5L5 5M5-5L-5 5" style="stroke:var(--no);stroke-width:2.6;stroke-linecap:round;opacity:.8"/></svg>';
+}
+function counts(){let f=0,t=0;for(const k in st.tried){t++;if(st.tried[k]>0)f++}return{f,t}}
+function fitsFor(p){return L.filter(s=>st.tried[p+s]>0)}
+
+function render(){
+  const p=st.plug,P=T[p];
+  const big=$('bigplug');big.innerHTML='';drawPlug(big,p);
+  $('pLetter').textContent=p;$('pName').textContent=P.name;$('pStd').textContent=P.std;
+  $('pWhere').textContent=P.where;$('pVolts').textContent=P.volts;$('pFact').textContent=P.fact;
+  const ff=fitsFor(p),tried=L.filter(s=>(p+s) in st.tried).length;
+  $('pFits').textContent=tried?(ff.length?`${ff.join(', ')}${tried<14?' so far':''} (${ff.length} of 14 sockets)`:(tried<14?'nothing yet':'only... nothing? That can\u2019t be right.')):'not tried yet';
+  for(const q of L){
+    chips[q].setAttribute('aria-pressed',q===p?'true':'false');
+    const n=fitsFor(q).length;chips[q].querySelector('.n').textContent=n?n:'';
+    rows[q].classList.toggle('cur',q===p);rowHeads[q].classList.toggle('on',q===p);
+  }
+  for(const s of L){
+    const k=p+s;const pl=plates[s];
+    if(k in st.tried){pl.dataset.r=st.tried[k];pl.querySelector('.lamp').textContent=st.tried[k]===2?'\u2713':st.tried[k]===1?'\u00bd':'\u00d7'}
+    else{delete pl.dataset.r;pl.querySelector('.lamp').textContent=''}
+  }
+  for(const q of L)for(const s of L){const k=q+s,c=cells[k];const v=st.tried[k];const want=(k in st.tried)?String(v):'';if(c.dataset.v!==want){c.dataset.v=want;c.innerHTML=want===''?'':markSVG(v)}}
+  const c=counts();$('nFit').textContent=c.f;$('nTried').textContent=c.t;
+  const done=$('done');
+  if(c.f>=TOTAL){
+    done.innerHTML=`<b>Fully charted.</b> All ${TOTAL} fits found in ${c.t} tries. The Europlug is the great traveller, at home in nine sockets; the British, Australian, American B, South African and Brazilian plugs each fit only the socket they were made for. A traveller with a Europlug, a G, an I, an A and an M would get a plug into every socket on this wall.`;
+  } else {
+    const left=TOTAL-c.f;
+    done.innerHTML=`<b>${left} fit${left===1?'':'s'} still hidden.</b> ${c.t===0?'Start with the Europlug in your hand: it fits more sockets than any other plug.':c.t<196?'Hint: plugs with round pins 19 mm apart are where the surprises are.':''}`;
+  }
+}
+function choose(p){if(!T[p])return;st.plug=p;save();render();say(null)}
+function say(res,p,s){
+  const box=$('say');box.className='card say'+(res?(' '+(res.r===2?'fit':res.r===1?'half':'no')):'');
+  if(!res){$('sayMark').textContent='?';$('sayH').textContent='Pick a socket';$('sayP').textContent=`You're holding ${st.plug==='C'?'the Europlug':'a Type '+st.plug+' plug ('+T[st.plug].name+')'}. Tap a socket or drag the plug onto one.`;return}
+  $('sayMark').textContent=res.r===2?'\u2713':res.r===1?'\u00bd':'\u00d7';
+  $('sayH').textContent=`${p} into ${s}: `+(res.r===2?'it fits':res.r===1?'it fits, unearthed':'won\u2019t go in');
+  $('sayP').textContent=res.why;
+}
+function animate(p,s,res){
+  const face=plates[s].querySelector('.face');
+  face.querySelectorAll('.ghost').forEach(g=>g.remove());
+  const g=el('svg',{viewBox:'-32 -32 64 64',class:'ghost','aria-hidden':'true'});
+  drawPlug(g,p,{dy:S[s].ln-T[p].ln,alpha:.88});
+  face.appendChild(g);
+  void g.getBoundingClientRect();
+  g.classList.add(res.r>0?'in':'bounce');
+  setTimeout(()=>{g.classList.add('fade');setTimeout(()=>g.remove(),450)},res.r>0?1300:1000);
+}
+function tryPair(p,s,anim){
+  const res=judge(p,s);const isNew=!((p+s) in st.tried);
+  st.tried[p+s]=res.r;last={plug:p,socket:s,r:res.r,why:res.why,isNew};save();
+  if(anim)animate(p,s,res);
+  say(res,p,s);render();return res;
+}
+// try every socket in turn
+$('tryAll').addEventListener('click',async()=>{
+  if(busy)return;busy=true;$('tryAll').disabled=true;const p=st.plug;
+  for(const s of L){if(st.plug!==p)break;tryPair(p,s,true);await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?40:190))}
+  busy=false;$('tryAll').disabled=false;
+  const ff=fitsFor(p);say({r:ff.length>1?2:ff.length?2:0,why:`Fits ${ff.length} of 14 sockets: ${ff.join(', ')}.`},p,'every socket');
+  $('sayH').textContent=`Type ${p}: fits ${ff.length} socket${ff.length===1?'':'s'}`;
+});
+$('reset').addEventListener('click',()=>{if(busy)return;st={plug:'C',tried:{}};save();last=null;render();say(null)});
+
+// drag the plug in your hand onto a socket
+(function(){
+  const big=$('bigplug');let ghost=null,start=null,over=null,id=null;
+  function target(x,y){const e=document.elementFromPoint(x,y);return e&&e.closest?e.closest('.plate'):null}
+  big.addEventListener('pointerdown',e=>{
+    if(busy)return;id=e.pointerId;big.setPointerCapture(id);start=[e.clientX,e.clientY];e.preventDefault();
+  });
+  big.addEventListener('pointermove',e=>{
+    if(start===null||e.pointerId!==id)return;
+    if(!ghost&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>6){
+      ghost=el('svg',{viewBox:'-27 -29 54 54',class:'dragghost'});drawPlug(ghost,st.plug);document.body.appendChild(ghost);
+    }
+    if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+      const t=target(e.clientX,e.clientY);if(t!==over){if(over)over.classList.remove('hover');over=t;if(over)over.classList.add('hover')}}
+  });
+  function end(e){
+    if(start===null||e.pointerId!==id)return;
+    const t=ghost?target(e.clientX,e.clientY):null;
+    if(ghost){ghost.remove();ghost=null}
+    if(over){over.classList.remove('hover');over=null}
+    start=null;
+    if(t)tryPair(st.plug,t.dataset.s,true);
+  }
+  big.addEventListener('pointerup',end);big.addEventListener('pointercancel',end);
+})();
+
+render();say(null);
+window.__willItFit={
+  get state(){const c=counts();return{plug:st.plug,found:c.f,tried:c.t,total:TOTAL,last,map:Object.assign({},st.tried)}},
+  judge:(p,s)=>judge(p,s),types:L.slice()
+};
+})();
+</script>
+</body></html>
