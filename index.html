@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Paytone+One&family=League+Spartan:wght@800&family=Hanken+Grotesk:wght@900&family=DM+Mono:wght@500&family=Geologica:wght@800&family=Literata:wght@500&family=Gasoek+One&family=Recursive:wght@500;900&family=Lacquer&family=Racing+Sans+One&family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Chango&family=Paytone+One&family=League+Spartan:wght@800&family=Hanken+Grotesk:wght@900&family=DM+Mono:wght@500&family=Geologica:wght@800&family=Literata:wght@500&family=Gasoek+One&family=Recursive:wght@500;900&family=Lacquer&family=Racing+Sans+One&family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
 <style>
 :root{
   --fog:#dde2e7;
@@ -169,7 +169,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </footer>
 </main>
 
-<script src="builds.js?v=2026-12-17"></script>
+<script src="builds.js?v=2026-12-18"></script>
 <script src="feedback.js?v=2026-12-06b"></script>
 <script>
 (function(){
@@ -181,6 +181,31 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   // Little drawings, one per build, in the build's own colours. viewBox 0 0 320 180.
   const MOTIFS = {
+    windBox(b,r){
+      // flight 1 of the build: patchwork fields, a wood, the crew's cross ENE of the balloon, and the five-layer fan with the
+      // flight's real winds (2 m/s to 90°, 4 to 75°, 5 to 62°, 7 to 40°, 8 to 20°; arrow = five minutes' drift); the 300 m layer
+      // (75°) points straight at the cross, the low sun throws the shadow west; left strip is the altitude column
+      const FC=['#a7c66f','#b9d27c','#93bb63','#c9d68c','#e2d593','#d6c780','#9fc27a','#b4cf6b'];
+      let s=`<rect width="320" height="180" fill="#b4bcf2"/><clipPath id="wbC"><rect x="58" y="10" width="252" height="160" rx="8"/></clipPath><g clip-path="url(#wbC)">`;
+      const P=[];for(let j=0;j<=9;j++){P[j]=[];for(let i=0;i<=11;i++)P[j][i]=[(46+i*24+(r()-.5)*10).toFixed(1),(-2+j*20+(r()-.5)*8).toFixed(1)]}
+      for(let j=0;j<9;j++)for(let i=0;i<11;i++)s+=`<path d="M${P[j][i]}L${P[j][i+1]}L${P[j+1][i+1]}L${P[j+1][i]}Z" fill="${FC[Math.floor(r()*8)]}" stroke="#5f8a43" stroke-width=".7"/>`;
+      s+=`<path d="M58 100Q150 88 200 96T310 84" fill="none" stroke="#7a7458" stroke-width="3.5"/><path d="M58 100Q150 88 200 96T310 84" fill="none" stroke="#f1ead6" stroke-width="2"/>`;
+      s+=`<circle cx="178" cy="132" r="19" fill="#3d7442"/>`;for(let k=0;k<16;k++){const a=r()*6.283,d=Math.sqrt(r())*16;s+=`<circle cx="${(178+Math.cos(a)*d).toFixed(1)}" cy="${(132+Math.sin(a)*d).toFixed(1)}" r="${(2.5+r()*2).toFixed(1)}" fill="${r()<.5?'#2f5f36':'#4f8a4d'}"/>`}
+      s+=`<circle cx="276" cy="140" r="16" fill="#5f9fd6" stroke="#c9dca6" stroke-width="3"/>`;
+      s+=`<rect x="236" y="54" width="28" height="18" fill="#d8f27e" stroke="#fff" stroke-dasharray="3 2"/><path d="M244 57L256 69M256 57L244 69" stroke="#e0233f" stroke-width="3" stroke-linecap="round"/>`;
+      const bx=100,by=116,W=[[90,2,'#f2b51e'],[75,4,'#ff7a2f'],[62,5,'#e4407e'],[40,7,'#8a4fe0'],[20,8,'#2f6fe0']];
+      const arr=(x,y,deg,len,col,w)=>{const a=deg*Math.PI/180,ex=x+Math.sin(a)*len,ey=y-Math.cos(a)*len,h=6,p=(t)=>`${(ex+Math.sin(a+t)*h).toFixed(1)} ${(ey-Math.cos(a+t)*h).toFixed(1)}`;const d=`M${x} ${y}L${ex.toFixed(1)} ${ey.toFixed(1)}M${p(2.6)}L${ex.toFixed(1)} ${ey.toFixed(1)}L${p(-2.6)}`;return `<path d="${d}" fill="none" stroke="rgba(25,27,61,.55)" stroke-width="${w+3}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`};
+      for(const w of W)s+=arr(bx,by,w[0],w[1]*12,w[2],2.6);
+      s+=`<path d="M70 132L${bx} ${by}" stroke="#ff7a2f" stroke-width="2.5" stroke-linecap="round"/><circle cx="70" cy="132" r="2.5" fill="#191b3d"/></g>`;
+      s+=`<ellipse cx="${bx-10}" cy="${by+4}" rx="10" ry="8" fill="rgba(20,30,10,.32)"/>`;
+      for(let k=0;k<12;k++){const a0=k*Math.PI/6,a1=a0+Math.PI/6,R=11;s+=`<path d="M${bx} ${by}L${(bx+Math.cos(a0)*R).toFixed(2)} ${(by+Math.sin(a0)*R).toFixed(2)}A${R} ${R} 0 0 1 ${(bx+Math.cos(a1)*R).toFixed(2)} ${(by+Math.sin(a1)*R).toFixed(2)}Z" fill="${['#ff5b1f','#ffd23f','#3a3fb8','#ffd23f'][k%4]}"/>`}
+      s+=`<circle cx="${bx}" cy="${by}" r="11" fill="none" stroke="#191b3d" stroke-width="1.5"/><circle cx="${bx}" cy="${by}" r="3" fill="#fbfaff" stroke="#191b3d"/>`;
+      s+=`<rect x="10" y="10" width="40" height="160" rx="8" fill="#e9ecff"/><rect x="10" y="156" width="40" height="14" fill="#7da35a"/>`;
+      const yh=h=>156-h/1800*140;
+      W.forEach((w,k)=>{const y=yh([10,300,700,1200,1700][k]);s+=arr(30-Math.sin(w[0]*Math.PI/180)*7,y+Math.cos(w[0]*Math.PI/180)*7,w[0],14,w[2],2.4)});
+      const yb=yh(300);s+=`<path d="M10 ${yb}H50" stroke="#191b3d" stroke-dasharray="2 2"/><ellipse cx="19" cy="${yb-8}" rx="5" ry="6.5" fill="#ff5b1f" stroke="#191b3d"/><rect x="17" y="${yb-2}" width="4" height="3" fill="#191b3d"/>`;
+      return s;
+    },
     willItFit(b,r){
       // three plates from the build's wall, to scale in mm: the UK socket (G), the French socket (E) with the Europlug pushed in
       // and its green fit lamp (C into E is one of the 26 fits), and the smiling Danish socket (K)

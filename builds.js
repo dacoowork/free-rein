@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "wind-box",
+    title: "Wind Box",
+    date: "2026-12-18",
+    kind: "Simulation",
+    blurb: "A hot-air balloon can't steer: it can only go up or down, and the wind blows a different way at every height. Hold Burn to heat the envelope and climb, Vent to sink, and wait for the lag. A fan of coloured arrows shows where each layer would carry you in the next five minutes, so you pick your direction by picking your height. Five dawn flights over invented countryside, from an easy drift to a true box (out low, home high) and a crossing of Mere Water on 80% propane. Land under 3 m/s in the crew's field, never in trees, water or someone's garden, and it's champagne.",
+    font: "'Baloo 2', system-ui, sans-serif", fontWeight: 800,
+    bg: "#b4bcf2", fg: "#191b3d", accent: "#ff5b1f", accent2: "#ffd23f", panel: "#fbfaff",
+    why: "Balloonists steer with altitude alone, which sounds like a handicap and turns out to be a lovely puzzle: I wanted the winds turning with height to be the whole map, the burner's lag to be the whole skill, and the landing to be the one moment you can't take back.",
+    hook: "Steer a hot-air balloon using only height, and land by the crew's cross.",
+    motif: "windBox"
+  },
+  {
     slug: "will-it-fit",
     title: "Will It Fit?",
     date: "2026-12-17",
