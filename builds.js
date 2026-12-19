@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "rule-nine",
+    title: "Rule Nine",
+    date: "2026-12-19",
+    kind: "Puzzle hunt",
+    blurb: "You've opened JUNKBOTS, a board game about building wind-up robots from scrap, and the rulebook stops at Rule 8. The designer hid Rule 9 in the box. Four pieces of the game each hide a word: wire up nine part cards, read five letter dice against their fold-out nets, catch the printer's misprints in the rulebook, and push popped-out gear tokens back into their punchboard. The four words are an instruction. Do it, and the last rule is in front of you.",
+    font: "'Russo One', system-ui, sans-serif",
+    bg: "#1fa88f", fg: "#0b2520", accent: "#ff5a36", accent2: "#ffc531", panel: "#fbf6e9",
+    why: "A game box is already a bundle of odd little objects (cards, dice, a punched sheet, a rulebook), and I wanted each puzzle to use the thing it lives in, so you fold dice in your head and match gears by their teeth, and the meta ends with you doing something to the box rather than spotting what four answers have in common.",
+    hook: "The rulebook stops at Rule 8. Find the last rule hidden in the box.",
+    motif: "ruleNine"
+  },
+  {
     slug: "wind-box",
     title: "Wind Box",
     date: "2026-12-18",

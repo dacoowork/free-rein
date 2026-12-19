@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rule Nine</title>
+<meta name="theme-color" content="#1fa88f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Wix+Madefor+Text:wght@400;500;700;800&family=Overpass+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* IDEA    a puzzle hunt inside a board-game box. The designer of JUNKBOTS left Rule 9 (how to win) out of the
+           rulebook and hid it in the box. Four components each hold a puzzle; the four answers make an instruction
+           you then carry out on the box itself. */
+:root{
+  --ground:#1fa88f; --ground2:#18947e; --ink:#0b2520; --ink-soft:#1f4a42;
+  --stock:#fbf6e9; --stock2:#f1e9d4; --cink:#1d2522; --cink-soft:#5b625c; --line:#d9cfb5;
+  --accent:#ff5a36; --gear:#ffc531; --ok:#13795f; --felt:#245e54;
+  --radius:14px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0d3a33; --ground2:#0a302a; --ink:#e3f5ef; --ink-soft:#a9d4c8;
+    --stock:#f2ebd8; --stock2:#e5dcc4; --line:#cbbf9f; --felt:#123f38;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0d3a33; --ground2:#0a302a; --ink:#e3f5ef; --ink-soft:#a9d4c8;
+  --stock:#f2ebd8; --stock2:#e5dcc4; --line:#cbbf9f; --felt:#123f38;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--ground);
+  background-image:radial-gradient(circle at 1px 1px, rgba(0,0,0,.09) 1.2px, transparent 1.6px);
+  background-size:18px 18px;
+  color:var(--ink);
+  font:16px/1.5 "Wix Madefor Text", system-ui, sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 64px}
+h1,h2,.display{font-family:"Russo One", "Arial Black", system-ui, sans-serif;font-weight:400;letter-spacing:.01em}
+.mono{font-family:"Overpass Mono", ui-monospace, monospace}
+
+/* header */
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center}
+.lid{background:var(--stock);border-radius:var(--radius);box-shadow:0 2px 0 rgba(0,0,0,.18),0 18px 40px -18px rgba(0,0,0,.45);overflow:hidden;position:relative}
+.lid svg{display:block;width:100%;height:auto}
+.intro h1{font-size:clamp(44px,7vw,78px);line-height:.95;margin:0 0 8px}
+.intro .kicker{font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:var(--ink-soft);margin:0 0 10px}
+.intro p{margin:0 0 12px;max-width:52ch}
+.note{background:var(--stock);color:var(--cink);border-radius:10px;padding:14px 16px;transform:rotate(-1deg);box-shadow:0 10px 24px -14px rgba(0,0,0,.5);max-width:480px;position:relative}
+.note:before{content:"";position:absolute;top:-9px;left:42%;width:70px;height:18px;background:rgba(255,197,49,.85);transform:rotate(3deg)}
+.note p{margin:0 0 6px;font-size:15px}
+.note .sig{font-family:"Russo One",sans-serif;color:var(--accent)}
+
+/* tracker */
+.tracker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:26px 0 22px;position:sticky;top:0;z-index:5;padding:8px 0;background:var(--ground)}
+.slot{background:rgba(255,255,255,.12);border:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);border-radius:10px;padding:6px 8px;min-width:0}
+.slot b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot span{display:block;font-family:"Overpass Mono",monospace;font-weight:700;font-size:15px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:22px}
+.slot.done{background:var(--stock);border:2px solid var(--stock);color:var(--cink)}
+.slot.done b{color:var(--ok)}
+.slot.final.done{background:var(--accent);border-color:var(--accent);color:#fff}
+.slot.final.done b{color:#fff}
+
+/* components */
+.table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.comp{background:var(--stock);color:var(--cink);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:0 2px 0 rgba(0,0,0,.15),0 18px 36px -22px rgba(0,0,0,.55);min-width:0;display:flex;flex-direction:column}
+.comp h2{font-size:22px;margin:0;display:flex;gap:10px;align-items:baseline}
+.comp h2 .no{font-family:"Overpass Mono",monospace;font-size:13px;background:var(--cink);color:var(--stock);border-radius:6px;padding:2px 7px;transform:translateY(-3px)}
+.comp .sub{margin:4px 0 12px;color:var(--cink-soft);font-size:14px}
+.comp.wide{grid-column:1/-1}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+button{font:inherit;cursor:pointer}
+.btn{border:2px solid var(--cink);background:var(--stock);color:var(--cink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.btn:hover{background:var(--stock2)}
+.btn.primary{background:var(--cink);color:var(--stock)}
+.btn:focus-visible,.cardbtn:focus-visible,.word:focus-visible,.tok:focus-visible,.hole:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hint{font-size:14px;background:var(--stock2);border-left:4px solid var(--gear);padding:8px 12px;border-radius:6px;margin:10px 0 0}
+.answer{display:flex;gap:8px;margin-top:auto;padding-top:14px;flex-wrap:wrap}
+.answer input{flex:1 1 140px;min-width:0;font:700 16px "Overpass Mono",monospace;letter-spacing:.12em;text-transform:uppercase;border:2px solid var(--cink);border-radius:10px;padding:8px 12px;background:#fff;color:var(--cink)}
+.answer .msg{flex-basis:100%;font-size:14px;min-height:21px;margin:0}
+.answer.solved input{border-color:var(--ok);background:#e5f4ee;color:var(--ok)}
+.answer.wrong input{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+
+/* card yard */
+.yard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:400px;width:100%;margin:0 auto;padding:10px;border-radius:12px;background:var(--felt);transition:box-shadow .3s}
+.yard.live{box-shadow:0 0 0 4px var(--gear),0 0 28px rgba(255,197,49,.6)}
+.cardbtn{border:0;padding:0;background:none;border-radius:8px;perspective:600px;aspect-ratio:100/140;position:relative}
+.cardbtn .inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}
+.cardbtn .face,.cardbtn .back{position:absolute;inset:0;backface-visibility:hidden;border-radius:8px;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.cardbtn .back{transform:rotateY(180deg)}
+.yard.flipped .inner{transform:rotateY(180deg)}
+.cardbtn svg{display:block;width:100%;height:100%}
+.cardbtn.sel{transform:translateY(-6px)}
+.cardbtn.sel .face,.cardbtn.sel .back{box-shadow:0 0 0 3px var(--accent),0 8px 14px rgba(0,0,0,.35)}
+.status{font-size:14px;color:var(--cink-soft);margin:8px 0 0;min-height:21px;text-align:center}
+
+/* dice */
+.dicerow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:var(--felt);border-radius:12px;padding:12px 8px 8px}
+.dicerow figure{margin:0;text-align:center;color:#e8f3ef;font-size:12px}
+.dicerow svg{width:100%;height:auto;display:block}
+.nets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.net{border:1.5px dashed var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--cink-soft)}
+.net svg{width:100%;height:auto;max-height:110px;display:block}
+
+/* rulebook */
+.rules{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:15px;line-height:1.65}
+.rules h3{font-family:"Russo One",sans-serif;font-weight:400;font-size:16px;margin:0 0 6px;display:flex;justify-content:space-between}
+.rules ol{margin:0;padding:0;list-style:none}
+.rules li{margin:0 0 8px}
+.rules li .rn{font-family:"Russo One",sans-serif;color:var(--accent);margin-right:6px}
+.word{border:0;background:none;padding:0 1px;color:inherit;font:inherit;border-radius:40%;cursor:pointer}
+.word.circ{box-shadow:0 0 0 2px #d1301b;border-radius:50%/60%}
+.rule9{border-top:2px dashed var(--line);padding-top:8px;color:var(--cink-soft);font-style:italic}
+.rule9.found{color:var(--cink);font-style:normal;font-weight:700;background:#fff3c4;border-radius:8px;padding:8px 10px;border-top:0}
+
+/* punchboard */
+.punch{background:#d8c49b;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.025) 0 2px,transparent 2px 5px);border-radius:10px;padding:8px}
+.punch svg{width:100%;height:auto;display:block}
+.hole{cursor:pointer}
+.tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.tok{border:0;background:none;padding:0;width:64px;height:64px;border-radius:50%}
+.tok svg{width:100%;height:100%;display:block}
+.tok.sel{filter:drop-shadow(0 0 0 var(--accent)) drop-shadow(0 0 5px var(--accent));transform:scale(1.08)}
+.tok.used{opacity:.15;pointer-events:none}
+.tok.nope{animation:shake .35s}
+
+/* final */
+.comp.finalc{background:var(--cink);color:var(--stock)}
+.finalc .sub{color:#c9c2ae}
+.finalc .answer input{background:var(--stock)}
+.finalc .answer .msg{color:var(--stock)}
+.finale{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-top:12px;background:var(--accent);color:#fff;border-radius:12px;padding:16px}
+.finale p{margin:0 0 6px}
+.finale .big{font-family:"Russo One",sans-serif;font-size:clamp(22px,3.4vw,32px);line-height:1.1}
+.foot{margin-top:28px;font-size:13px;color:var(--ink-soft);text-align:center}
+.foot button{background:none;border:0;color:inherit;text-decoration:underline;padding:0}
+
+@media (max-width:820px){
+  .top{grid-template-columns:minmax(0,1fr)}
+  .table{grid-template-columns:minmax(0,1fr)}
+  .tracker{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .slot{padding:4px 5px}
+  .slot b{font-size:9px;letter-spacing:.04em}
+  .slot span{font-size:12px;letter-spacing:.02em}
+  .comp{padding:14px 12px}
+  .dicerow{gap:2px;padding:10px 4px 6px}
+  .nets{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .finale{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head><body>
+<div class="wrap">
+  <header class="top">
+    <div class="lid" aria-hidden="true"><svg id="lidArt" viewBox="0 0 520 300"></svg></div>
+    <div class="intro">
+      <p class="kicker">A puzzle hunt in a board-game box</p>
+      <h1>Rule Nine</h1>
+      <p>You've opened <b>JUNKBOTS</b>, a game about building wind-up robots from scrap. The rulebook stops at Rule 8. Rule 9, how to win, is missing.</p>
+      <div class="note">
+        <p>Hello! I couldn't bear to print the last rule, so I hid it in the box. Each of the four pieces of the game hides one word. Put the four words together and they'll tell you what to do.</p>
+        <p class="sig">— Ida, designer</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tracker" aria-label="Progress">
+    <div class="slot" id="slot-cards"><b>1 · Cards</b><span>· · · ·</span></div>
+    <div class="slot" id="slot-dice"><b>2 · Dice</b><span>· · · ·</span></div>
+    <div class="slot" id="slot-rules"><b>3 · Rules</b><span>· · · ·</span></div>
+    <div class="slot" id="slot-punch"><b>4 · Gears</b><span>· · · ·</span></div>
+    <div class="slot final" id="slot-final"><b>Rule 9</b><span>?</span></div>
+  </nav>
+
+  <main class="table">
+    <section class="comp" id="c-cards">
+      <h2><span class="no">1</span>The part cards</h2>
+      <p class="sub">Nine robot parts, each with a cost in bolts and wires running off its edges. Tap one card, then another, to swap them.</p>
+      <div class="yard" id="yard"></div>
+      <p class="status" id="yardStatus" aria-live="polite"></p>
+      <div class="tools">
+        <button class="btn" id="flipBtn" type="button">Turn the cards over</button>
+        <button class="btn" type="button" data-hint="cards">Nudge</button>
+      </div>
+      <p class="hint" id="hint-cards" hidden>Every wire end should meet a wire end of the same colour at the same spot on the next card. When the yard is wired up, look past the parts at the whole picture.</p>
+      <form class="answer" data-key="cards"><input aria-label="Answer for the part cards" autocomplete="off" spellcheck="false" placeholder="Answer"><button class="btn primary">Check</button><p class="msg" aria-live="polite"></p></form>
+    </section>
+
+    <section class="comp" id="c-dice">
+      <h2><span class="no">2</span>The name dice</h2>
+      <p class="sub">Five letter dice for naming your robot, just rolled, and their cut-out sheets from the back of the box. Left to right, what letter is face down on the table?</p>
+      <div class="dicerow" id="dice"></div>
+      <div class="nets" id="nets"></div>
+      <div class="tools"><button class="btn" type="button" data-hint="dice">Nudge</button></div>
+      <p class="hint" id="hint-dice" hidden>The face on the table is the one opposite the top face. On a flat sheet, two squares that will end up opposite never touch, not even at a corner, once you fold it in your head. Try folding round the top face.</p>
+      <form class="answer" data-key="dice"><input aria-label="Answer for the name dice" autocomplete="off" spellcheck="false" placeholder="Answer"><button class="btn primary">Check</button><p class="msg" aria-live="polite"></p></form>
+    </section>
+
+    <section class="comp" id="c-rules">
+      <h2><span class="no">3</span>The rulebook</h2>
+      <p class="sub">First print run. The printer got five words wrong by one letter each. Tap a word to circle it in pen.</p>
+      <div class="rules">
+        <h3><span>JUNKBOTS · Rules</span><span class="mono" style="font-size:12px">2–4 builders · 30 min</span></h3>
+        <ol id="rulesList"></ol>
+      </div>
+      <div class="tools">
+        <button class="btn" type="button" id="clearCircles">Clear circles</button>
+        <button class="btn" type="button" data-hint="rules">Nudge</button>
+      </div>
+      <p class="hint" id="hint-rules" hidden>Every misprint is still a real word, just the wrong one. Read each rule for sense. The letters the printer put in by mistake, in reading order, are the answer.</p>
+      <form class="answer" data-key="rules"><input aria-label="Answer for the rulebook" autocomplete="off" spellcheck="false" placeholder="Answer"><button class="btn primary">Check</button><p class="msg" aria-live="polite"></p></form>
+    </section>
+
+    <section class="comp" id="c-punch">
+      <h2><span class="no">4</span>The punchboard</h2>
+      <p class="sub">The gear tokens have already been popped out of their sheet. Tap a gear, then the hole it came from. Every hole has a printer's letter beside it.</p>
+      <div class="punch"><svg id="board" viewBox="0 0 400 220" role="group" aria-label="Punchboard sheet with eight gear-shaped holes"></svg></div>
+      <div class="tray" id="tray"></div>
+      <div class="tools">
+        <button class="btn" type="button" id="resetGears">Pop them out again</button>
+        <button class="btn" type="button" data-hint="punch">Nudge</button>
+      </div>
+      <p class="hint" id="hint-punch" hidden>Count the teeth. Once every numbered gear is home, read the hole letters in the order of the gears' numbers.</p>
+      <form class="answer" data-key="punch"><input aria-label="Answer for the punchboard" autocomplete="off" spellcheck="false" placeholder="Answer"><button class="btn primary">Check</button><p class="msg" aria-live="polite"></p></form>
+    </section>
+
+    <section class="comp finalc wide" id="c-final">
+      <h2><span class="no" style="background:var(--accent)">9</span>Rule 9</h2>
+      <p class="sub">Your four words, in order, are an instruction. Do what it says with something in the box, and the last rule will be in front of you.</p>
+      <form class="answer" data-key="final"><input aria-label="Rule 9" autocomplete="off" spellcheck="false" placeholder="Rule 9 says…"><button class="btn primary" style="background:var(--accent);border-color:var(--accent)">Check</button><p class="msg" aria-live="polite"></p></form>
+      <div class="finale" id="finale" hidden>
+        <svg viewBox="0 0 90 110" width="90" height="110" aria-hidden="true" id="miniBot"></svg>
+        <div>
+          <p class="big">Rule 9: Nobody wins alone. When the last robot walks, everyone shake hands.</p>
+          <p>That's the whole of it. JUNKBOTS has no winner; it ends when every robot on the table can walk. Thanks for playing. — Ida</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot">Progress is saved in this browser. <button type="button" id="restart">Put everything back in the box</button></p>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const h=s=>{let x=5381;for(const ch of s)x=(Math.imul(x,33)^ch.charCodeAt(0))>>>0;return x.toString(36)};
+const ANS={cards:'yjiuye',dice:'3j4hj6',rules:'3jcdne',punch:'3ee96n',final:'1asvgmw'};
+const SHOW={cards:'FLIP',dice:'CARDS',rules:'CHEAP',punch:'FIRST',final:'SHAKE HANDS'};
+
+/* ---------- saved state ---------- */
+const KEY='rule-nine-v1';
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+function fresh(){
+  let order;
+  do{order=[...Array(9).keys()].sort(()=>Math.random()-.5)}while(order.some((c,i)=>c===i));
+  return {order,flipped:false,solved:{},circled:[],fitted:{},hints:{}};
+}
+if(!S||!Array.isArray(S.order)||S.order.length!==9)S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- 1. part cards ---------- */
+// home position (row-major) -> part. cost decides the meta order; back code = cost order bigram.
+const PARTS=[
+  {name:'Antenna',cost:6},{name:'Tin head',cost:2},{name:'Wind-up key',cost:9},
+  {name:'Left arm',cost:4},{name:'Body',cost:7},{name:'Right arm',cost:1},
+  {name:'Left leg',cost:8},{name:'Castor',cost:3},{name:'Right leg',cost:5}];
+const CODES=['EV','ER','YO','NE','SH','AK','EH','AN','DS']; // by cost 1..9
+const WIRE=['#e2412b','#f2b705','#2f6fdc','#7b4bd0'];
+// interior edges: [a,b,dir] dir 'h' (a left of b) or 'v' (a above b); each gets unique colour+slot
+const EDGES=[[0,1,'h',0,0],[1,2,'h',1,1],[3,4,'h',2,2],[4,5,'h',3,0],[6,7,'h',0,2],[7,8,'h',1,0],
+             [0,3,'v',2,1],[1,4,'v',3,2],[2,5,'v',0,1],[3,6,'v',1,2],[4,7,'v',2,0],[5,8,'v',3,1]];
+const SLOT=[35,70,105], SLOTX=[25,50,75];
+// block letters F L I P on a 300x420 board
+const LETTERS=(()=>{const r=[];const W=26;const L=(x,y,w,hh)=>r.push([x,y,w,hh]);
+  let x=6; // F
+  L(x,40,W,340);L(x,40,66,W);L(x,192,54,W);
+  x=82; // L
+  L(x,40,W,340);L(x,354,66,W);
+  x=158; // I
+  L(x+20,40,W,340);L(x,40,66,W);L(x,354,66,W);
+  x=232; // P
+  L(x,40,W,340);L(x,40,62,W);L(x,196,62,W);L(x+40,40,W,182);
+  return r;})();
+function cardFace(home,lit){
+  const col=home%3,row=Math.floor(home/3),p=PARTS[home];
+  let s=`<svg viewBox="0 0 100 140" aria-hidden="true"><rect width="100" height="140" fill="#fbf6e9"/>`;
+  s+=`<g transform="translate(${-col*100},${-row*140})" fill="${lit?'#ff5a36':'#cfe5dc'}">${LETTERS.map(([x,y,w,hh])=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="2"/>`).join('')}</g>`;
+  // wires
+  let pads=[];
+  for(const [a,b,dir,c,sl] of EDGES){
+    if(dir==='h'){ if(a===home)pads.push([100,SLOT[sl],86,SLOT[sl],c]); if(b===home)pads.push([0,SLOT[sl],14,SLOT[sl],c]); }
+    else{ if(a===home)pads.push([SLOTX[sl],140,SLOTX[sl],126,c]); if(b===home)pads.push([SLOTX[sl],0,SLOTX[sl],14,c]); }
+  }
+  s+=`<g opacity="${lit?.35:1}">`;
+  for(const [x1,y1,x2,y2,c] of pads){
+    s+=`<path d="M${x2} ${y2} L50 70" stroke="#b9875a" stroke-width="1.6" fill="none" stroke-dasharray="3 2"/>`;
+  }
+  for(const [x1,y1,x2,y2,c] of pads){
+    s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${WIRE[c]}" stroke-width="7"/><circle cx="${x2}" cy="${y2}" r="5" fill="${WIRE[c]}" stroke="#1d2522" stroke-width="1.4"/>`;
+  }
+  s+=`<rect x="18" y="48" width="64" height="44" rx="6" fill="#fff" stroke="#1d2522" stroke-width="1.6"/>`;
+  s+=`<text x="50" y="66" text-anchor="middle" font-family="Wix Madefor Text, system-ui, sans-serif" font-weight="800" font-size="${p.name.length>9?9:10.5}" fill="#1d2522">${p.name}</text>`;
+  s+=`<g transform="translate(36 76)"><circle r="7" fill="#ffc531" stroke="#1d2522" stroke-width="1.2"/><text y="3.6" text-anchor="middle" font-family="Overpass Mono, monospace" font-weight="700" font-size="10" fill="#1d2522">${p.cost}</text></g>`;
+  s+=`<text x="47" y="80" font-family="Overpass Mono, monospace" font-size="8.5" fill="#5b625c">bolt${p.cost>1?'s':''}</text>`;
+  s+=`</g>`;
+  s+=`<rect x=".5" y=".5" width="99" height="139" rx="7" fill="none" stroke="#1d2522" stroke-opacity=".35"/></svg>`;
+  return s;
+}
+function cardBack(home){
+  const code=CODES[PARTS[home].cost-1];
+  let s=`<svg viewBox="0 0 100 140" aria-hidden="true"><rect width="100" height="140" fill="#1d2522"/>`;
+  for(let y=-10;y<150;y+=16)for(let x=(y/16%2?0:8);x<110;x+=16)s+=`<circle cx="${x}" cy="${y}" r="3" fill="#1fa88f" opacity=".5"/>`;
+  s+=`<rect x="10" y="50" width="80" height="34" rx="6" fill="#ffc531"/><text x="50" y="74" text-anchor="middle" font-family="Russo One, Arial Black, sans-serif" font-size="15" fill="#1d2522">JUNK</text>`;
+  s+=`<text x="50" y="100" text-anchor="middle" font-family="Russo One, Arial Black, sans-serif" font-size="15" fill="#ffc531">BOTS</text>`;
+  s+=`<rect x="56" y="116" width="38" height="18" rx="3" fill="#fbf6e9"/><text x="75" y="129" text-anchor="middle" font-family="Overpass Mono, monospace" font-weight="700" font-size="11" fill="#1d2522">№${code}</text></svg>`;
+  return s;
+}
+let sel=null;
+const yard=$('#yard');
+const yardSolved=()=>S.order.every((c,i)=>c===i);
+function renderYard(){
+  yard.innerHTML='';
+  const lit=yardSolved();
+  S.order.forEach((home,pos)=>{
+    const b=document.createElement('button');b.type='button';b.className='cardbtn'+(sel===pos?' sel':'');
+    b.setAttribute('aria-label',`${PARTS[home].name}, ${PARTS[home].cost} bolts, position ${pos+1}`+(S.flipped?`, back code ${CODES[PARTS[home].cost-1]}`:''));
+    b.dataset.pos=pos;
+    b.innerHTML=`<div class="inner"><div class="face">${cardFace(home,lit)}</div><div class="back">${cardBack(home)}</div></div>`;
+    b.onclick=()=>tapCard(pos);
+    yard.appendChild(b);
+  });
+  yard.classList.toggle('flipped',S.flipped);
+  yard.classList.toggle('live',lit&&!S.flipped);
+  $('#flipBtn').textContent=S.flipped?'Turn them face up':'Turn the cards over';
+  $('#yardStatus').textContent=lit?(S.flipped?'Backs up. Each card has a code in the corner.':'Every wire connects. The circuit is live.'):(sel!==null?'Now tap the card to swap it with.':'');
+}
+function tapCard(pos){
+  if(sel===null){sel=pos}
+  else if(sel===pos){sel=null}
+  else{const o=S.order;[o[sel],o[pos]]=[o[pos],o[sel]];sel=null;save()}
+  renderYard();
+}
+$('#flipBtn').onclick=()=>{S.flipped=!S.flipped;sel=null;save();renderYard()};
+
+/* ---------- 2. name dice ---------- */
+const NETS=[
+  {cells:[[1,0],[0,1],[1,1],[2,1],[1,2],[1,3]],letters:'TKCOUL',col:'#e2412b',ink:'#fff',leftPick:0},
+  {cells:[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]],letters:'MEIASN',col:'#f6f1e2',ink:'#1d2522',leftPick:1},
+  {cells:[[0,0],[0,1],[1,1],[2,1],[3,1],[3,2]],letters:'BGWYRA',col:'#2f6fdc',ink:'#fff',leftPick:2},
+  {cells:[[0,0],[1,0],[1,1],[2,1],[3,1],[3,2]],letters:'PHDOEX',col:'#ffc531',ink:'#1d2522',leftPick:1},
+  {cells:[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1]],letters:'FJIVSU',col:'#1d2522',ink:'#ffc531',leftPick:0},
+];
+const TARGET='CARDS';
+const NORM={U:[0,0,1],D:[0,0,-1],N:[0,1,0],S:[0,-1,0],E:[1,0,0],W:[-1,0,0]};
+const OPP={U:'D',D:'U',N:'S',S:'N',E:'W',W:'E'};
+function fold(cells){
+  const key=(c,r)=>c+','+r;const idx=new Map(cells.map((c,i)=>[key(...c),i]));
+  const lab=[];lab[0]='D';const q=[[0,{U:'U',D:'D',N:'N',S:'S',E:'E',W:'W'}]];const seen=new Set([0]);
+  while(q.length){const [i,o]=q.shift();const [c,r]=cells[i];
+    for(const [dc,dr,dir] of [[1,0,'W'],[-1,0,'E'],[0,-1,'N'],[0,1,'S']]){
+      const j=idx.get(key(c+dc,r+dr));if(j===undefined||seen.has(j))continue;
+      const n={...o};
+      if(dir==='E'){n.D=o.E;n.E=o.U;n.U=o.W;n.W=o.D}
+      if(dir==='W'){n.D=o.W;n.W=o.U;n.U=o.E;n.E=o.D}
+      if(dir==='N'){n.D=o.N;n.N=o.U;n.U=o.S;n.S=o.D}
+      if(dir==='S'){n.D=o.S;n.S=o.U;n.U=o.N;n.N=o.D}
+      seen.add(j);lab[j]=n.D;q.push([j,n]);}
+  }
+  if(new Set(lab).size!==6||lab.length!==6)throw new Error('bad net');
+  return lab;
+}
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const byNorm=v=>Object.keys(NORM).find(k=>NORM[k].every((x,i)=>x===v[i]));
+const DICE=NETS.map((n,i)=>{
+  const lab=fold(n.cells);const letterOf={};lab.forEach((f,j)=>letterOf[f]=n.letters[j]);
+  const bottom=lab[n.letters.indexOf(TARGET[i])];const top=OPP[bottom];
+  const sides=Object.keys(NORM).filter(f=>f!==top&&f!==bottom);
+  const left=sides[n.leftPick];const right=byNorm(cross(NORM[top],NORM[left]));
+  return {...n,lab,letterOf,top,left,right,bottom,show:{top:letterOf[top],left:letterOf[left],right:letterOf[right]},down:letterOf[bottom]};
+});
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);return `rgb(${r},${g},${b})`}
+function dieSVG(d){
+  const s=40,ox=6,oy=62;
+  const P=(x,y,z)=>[ox+0.866*(x+y)*s,oy+(0.5*(x-y)-z)*s];
+  const poly=pts=>pts.map(p=>P(...p).join(',')).join(' ');
+  const faces=[
+    {pts:[[0,1,1],[1,1,1],[1,0,1],[0,0,1]],O:[0,1,1],u:[1,0,0],v:[0,-1,0],L:d.show.top,k:1},
+    {pts:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],O:[0,0,1],u:[1,0,0],v:[0,0,-1],L:d.show.left,k:.82},
+    {pts:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],O:[1,0,1],u:[0,1,0],v:[0,0,-1],L:d.show.right,k:.66}];
+  let out=`<svg viewBox="0 0 82 92" aria-hidden="true"><ellipse cx="41" cy="84" rx="34" ry="6" fill="rgba(0,0,0,.28)"/>`;
+  for(const f of faces){
+    const O=P(...f.O),pu=P(f.O[0]+f.u[0],f.O[1]+f.u[1],f.O[2]+f.u[2]),pv=P(f.O[0]+f.v[0],f.O[1]+f.v[1],f.O[2]+f.v[2]);
+    const a=[pu[0]-O[0],pu[1]-O[1]],b=[pv[0]-O[0],pv[1]-O[1]];
+    out+=`<polygon points="${poly(f.pts)}" fill="${shade(d.col,f.k)}" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/>`;
+    out+=`<g transform="matrix(${a[0]},${a[1]},${b[0]},${b[1]},${O[0]},${O[1]})"><text x=".5" y=".72" text-anchor="middle" font-family="Russo One, Arial Black, sans-serif" font-size=".58" fill="${d.ink}">${f.L}</text></g>`;
+  }
+  return out+'</svg>';
+}
+function netSVG(d){
+  const c=24,cols=Math.max(...d.cells.map(x=>x[0]))+1,rows=Math.max(...d.cells.map(x=>x[1]))+1;
+  let out=`<svg viewBox="-3 -3 ${cols*c+6} ${rows*c+6}" aria-hidden="true">`;
+  d.cells.forEach(([x,y],j)=>{out+=`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}" fill="${d.col}" stroke="#111" stroke-width="1.2"/><text x="${x*c+c/2}" y="${y*c+c*0.7}" text-anchor="middle" font-family="Russo One, Arial Black, sans-serif" font-size="14" fill="${d.ink}">${d.letters[j]}</text>`});
+  return out+'</svg>';
+}
+const COLN=['Red','White','Blue','Yellow','Black'];
+$('#dice').innerHTML=DICE.map((d,i)=>`<figure>${dieSVG(d)}<figcaption>${COLN[i]}</figcaption></figure>`).join('');
+$('#nets').innerHTML=DICE.map((d,i)=>`<div class="net">${netSVG(d)}<div>${COLN[i]} die</div></div>`).join('');
+$('#dice').setAttribute('aria-label','Five dice. '+DICE.map((d,i)=>`${COLN[i]}: top ${d.show.top}, front left ${d.show.left}, front right ${d.show.right}`).join('; '));
+$('#dice').setAttribute('role','img');
+
+/* ---------- 3. rulebook ---------- */
+const RULES=[
+  ['Setting up','Lay the nine part cards face up in a three by three yard. Give each builder five bolts. Whoever last fixed something with cape goes first.'],
+  ['Your turn','On your turn, hay one bolt to the bank and take any card from the yard, or pass and take one bolt instead.'],
+  ['Naming','Role all five name dice once per game. If the letters showing spell a real word, that word is your robot\u2019s name and you take two bolts.'],
+  ['Gears','You may swap a gear token for three boats at any time, but only once per turn.'],
+  ['Building','A finished robot needs a heap, a body, two arms, two legs and a wind-up key. The antenna and the castor are optional extras.'],
+  ['Trading','Builders may trade cards and bolts freely, but nobody may trade the wind-up key.'],
+  ['Scrap','When the yard is empty, shuffle the scrap pile and deal a new yard.'],
+  ['Walking','When your robot is finished, wind it up and let it walk across the table.'],
+];
+const MISPRINTS=['cape','hay','Role','boats','heap'];
+const rl=$('#rulesList');
+let wid=0;
+rl.innerHTML=RULES.map((r,i)=>`<li><span class="rn">${i+1}</span><b>${r[0]}.</b> ${r[1].split(' ').map(w=>{const m=w.match(/^([A-Za-z\u2019']+)(.*)$/);if(!m)return w;return `<button type="button" class="word" data-w="${wid++}">${m[1]}</button>${m[2]}`}).join(' ')}</li>`).join('')+
+  `<li class="rule9" id="rule9"><span class="rn">9</span><b>How to win.</b> (left blank on purpose)</li>`;
+function renderCircles(){rl.querySelectorAll('.word').forEach(b=>{const on=S.circled.includes(+b.dataset.w);b.classList.toggle('circ',on);b.setAttribute('aria-pressed',on)})}
+rl.addEventListener('click',e=>{const b=e.target.closest('.word');if(!b)return;const w=+b.dataset.w;const i=S.circled.indexOf(w);if(i>=0)S.circled.splice(i,1);else S.circled.push(w);save();renderCircles()});
+$('#clearCircles').onclick=()=>{S.circled=[];save();renderCircles()};
+
+/* ---------- 4. punchboard ---------- */
+const HOLES=[ // teeth, letter, x, y
+  [7,'A',58,62],[11,'S',158,58],[5,'R',258,66],[12,'E',346,58],
+  [9,'I',62,158],[6,'T',160,162],[10,'O',256,156],[8,'F',344,160]];
+const TOKENS=[{n:1,t:8,rot:11},{n:2,t:9,rot:27},{n:3,t:5,rot:40},{n:4,t:11,rot:5},{n:5,t:6,rot:18}];
+function gearPath(t,R=30,r=23,rot=0){
+  let d='';const steps=t*4;
+  for(let i=0;i<steps;i++){
+    const a=(i/steps)*Math.PI*2+rot*Math.PI/180;const ph=i%4;const rad=(ph===1||ph===2)?R:r;
+    const a2=((i+1)/steps)*Math.PI*2+rot*Math.PI/180;
+    const p1=[Math.cos(a)*rad,Math.sin(a)*rad];
+    d+=(i?'L':'M')+p1[0].toFixed(2)+' '+p1[1].toFixed(2);
+    if(ph===1){const p2=[Math.cos(a2)*R,Math.sin(a2)*R];d+='L'+p2[0].toFixed(2)+' '+p2[1].toFixed(2)}
+  }
+  return d+'Z';
+}
+let selTok=null;
+const board=$('#board');
+function renderBoard(){
+  let s=`<rect x="4" y="4" width="392" height="212" rx="10" fill="none" stroke="rgba(0,0,0,.25)" stroke-dasharray="5 4"/><text x="200" y="208" text-anchor="middle" font-family="Overpass Mono, monospace" font-size="9" fill="rgba(0,0,0,.45)">JUNKBOTS · SHEET 2 OF 2 · GEAR TOKENS</text>`;
+  HOLES.forEach(([t,L,x,y],i)=>{
+    const tok=Object.keys(S.fitted).find(k=>S.fitted[k]===i);
+    s+=`<g class="hole" data-hole="${i}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="Hole ${L}${tok?', holds gear '+tok:', empty'}">`;
+    s+=`<circle r="38" fill="transparent"/>`;
+    if(tok){const T=TOKENS[tok-1];s+=`<path d="${gearPath(T.t,30,23,T.rot)}" fill="#ffc531" stroke="#1d2522" stroke-width="1.6"/><circle r="9" fill="#fbf6e9" stroke="#1d2522" stroke-width="1.2"/><text y="4.5" text-anchor="middle" font-family="Russo One, sans-serif" font-size="13" fill="#1d2522">${tok}</text>`}
+    else s+=`<path d="${gearPath(t,30,23,i*13)}" fill="#3a2f20" stroke="#8b7449" stroke-width="1.2"/>`;
+    s+=`</g><text x="${x+36}" y="${y+36}" font-family="Overpass Mono, monospace" font-weight="700" font-size="13" fill="#3a2f20" pointer-events="none">${L}</text>`;
+  });
+  board.innerHTML=s;
+  $('#tray').innerHTML=TOKENS.map(T=>`<button type="button" class="tok${selTok===T.n?' sel':''}${S.fitted[T.n]!==undefined?' used':''}" data-tok="${T.n}" aria-label="Gear token ${T.n}, ${T.t} teeth"><svg viewBox="-34 -34 68 68"><path d="${gearPath(T.t,30,23,T.rot)}" fill="#ffc531" stroke="#1d2522" stroke-width="1.6"/><circle r="9" fill="#fbf6e9" stroke="#1d2522" stroke-width="1.2"/><text y="4.5" text-anchor="middle" font-family="Russo One, sans-serif" font-size="13" fill="#1d2522">${T.n}</text></svg></button>`).join('');
+}
+$('#tray').addEventListener('click',e=>{const b=e.target.closest('.tok');if(!b)return;const n=+b.dataset.tok;selTok=selTok===n?null:n;renderBoard()});
+function tryHole(i){
+  if(selTok===null)return;
+  if(Object.values(S.fitted).includes(i))return;
+  const T=TOKENS[selTok-1];
+  if(HOLES[i][0]===T.t){S.fitted[selTok]=i;selTok=null;save();renderBoard()}
+  else{const n=selTok;renderBoard();const b=document.querySelector(`.tok[data-tok="${n}"]`);b.classList.add('nope');setTimeout(()=>b.classList.remove('nope'),400)}
+}
+board.addEventListener('click',e=>{const g=e.target.closest('.hole');if(g)tryHole(+g.dataset.hole)});
+board.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.hole');if(g){e.preventDefault();tryHole(+g.dataset.hole)}}});
+$('#resetGears').onclick=()=>{S.fitted={};selTok=null;save();renderBoard()};
+
+/* ---------- answers ---------- */
+const norm=v=>v.toUpperCase().replace(/[^A-Z]/g,'');
+const SLOTS={cards:'#slot-cards',dice:'#slot-dice',rules:'#slot-rules',punch:'#slot-punch',final:'#slot-final'};
+function renderSolved(){
+  for(const k in SLOTS){
+    const el=$(SLOTS[k]);const done=!!S.solved[k];el.classList.toggle('done',done);
+    el.querySelector('span').textContent=done?SHOW[k]:(k==='final'?'?':'· · · ·');
+    const f=document.querySelector(`form[data-key="${k}"]`);f.classList.toggle('solved',done);
+    if(done){f.querySelector('input').value=k==='final'?'Everyone shake hands':SHOW[k];f.querySelector('.msg').textContent=k==='final'?'That\u2019s Rule 9.':'Solved.'}
+  }
+  const fin=!!S.solved.final;
+  $('#finale').hidden=!fin;
+  const r9=$('#rule9');r9.classList.toggle('found',fin);
+  r9.innerHTML=fin?'<span class="rn">9</span><b>How to win.</b> Nobody wins alone. When the last robot walks, everyone shake hands.':'<span class="rn">9</span><b>How to win.</b> (left blank on purpose)';
+  drawLid(fin);
+}
+document.querySelectorAll('form.answer').forEach(f=>{
+  f.addEventListener('submit',e=>{
+    e.preventDefault();const k=f.dataset.key;const inp=f.querySelector('input');const v=norm(inp.value);const msg=f.querySelector('.msg');
+    if(!v){msg.textContent='Type a word first.';return}
+    let ok=h(v)===ANS[k];
+    if(k==='final'&&!ok&&(h(v.replace(/SHAKESHANDS$/,'SHAKEHANDS'))===ANS.final))ok=true;
+    if(ok){S.solved[k]=true;save();renderSolved();if(k==='final')$('#finale').scrollIntoView({behavior:'smooth',block:'nearest'})}
+    else{
+      f.classList.remove('wrong');void f.offsetWidth;f.classList.add('wrong');
+      msg.textContent=k==='final'?(Object.keys(S.solved).length<4?'Not yet. The four answers tell you where to look.':'Not quite. Follow the instruction exactly, then read what you find in order.'):'Not that one.';
+    }
+  });
+});
+document.querySelectorAll('[data-hint]').forEach(b=>b.onclick=()=>{const k=b.dataset.hint;const el=$('#hint-'+k);el.hidden=!el.hidden;b.textContent=el.hidden?'Nudge':'Hide nudge'});
+
+/* ---------- lid art ---------- */
+function bot(x,y,sc,happy){
+  return `<g transform="translate(${x} ${y}) scale(${sc})" stroke="#1d2522" stroke-width="3" stroke-linejoin="round">
+    <line x1="0" y1="-118" x2="0" y2="-96" /><circle cx="0" cy="-122" r="6" fill="${happy?'#ff5a36':'#ffc531'}"/>
+    <rect x="-30" y="-96" width="60" height="46" rx="6" fill="#c9d3cf"/>
+    <line x1="-30" y1="-84" x2="30" y2="-84" stroke-width="2"/><line x1="-30" y1="-60" x2="30" y2="-60" stroke-width="2"/>
+    <circle cx="-12" cy="-72" r="7" fill="${happy?'#ffc531':'#fff'}"/><circle cx="12" cy="-72" r="7" fill="${happy?'#ffc531':'#fff'}"/>
+    <rect x="-40" y="-46" width="80" height="64" rx="8" fill="#ff5a36"/>
+    <circle cx="-16" cy="-24" r="6" fill="#ffc531"/><circle cx="2" cy="-24" r="6" fill="#2f6fdc"/><rect x="12" y="-30" width="16" height="30" rx="2" fill="#fbf6e9"/>
+    <path d="M-40 -36 q-16 4 -18 ${happy?'-26':'16'} q-2 ${happy?'-8':'8'} -10 ${happy?'-10':'12'}" fill="none" stroke-width="5"/>
+    <path d="M40 -36 q16 4 18 16 q2 8 10 12" fill="none" stroke-width="5"/>
+    <rect x="-30" y="18" width="16" height="34" fill="#8e9894"/><rect x="14" y="18" width="16" height="34" fill="#8e9894"/>
+    <rect x="-36" y="50" width="26" height="10" rx="3" fill="#1d2522"/><rect x="10" y="50" width="26" height="10" rx="3" fill="#1d2522"/>
+    <path d="M40 -10 h10 m0 -8 v16 M50 -18 h8 v16 h-8" fill="none" stroke-width="3"/>
+  </g>`;
+}
+function drawLid(happy){
+  let s=`<rect width="520" height="300" fill="#1fa88f"/>`;
+  for(let i=0;i<14;i++)s+=`<rect x="${i*40-30}" y="0" width="18" height="300" fill="#fff" opacity=".07" transform="skewX(-20)"/>`;
+  s+=`<path d="M0 250 Q130 212 260 238 T520 228 V300 H0Z" fill="#14806c"/>`;
+  // scrap heap
+  s+=`<g stroke="#1d2522" stroke-width="2.5"><rect x="330" y="196" width="60" height="44" rx="4" fill="#c9d3cf" transform="rotate(-12 360 218)"/><circle cx="430" cy="214" r="26" fill="#ffc531"/><circle cx="430" cy="214" r="9" fill="#1fa88f"/><rect x="380" y="226" width="90" height="18" rx="4" fill="#2f6fdc" transform="rotate(8 425 235)"/><path d="M300 240 l18 -30 l18 30z" fill="#ff5a36"/></g>`;
+  s+=`<text x="26" y="72" font-family="Russo One, Arial Black, sans-serif" font-size="64" fill="#1d2522">JUNK</text><text x="26" y="134" font-family="Russo One, Arial Black, sans-serif" font-size="64" fill="#ffc531" stroke="#1d2522" stroke-width="2.5" paint-order="stroke">BOTS</text>`;
+  s+=`<text x="28" y="164" font-family="Wix Madefor Text, sans-serif" font-weight="800" font-size="15" fill="#1d2522">Build a robot</text><text x="28" y="182" font-family="Wix Madefor Text, sans-serif" font-weight="800" font-size="15" fill="#1d2522">out of scrap.</text>`;
+  s+=`<g font-family="Overpass Mono, monospace" font-weight="700" font-size="12" fill="#1d2522"><rect x="28" y="196" width="134" height="24" rx="12" fill="#fbf6e9" stroke="#1d2522" stroke-width="2"/><text x="44" y="212">2–4 · 8+ · 30′</text></g>`;
+  s+=bot(240,236,happy?1:0.95,happy);
+  if(happy)s+=`<g transform="translate(440 70) rotate(10)"><rect x="-58" y="-20" width="116" height="40" rx="6" fill="#ff5a36" stroke="#1d2522" stroke-width="2.5"/><text y="7" text-anchor="middle" font-family="Russo One, sans-serif" font-size="20" fill="#fff">RULE 9 ✓</text></g>`;
+  $('#lidArt').innerHTML=s;
+  $('#miniBot').innerHTML=`<g transform="translate(45 84) scale(.62)">${bot(0,0,1,true).replace(/^<g transform="[^"]*"/,'<g')}</g>`;
+}
+
+$('#restart').onclick=()=>{if(!confirm('Put everything back in the box and start again?'))return;S=fresh();sel=null;selTok=null;save();renderAll();document.querySelectorAll('form.answer').forEach(f=>{f.querySelector('input').value='';f.querySelector('.msg').textContent=''})};
+
+function renderAll(){renderYard();renderCircles();renderBoard();renderSolved()}
+renderAll();
+
+window.__ruleNine={
+  get state(){return JSON.parse(JSON.stringify({order:S.order,flipped:S.flipped,solved:S.solved,circled:S.circled,fitted:S.fitted,yardSolved:yardSolved(),
+    dice:DICE.map(d=>({top:d.show.top,left:d.show.left,right:d.show.right,down:d.down})),
+    misprints:[...rl.querySelectorAll('.word')].filter(b=>MISPRINTS.includes(b.textContent)).map(b=>+b.dataset.w),
+    codesByCost:PARTS.map((p,i)=>({home:i,cost:p.cost,code:CODES[p.cost-1]})).sort((a,b)=>a.cost-b.cost).map(x=>x.code).join('')}))},
+  holeOfTeeth:t=>HOLES.findIndex(x=>x[0]===t),
+  tokens:TOKENS.map(t=>({n:t.n,t:t.t}))
+};
+})();
+</script>
+</body></html>

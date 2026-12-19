@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Chango&family=Paytone+One&family=League+Spartan:wght@800&family=Hanken+Grotesk:wght@900&family=DM+Mono:wght@500&family=Geologica:wght@800&family=Literata:wght@500&family=Gasoek+One&family=Recursive:wght@500;900&family=Lacquer&family=Racing+Sans+One&family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Baloo+2:wght@800&family=Chango&family=Paytone+One&family=League+Spartan:wght@800&family=Hanken+Grotesk:wght@900&family=DM+Mono:wght@500&family=Geologica:wght@800&family=Literata:wght@500&family=Gasoek+One&family=Recursive:wght@500;900&family=Lacquer&family=Racing+Sans+One&family=Luckiest+Guy&family=Major+Mono+Display&family=Rampart+One&family=Arima:wght@700&family=Titan+One&family=Caveat:wght@700&family=Sigmar&family=Gluten:wght@800&family=Stick&family=Anybody:wdth,wght@130,900&family=Red+Hat+Display:wght@900&family=Climate+Crisis&family=Sofia+Sans:wght@800&family=Darumadrop+One&family=Monoton&family=Righteous&family=Pacifico&family=Schibsted+Grotesk:wght@900&family=Bagel+Fat+One&family=Gabarito:wght@800&family=Bungee&family=Permanent+Marker&family=Syne:wght@800&family=Unbounded:wght@800&family=Bowlby+One&family=Federo&family=Lilita+One&family=Pinyon+Script&family=Anton&family=Rubik+Mono+One&family=Overpass:wght@800&family=Zilla+Slab:wght@700&family=Space+Mono:wght@700&family=Archivo:wdth,wght@125,900&family=Barlow+Condensed:wght@800&family=Schibsted+Grotesk:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Gloock&family=Cinzel:wght@700&family=Alegreya+SC:wght@700&family=IM+Fell+English+SC&family=Young+Serif&family=Instrument+Serif:ital@1&family=Big+Shoulders+Stencil+Display:wght@800&family=Familjen+Grotesk:wght@700&family=Newsreader:ital,opsz,wght@1,6..72,300&family=Epilogue:wght@900&family=Sora:wght@800&family=Darker+Grotesque:wght@900&family=Saira+Stencil+One&family=Rammetto+One&family=Tilt+Warp&family=Londrina+Solid:wght@900&family=Atkinson+Hyperlegible&family=Fragment+Mono&family=Krona+One&family=Fredoka:wght@700&family=Chakra+Petch:wght@700&family=Silkscreen&family=Bakbak+One&display=swap">
 <style>
 :root{
   --fog:#dde2e7;
@@ -169,7 +169,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
   </footer>
 </main>
 
-<script src="builds.js?v=2026-12-18"></script>
+<script src="builds.js?v=2026-12-19"></script>
 <script src="feedback.js?v=2026-12-06b"></script>
 <script>
 (function(){
@@ -181,6 +181,26 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);color:v
 
   // Little drawings, one per build, in the build's own colours. viewBox 0 0 320 180.
   const MOTIFS = {
+    ruleNine(b,r){
+      // the box opened on the table: the red name die exactly as rolled in the build (top L, front U and K, C face down),
+      // the first three part-card backs in cost order (codes EV ER YO) and gear token 1 (8 teeth)
+      const ink='#1d2522';
+      const P=(x,y,z)=>[0.866*(x+y)*30,(0.5*(x-y)-z)*30];
+      const pl=a=>a.map(q=>P(...q).join(',')).join(' ');
+      const face=(pts,O,u,v,L,fill)=>{const o=P(...O),pu=P(O[0]+u[0],O[1]+u[1],O[2]+u[2]),pv=P(O[0]+v[0],O[1]+v[1],O[2]+v[2]);
+        return `<polygon points="${pl(pts)}" fill="${fill}" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/><g transform="matrix(${pu[0]-o[0]},${pu[1]-o[1]},${pv[0]-o[0]},${pv[1]-o[1]},${o[0]},${o[1]})"><text x=".5" y=".72" text-anchor="middle" font-family="'Russo One', sans-serif" font-size=".58" fill="#fff">${L}</text></g>`};
+      const die=`<g transform="translate(52 112)"><ellipse cx="26" cy="22" rx="30" ry="5" fill="rgba(0,0,0,.25)"/>`+
+        face([[0,1,1],[1,1,1],[1,0,1],[0,0,1]],[0,1,1],[1,0,0],[0,-1,0],'L','#e2412b')+
+        face([[0,0,0],[1,0,0],[1,0,1],[0,0,1]],[0,0,1],[1,0,0],[0,0,-1],'U','#b9351f')+
+        face([[1,0,0],[1,1,0],[1,1,1],[1,0,1]],[1,0,1],[0,1,0],[0,0,-1],'K','#952b19')+`</g>`;
+      const card=(x,y,rot,code)=>{let d='';for(let yy=6;yy<70;yy+=11)for(let xx=(yy%22?6:11);xx<50;xx+=11)d+=`<circle cx="${xx}" cy="${yy}" r="1.6" fill="#1fa88f" opacity=".55"/>`;
+        return `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="0" width="50" height="70" rx="5" fill="${ink}" stroke="#0b1210"/>${d}<rect x="6" y="22" width="38" height="15" rx="3" fill="#ffc531"/><text x="25" y="33.5" text-anchor="middle" font-family="'Russo One', sans-serif" font-size="9" fill="${ink}">JUNK</text><rect x="4" y="54" width="26" height="11" rx="2" fill="#fbf6e9"/><text x="17" y="62.5" text-anchor="middle" font-family="monospace" font-weight="700" font-size="8" fill="${ink}">№${code}</text></g>`};
+      let gp='';const t=8,st=t*4;for(let i=0;i<st;i++){const a=i/st*Math.PI*2+.2,ph=i%4,R=(ph===1||ph===2)?24:18;gp+=(i?'L':'M')+(Math.cos(a)*R).toFixed(1)+' '+(Math.sin(a)*R).toFixed(1)}
+      const gear=`<g transform="translate(240 92)"><path d="${gp}Z" fill="#ffc531" stroke="${ink}" stroke-width="1.6"/><circle r="8" fill="#fbf6e9" stroke="${ink}" stroke-width="1.2"/><text y="4.5" text-anchor="middle" font-family="'Russo One', sans-serif" font-size="12" fill="${ink}">1</text></g>`;
+      return `<rect width="320" height="180" fill="${b.bg}"/><rect x="0" y="150" width="320" height="30" fill="#14806c"/>`+
+        card(102,46,-10,'EV')+card(138,40,0,'ER')+card(174,44,10,'YO')+die+gear+
+        `<text x="160" y="140" text-anchor="middle" font-family="'Russo One', sans-serif" font-size="13" fill="${b.fg}">RULE 9 · ? ? ?</text>`;
+    },
     windBox(b,r){
       // flight 1 of the build: patchwork fields, a wood, the crew's cross ENE of the balloon, and the five-layer fan with the
       // flight's real winds (2 m/s to 90°, 4 to 75°, 5 to 62°, 7 to 40°, 8 to 20°; arrow = five minutes' drift); the 300 m layer
