@@ -26,6 +26,16 @@ h1{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(
 .clock b{display:block;font-family:var(--display);font-style:italic;font-weight:500;font-size:21px;letter-spacing:0;text-transform:none;color:var(--ink);margin-bottom:4px}
 .hint{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--display);font-style:italic;font-size:19px;color:var(--ink);pointer-events:none;transition:opacity 1.4s ease;text-shadow:0 1px 14px rgba(0,0,0,.45);text-align:center;max-width:calc(100% - 32px);text-wrap:balance}
 .hint.gone{opacity:0}
+.tally{margin-top:6px;color:var(--accent)}
+.tally span{white-space:nowrap}
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-62%);width:min(440px,calc(100% - 32px));background:rgba(10,9,20,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:18px 20px 16px;box-sizing:border-box;transition:opacity .9s ease}
+.card.fade{opacity:0}
+.card h2{font-family:var(--display);font-style:italic;font-weight:500;font-size:26px;line-height:1.1;margin:0 0 10px}
+.card p{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--ink);text-wrap:pretty}
+.card .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 14px}
+.card .figs div{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.card .figs b{display:block;font-family:var(--display);font-style:italic;font-weight:500;font-size:24px;letter-spacing:0;text-transform:none;color:var(--accent);margin-bottom:2px}
+.card .row{display:flex;gap:8px;justify-content:flex-end}
 .dock{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);margin:0 auto;max-width:560px;background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:12px}
 .sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 label{display:grid;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);min-width:0}
@@ -52,10 +62,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
     <h1>Murmuration</h1>
     <div class="sub">Starlings over the reed bed</div>
   </div>
-  <div class="clock" aria-live="polite"><b id="light">Golden hour</b><span id="clock">Sunset −15 min</span></div>
+  <div class="clock" aria-live="polite"><b id="light">Golden hour</b><span id="clock">Sunset −15 min</span><div class="tally" id="tally" hidden></div></div>
 </header>
 
-<div class="hint" id="hint">Press and drag to hunt as the peregrine</div>
+<div class="hint" id="hint">Press and drag to hunt as the peregrine.<br>Only a straggler can be caught.</div>
+
+<section class="card" id="card" hidden aria-live="polite">
+  <h2 id="cardTitle">Night on the reed bed</h2>
+  <div class="figs">
+    <div><b id="figRoost">0</b>roosting</div>
+    <div><b id="figTaken">0</b>taken</div>
+    <div><b id="figMiss">0</b>strikes foiled</div>
+  </div>
+  <p id="cardText"></p>
+  <div class="row"><button class="ghost" id="cardClose" type="button">Watch the night</button><button id="cardAgain" type="button">Hunt again</button></div>
+</section>
 
 <section class="dock" aria-label="Flock controls">
   <div class="sliders">
@@ -89,7 +110,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
   const nvx = new Float32Array(MAX), nvy = new Float32Array(MAX);
   const pa = new Float32Array(MAX), npa = new Float32Array(MAX);
   const sz = new Float32Array(MAX), ph = new Float32Array(MAX);
-  const landed = new Uint8Array(MAX);
+  const landed = new Uint8Array(MAX); // 0 flying, 1 roosting, 2 taken by the falcon
+  const nb = new Uint8Array(MAX);
   const cellIdx = new Int32Array(MAX), birdCell = new Int32Array(MAX);
   let cellStart = new Int32Array(1), fillPtr = new Int32Array(1);
   const bi = new Int32Array(K), bd = new Float32Array(K);
@@ -101,6 +123,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
   const CYCLE = 240; // seconds from golden hour to roost
   const falcon = { x: 0, y: 0, tx: 0, ty: 0, hx: 1, hy: 0, down: false, alpha: 0 };
   let hills = [], reeds = [], stars = [];
+  // the hunt: a straggler (few neighbours) can be caught; a bird inside the flock can't be singled out
+  let taken = 0, foiled = 0, strikeReady = 0, foilReady = 0, peakPanic = 0, hunted = false, cardShown = false, settledAt = 0;
+  const feathers = [];
 
   // ---------- setup ----------
   function resize() {
@@ -142,7 +167,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
     const h = up ? -Math.PI / 2 + (Math.random() - 0.5) * 1.6 : (Math.random() - 0.5) * 0.7;
     const sp = (up ? 3.4 : 2.4) * s;
     vx[i] = Math.cos(h) * sp; vy[i] = Math.sin(h) * sp;
-    pa[i] = 0; sz[i] = 0.7 + Math.random() * 0.6; ph[i] = Math.random() * 6.2832; landed[i] = 0;
+    pa[i] = 0; nb[i] = 0; sz[i] = 0.7 + Math.random() * 0.6; ph[i] = Math.random() * 6.2832; landed[i] = 0;
   }
 
   // wandering point the flock swoops around
@@ -176,6 +201,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
     const minV = 1.7 * s, maxV = 3.3 * s;
     const [tx, ty] = target(time);
     const fearR = 120 * s, fearOn = falcon.down;
+    const strikeR2 = Math.pow(11 * s, 2);
+    let prey = -1, preyD = 1e9, crowd = false;
     const margin = 50 * s;
     const ALI = 0.07, COH = 0.0045 * coh, SEPW = 0.32 * s;
     const ATT = (roosting ? 0.0016 : 0.00032 * (0.5 + coh * 0.5));
@@ -208,6 +235,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
         }
       }
 
+      nb[i] = n;
       let ax = 0, ay = 0, p = pa[i] * 0.965;
       if (n) {
         let sx = 0, sy = 0, avx = 0, avy = 0, cx = 0, cy = 0, mp = 0;
@@ -240,6 +268,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
           const f = 1 - d / fearR;
           ax += dx / d * f * 1.1 * s; ay += dy / d * f * 1.1 * s;
           if (d < fearR * 0.75 && f > p) p = Math.min(1, f + 0.3);
+          if (d * d < strikeR2) { if (nb[i] <= 2) { if (d < preyD) { preyD = d; prey = i; } } else crowd = true; }
         }
       }
 
@@ -253,6 +282,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
       nvx[i] = nx; nvy[i] = ny; npa[i] = p;
     }
 
+    if (fearOn && time >= strikeReady) {
+      if (prey >= 0) catchBird(prey);
+      else if (crowd && time >= foilReady) { foiled++; hunted = true; foilReady = time + 45; }
+    }
+    if (frame % 6 === 0 && !roosting) {
+      let pc = 0, fl = 0; for (let i = 0; i < N; i++) if (!landed[i]) { fl++; if (pa[i] > 0.35) pc++; }
+      if (fl) peakPanic = Math.max(peakPanic, pc / fl);
+    }
+
     const rx = W * 0.62, rHalf = W * 0.3;
     for (let i = 0; i < N; i++) {
       if (landed[i]) continue;
@@ -263,6 +301,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
       }
     }
     time += k;
+    for (let f = feathers.length - 1; f >= 0; f--) {
+      const q = feathers[f]; q.x += q.vx * k; q.y += q.vy * k; q.vx *= 0.97; q.vy = q.vy * 0.97 + 0.03 * s * k; q.life -= 0.008 * k;
+      if (q.life <= 0 || q.y > landY) feathers.splice(f, 1);
+    }
+  }
+
+  function catchBird(i) {
+    landed[i] = 2; taken++; hunted = true; strikeReady = time + 70; foilReady = time + 70;
+    for (let f = 0; f < 14; f++) {
+      const a = Math.random() * 6.2832, v = (0.4 + Math.random() * 1.4) * s;
+      feathers.push({ x: px[i], y: py[i], vx: Math.cos(a) * v + vx[i] * 0.3, vy: Math.sin(a) * v + vy[i] * 0.3, life: 1, r: (0.8 + Math.random()) * s });
+    }
   }
 
   // ---------- colour ----------
@@ -319,15 +369,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
     const bird = '#120e18';
     ctx.fillStyle = bird;
     const night = Math.max(0, (t - 0.75) / 0.25);
-    ctx.globalAlpha = 0.8 - night * 0.25;
     const L0 = 3.3 * s;
+    // two passes: calm birds, then alarmed birds banking hard (wider, darker), so the fear wave shows as a dark ripple
+    for (let pass = 0; pass < 2; pass++) {
+    ctx.globalAlpha = (pass ? 1 : 0.8) - night * 0.25;
     for (let start = 0; start < N; start += 300) {
       ctx.beginPath();
       const end = Math.min(N, start + 300);
       for (let i = start; i < end; i++) {
-        if (landed[i]) continue;
+        if (landed[i] || (pa[i] > 0.35) !== (pass === 1)) continue;
         const sp = Math.hypot(vx[i], vy[i]) + 1e-4, ux = vx[i] / sp, uy = vy[i] / sp;
-        const L = L0 * sz[i], w = 1.05 + flapAmp * Math.sin(time * (0.5 + pa[i] * 0.4) + ph[i]);
+        const L = L0 * sz[i] * (pass ? 1.15 : 1), w = (pass ? 1.5 : 1.05) + flapAmp * Math.sin(time * (0.5 + pa[i] * 0.4) + ph[i]);
         const x = px[i], y = py[i];
         ctx.moveTo(x + ux * L, y + uy * L);
         ctx.lineTo(x - ux * L * 0.35 - uy * L * w, y - uy * L * 0.35 + ux * L * w);
@@ -337,7 +389,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
       }
       ctx.fill();
     }
+    }
     ctx.globalAlpha = 1;
+    // loose feathers from a catch
+    if (feathers.length) {
+      ctx.fillStyle = '#f3e6d6';
+      for (const q of feathers) { ctx.globalAlpha = q.life * 0.85; ctx.fillRect(q.x, q.y, q.r * 1.6, q.r); }
+      ctx.globalAlpha = 1;
+    }
 
     // reed bed
     ctx.fillStyle = '#0c0a12';
@@ -372,7 +431,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
   const fmt = n => n.toLocaleString('en-GB');
   function updateLabels() {
     const t = dusk;
-    $('light').textContent = roosting ? (landedCount >= N * 0.97 ? 'Roosting' : 'Dropping to roost')
+    const settled = roosting && landedCount >= (N - taken) * 0.97;
+    $('light').textContent = roosting ? (settled ? 'Roosting' : 'Dropping to roost')
       : t < 0.22 ? 'Golden hour' : t < 0.45 ? 'Sunset' : t < 0.72 ? 'Blue hour' : 'Dusk';
     const m = Math.round(-15 + 55 * Math.min(t, 1));
     const rel = m === 0 ? 'Sunset now' : `Sunset ${m < 0 ? '−' : '+'}${Math.abs(m)} min`;
@@ -382,16 +442,50 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
       roostTxt = ` · roost in ${mm}:${String(ss).padStart(2, '0')}`;
     }
     $('clock').textContent = rel + roostTxt;
-    const flying = N - landedCount;
+    const flying = N - landedCount - taken;
+    const tally = $('tally');
+    tally.hidden = !hunted;
+    tally.innerHTML = `<span>Falcon ${taken} taken</span> <span>· ${foiled} foiled</span>`;
+    if (!settled) settledAt = 0;
+    else if (!settledAt) settledAt = performance.now();
+    else if (!cardShown && performance.now() - settledAt > 2500) showCard();
     $('stat').innerHTML = roosting
       ? `<strong>${fmt(landedCount)}</strong> of ${fmt(N)} settled in the reeds`
       : `<strong>${fmt(flying)}</strong> starlings · each watches its 7 nearest`;
     $('roost').textContent = roosting ? 'Fly again' : 'Send to roost';
   }
 
+  function showCard() {
+    cardShown = true;
+    const roostN = landedCount, card = $('card');
+    $('figRoost').textContent = fmt(roostN);
+    $('figTaken').textContent = taken;
+    $('figMiss').textContent = foiled;
+    const wave = Math.round(peakPanic * 100);
+    let title, text;
+    if (!hunted) {
+      title = 'A quiet night';
+      text = `No falcon came tonight, and ${fmt(roostN)} starlings dropped into the reeds together. Their biggest alarm wave reached ${wave}% of the flock. Next dusk, press and drag to hunt them.`;
+    } else if (taken === 0) {
+      title = 'The flock held';
+      text = `You struck at the flock ${foiled} time${foiled === 1 ? '' : 's'} and came away with nothing. Each bird copies only its 7 nearest, yet together they turned as one, and you could never fix on a single bird. One alarm wave swept through ${wave}% of them at once.`;
+    } else {
+      const words = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+      title = `${words[taken] || taken} for the falcon`;
+      text = `Every bird you took was a straggler, out on the edge with two neighbours or fewer. Inside the crowd you were foiled ${foiled} time${foiled === 1 ? '' : 's'}: that is the safety in numbers a murmuration is for. Your biggest scare moved ${wave}% of the flock at once.`;
+    }
+    $('cardTitle').textContent = title; $('cardText').textContent = text;
+    card.classList.remove('fade'); card.hidden = false;
+  }
+  function hideCard() { const c = $('card'); c.classList.add('fade'); setTimeout(() => { if (c.classList.contains('fade')) c.hidden = true; }, 900); }
+  $('cardClose').addEventListener('click', hideCard);
+  $('cardAgain').addEventListener('click', () => { hideCard(); flyAgain(); updateLabels(); });
+
   function startRoost() { if (!roosting) { roosting = true; dusk = Math.max(dusk, 0.8); } }
   function flyAgain() {
     roosting = false; landedCount = 0; dusk = 0.06; settleChatter = 0;
+    taken = 0; foiled = 0; peakPanic = 0; hunted = false; cardShown = false; settledAt = 0; feathers.length = 0;
+    if (!$('card').hidden) hideCard();
     for (let i = 0; i < N; i++) spawn(i, W * 0.62 + (Math.random() - 0.5) * W * 0.4, landY + 6 * s, 10 * s, true);
   }
   $('roost').addEventListener('click', () => { roosting ? flyAgain() : startRoost(); updateLabels(); });
@@ -401,7 +495,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
     if (n > N) for (let i = N; i < n; i++) {
       if (roosting) { spawn(i, 0, 0, 0, false); landed[i] = 1; landedCount++; px[i] = W * 0.62; py[i] = landY + 10; }
       else { const j = (Math.random() * N) | 0; spawn(i, px[j], py[j], 8 * s, false); vx[i] = vx[j]; vy[i] = vy[j]; }
-    } else for (let i = n; i < N; i++) if (landed[i]) landedCount--;
+    } else for (let i = n; i < N; i++) { if (landed[i] === 1) landedCount--; else if (landed[i] === 2) taken--; }
     N = n; $('sizeOut').textContent = fmt(n); updateLabels();
   });
   $('coh').addEventListener('input', e => { const v = +e.target.value; coh = 0.25 + v / 100 * 1.6; $('cohOut').textContent = v; });
@@ -542,6 +636,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
       falcon.alpha = Math.max(0, falcon.alpha - 0.04 * k);
     }
   }
+
+  // read-only test hook
+  window.__murmuration = {
+    get state() { return { N, taken, foiled, landedCount, roosting, dusk, peakPanic, cardShown, falcon: { x: falcon.x, y: falcon.y, down: falcon.down } }; },
+    stragglers() { const out = []; for (let i = 0; i < N; i++) if (!landed[i] && nb[i] <= 2) out.push([px[i], py[i], i]); return out; },
+    bird(i) { return [px[i], py[i], landed[i], nb[i]]; },
+    flockCentre() { let x = 0, y = 0, c = 0; for (let i = 0; i < N; i++) if (!landed[i] && nb[i] >= 6) { x += px[i]; y += py[i]; c++; } return c ? [x / c, y / c, c] : null; },
+    skipTo(v) { dusk = v; }
+  };
 
   // ---------- loop ----------
   resize();

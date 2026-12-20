@@ -804,7 +804,8 @@ window.BUILDS = [
     title: "Murmuration",
     date: "2026-10-12",
     kind: "Simulation",
-    blurb: "Two thousand starlings flocking at dusk. Press and drag to dive through them as the peregrine.",
+    blurb: "Two thousand starlings flocking at dusk. Press and drag to hunt them as the peregrine: a straggler on the edge can be caught, but inside the crowd every strike is foiled. At roost, the night tells you how you did.",
+    hook: "Hunt 2,000 starlings as the peregrine.",
     font: "'Bodoni Moda', Didot, Georgia, serif", fontStyle: "italic", fontWeight: 500,
     bg: "#2d3c6c", bg2: "#ee8a5e", panel: "#0c0a12", fg: "#f3ece4", accent: "#f2a65a",
     motif: "flock"
