@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "read-this-at-sixty",
+    title: "Read This at Sixty",
+    date: "2026-12-21",
+    kind: "Editorial and zine",
+    blurb: "An essay about road paint, painted on a road. Scroll to drive, and the first sentence comes under the bonnet one word at a time. Then the camera lifts off and shows you how long those letters really are. After that: paint your own words and stretch them until they read right, guess the length of a white line (you'll be wrong), drive over yellow bars that make a slowing car feel as if it's speeding up, and find your lane in the dark from the colour of the studs.",
+    font: "'Hammersmith One', system-ui, sans-serif",
+    bg: "#74496c", fg: "#fbf8f3", accent: "#ffd23a", accent2: "#f0c6ae", panel: "#5f3a59",
+    why: "Road words are drawn to look right from one spot in the air, a driver's eyes, and I wanted you to sit in that spot before anyone explained it, then be lifted out of it and see how strange the letters are.",
+    hook: "Scroll to drive over an essay painted on the road. Then see it from above.",
+    motif: "readSixty"
+  },
+  {
     slug: "rule-nine",
     title: "Rule Nine",
     date: "2026-12-19",

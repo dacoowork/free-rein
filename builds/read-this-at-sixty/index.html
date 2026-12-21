@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Read This at Sixty</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#7a4f72">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hammersmith+One&family=Cabin:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* IDEA   an essay about road paint that is itself painted on a road: scrolling drives the car, the opening sentence
+          comes under the bonnet word by word, then the camera lifts off and shows how long the letters really are.
+   LOOK   heather moor at evening. Mauve ground, white text like road paint, road yellow for anything you can press. */
+:root{--moor:#74496c;--moor2:#5f3a59;--tar:#37323b;--tar2:#48424d;--white:#fbf8f3;--soft:#ecdbe7;--yel:#ffd23a;--ink:#2a1c2a;--line:rgba(255,255,255,.28);
+  --disp:"Hammersmith One","Gill Sans","Trebuchet MS",sans-serif;--body:Cabin,"Gill Sans","Trebuchet MS",sans-serif;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--moor:#38223a;--moor2:#2a182c;--tar:#1f1b23;--tar2:#322c38}}
+:root[data-theme=dark]{--moor:#38223a;--moor2:#2a182c;--tar:#1f1b23;--tar2:#322c38}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--moor);color:var(--white);font:18px/1.6 var(--body);overflow-x:clip}
+canvas{display:block;width:100%;height:100%}
+h1,h2{font-family:var(--disp);font-weight:400;line-height:1.04;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.6vw,54px)}
+p{margin:0 0 1em}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+
+/* the drive */
+.drive{position:relative;height:calc(100svh + 3700px)}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#e9c9b4}
+.stick canvas{position:absolute;inset:0}
+.mast{position:absolute;inset:0 0 auto;padding-top:clamp(22px,5vh,56px);color:var(--ink);text-align:center;pointer-events:none}
+.mast h1{font-size:clamp(42px,8.4vw,104px);letter-spacing:-.02em}
+.mast p{max-width:34ch;text-wrap:balance;margin:.55em auto 0;font-size:clamp(16px,1.7vw,20px);line-height:1.35;font-weight:500}
+.dial{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);text-align:center;line-height:1.1;pointer-events:none;width:200px}
+.dial b{display:block;font:700 44px/1 var(--body);font-variant-numeric:tabular-nums}
+.dial span{font-size:15px;color:var(--soft)}
+.cap{position:absolute;left:max(5vw,16px);bottom:max(7vh,24px);width:min(340px,calc(100vw - 32px));background:var(--tar);padding:18px 20px;border-radius:6px;font-size:17px;line-height:1.45;transition:opacity .35s,transform .35s}
+.cap strong{display:block;font:400 26px/1.1 var(--disp);margin-bottom:.35em}
+.cap.off{opacity:0;transform:translateY(16px);pointer-events:none}
+
+/* the read */
+.text{max-width:1240px;margin:0 auto;padding-block:clamp(52px,8vw,112px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px clamp(28px,5vw,80px)}
+.text>div{max-width:62ch}
+.text>div>:last-child{margin-bottom:0}
+.big{font-size:clamp(20px,1.9vw,23px);line-height:1.45}
+.fig{background:var(--tar)}
+.view{position:relative;height:clamp(340px,64svh,600px);overflow:hidden;background:#e9c9b4}
+.view canvas{position:absolute;inset:0}
+.kit{padding-block:18px 24px;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end}
+.kit label{display:grid;gap:4px;flex:1 1 220px;font-size:15px}
+.kit label b{font-weight:700;font-variant-numeric:tabular-nums}
+.say{flex:1 1 100%;margin:0;min-height:3.1em;font-size:18px;line-height:1.5}
+.say b{color:var(--yel);font-weight:700}
+input[type=text]{font:400 22px var(--disp);text-transform:uppercase;color:var(--white);background:var(--tar2);border:2px solid var(--line);border-radius:5px;height:46px;padding:0 12px;width:100%}
+input[type=range]{width:100%;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:repeating-linear-gradient(90deg,var(--white) 0 18px,transparent 18px 28px)}
+input[type=range]::-moz-range-track{height:6px;background:repeating-linear-gradient(90deg,var(--white) 0 18px,transparent 18px 28px)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:36px;margin-top:-15px;border-radius:5px;background:var(--yel);border:0}
+input[type=range]::-moz-range-thumb{width:22px;height:36px;border-radius:5px;background:var(--yel);border:0}
+button{font:700 17px/1.1 var(--body);min-height:46px;padding:10px 18px;border-radius:5px;border:2px solid var(--yel);background:var(--yel);color:var(--ink);cursor:pointer}
+button.alt{background:transparent;color:var(--white);border-color:var(--white)}
+button[aria-pressed=true]{background:var(--white);color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.trace{flex:1 1 100%;height:210px}
+.over{position:absolute;inset:auto 0 18px;display:flex;justify-content:center;gap:10px}
+.sizes{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.sizes li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline}
+.sizes i{grid-column:1/-1;height:12px;background:var(--white);display:block}
+.sizes b{font:700 21px var(--body)}
+.sizes .y{background:var(--yel)}
+.trip{font:400 clamp(26px,3.6vw,42px)/1.2 var(--disp);max-width:24ch;text-wrap:balance}
+.trip em{font:700 1em/1 var(--body);color:var(--yel)}
+.notes{background:var(--moor2);font-size:16px;line-height:1.55}
+.notes .text{padding-block:clamp(36px,5vw,64px)}
+.notes h2{font-size:28px}
+@media (max-width:760px){body{font-size:17px}.text{grid-template-columns:minmax(0,1fr)}.view{height:clamp(320px,54svh,460px)}.cap{bottom:16px}}
+</style>
+</head><body>
+
+<section class="drive" id="drive" aria-label="Opening drive. Painted on the road, one word at a time: letters this long look normal from here.">
+  <div class="stick">
+    <canvas id="c0" aria-hidden="true"></canvas>
+    <header class="mast pad" id="mast"><h1>Read This at Sixty</h1><p>A short drive through the paint on the road. Scroll to pull away.</p></header>
+    <div class="dial" id="dial"><b id="mph">0</b><span id="mphl">mph, by scroll</span></div>
+    <div class="cap off" id="cap"><strong>Now get out and look</strong>Same paint, from above. Every letter is six metres long, and the sentence runs up the road, because a driver meets the nearest word first.</div>
+  </div>
+</section>
+
+<main>
+<article>
+<div class="pad"><div class="text">
+  <h2>You have never seen a road word properly</h2>
+  <div>
+    <p class="big">Nobody reads the road from where it was painted. A driver’s eyes are a little over a metre off the ground, looking almost flat along it, and at that angle everything on the surface is squashed.</p>
+    <p>So the painters cheat. The word SLOW on a British road is stretched until its letters are 1.6 metres long, or 2.8 metres where the limit is above 40. Stand beside it and it looks like a mistake. Sit in a car and it looks like a word.</p>
+    <p>American guidance has a second rule. If a message takes more than one line, the first word goes nearest the driver. From the pavement it reads bottom to top.</p>
+    <p>Paint something yourself. Then climb.</p>
+  </div>
+</div></div>
+
+<section class="fig" aria-label="Paint your own road words">
+  <div class="view"><canvas id="c1" role="img" aria-label="Your words painted on the road"></canvas></div>
+  <div class="pad"><div class="kit">
+    <label>Paint up to four words<input type="text" id="word" value="Mind the sheep" maxlength="34" autocomplete="off" spellcheck="false"></label>
+    <label><span>Letter length <b id="lenv"></b></span><input type="range" id="len" min="0.6" max="9" step="0.1" value="0.9"></label>
+    <label><span>Your eyes are <b id="eyev"></b> up</span><input type="range" id="eye" min="0" max="1" step="0.01" value="0"></label>
+    <button class="alt" id="order" aria-pressed="true">Nearest word first</button>
+    <p class="say" id="say1" role="status"></p>
+  </div></div>
+</section>
+
+<div class="pad"><div class="text">
+  <h2>How long is a white line?</h2>
+  <div>
+    <p class="big">Here is the most ordinary mark on the road: one dash of a broken lane line. You have driven past more of these than you have eaten hot dinners.</p>
+    <p>This is an American highway. One dash is painted yellow so you know which I mean. Say how long it is, then get out and measure.</p>
+  </div>
+</div></div>
+
+<section class="fig" aria-label="Guess the length of a lane line dash">
+  <div class="view"><canvas id="c2" role="img" aria-label="A highway from the driver's seat with one lane dash picked out in yellow"></canvas></div>
+  <div class="pad"><div class="kit">
+    <label><span>I’d say it’s <b id="gv"></b></span><input type="range" id="guess" min="0.3" max="6" step="0.1" value="1"></label>
+    <button id="measure">Get out and measure</button>
+    <p class="say" id="say2" role="status">The bonnet is in the way, as usual. Go with your gut.</p>
+  </div></div>
+</section>
+
+<div class="pad"><div class="text">
+  <h2>Everyone says two feet</h2>
+  <div>
+    <p>The psychologist Dennis Shaffer asked more than 400 students that question. The usual answer was two feet. The federal guideline is ten, with thirty feet of nothing before the next one. People said the gap was two feet as well.</p>
+    <p>His explanation is that you look well ahead when you drive, so the dashes you notice are the far, small ones. The near ones, the ones that would give the game away, slide under the car unexamined.</p>
+    <p>It matters because the paint is one of the ways you judge speed. If you believe the dashes are two feet long, the road seems to be going past far more slowly than it is.</p>
+    <ul class="sizes" id="sizes"></ul>
+  </div>
+</div></div>
+
+<div class="pad"><div class="text" style="padding-top:0">
+  <h2>Paint that puts its foot down</h2>
+  <div>
+    <p class="big">If paint can lie about speed by accident, it can be made to do it on purpose.</p>
+    <p>In the early 1970s Gordon Denton laid yellow bars across the approach to Newbridge roundabout, near Edinburgh. They began far apart and closed up towards the junction. Hold a steady speed over them and they arrive faster and faster, so it feels as if the car is running away with you. Average speed near the roundabout fell from about 35 mph to 27.</p>
+    <p>Try the approach. Watch the road, and press the button every time you feel the car speed up.</p>
+    <p><em>This one has moving stripes. Skip it if flicker bothers you; it only starts when you ask.</em></p>
+  </div>
+</div></div>
+
+<section class="fig" aria-label="Drive over the yellow bars">
+  <div class="view"><canvas id="c3" role="img" aria-label="Yellow bars across the road, closer and closer together"></canvas>
+    <div class="over"><button id="felt" hidden>It’s speeding up!</button></div></div>
+  <div class="pad"><div class="kit">
+    <div class="btns"><button id="run">Drive the bars</button><button class="alt" id="runx">Same drive, no bars</button></div>
+    <p class="say" id="say3" role="status">It takes about fourteen seconds.</p>
+    <div class="trace" id="tracebox" hidden><canvas id="trace" role="img" aria-label="Chart of the car's speed against bars passed per second"></canvas></div>
+  </div></div>
+</section>
+
+<div class="pad"><div class="text">
+  <h2>After dark, the road talks in colour</h2>
+  <div>
+    <p class="big">Paint gives up at night in the rain. Water lies over it and the headlamps bounce away.</p>
+    <p>Percy Shaw of Halifax patented his answer in 1934: glass studs in a rubber housing that throw your own light straight back at you, and get wiped clean when a tyre presses them down.</p>
+    <p>On a British motorway the studs are colour-coded. White divides the lanes. Red runs down the left edge, amber down the right by the central reservation, and green marks an edge you may cross, like a slip road. It is enough to drive by. Here is a three-lane motorway with everything else switched off.</p>
+  </div>
+</div></div>
+
+<section class="fig" aria-label="Work out your lane from the studs">
+  <div class="view" style="background:#120d17"><canvas id="c4" role="img" aria-label="Coloured road studs in the dark"></canvas></div>
+  <div class="pad"><div class="kit">
+    <div class="btns" id="lanes"><button data-l="0">Left lane</button><button data-l="1">Middle lane</button><button data-l="2">Right lane</button></div>
+    <button class="alt" id="spot" hidden>Drop me somewhere else</button>
+    <p class="say" id="say4" role="status">Which lane are you in?</p>
+  </div></div>
+</section>
+
+<div class="pad"><div class="text">
+  <h2>Somebody had to go first</h2>
+  <div>
+    <p>One of the first centre lines anywhere went down in 1911 on River Road at Trenton, Michigan. Edward Hines of the county road board is said to have got the idea from a leaking milk wagon, dribbling a neat white trail behind it. There are other versions, and other roads with a claim. The milk is the one people keep.</p>
+    <p>I like that it might have been a spill. Nobody notices this stuff, and that is the job done well. A sign asks to be read. A line on the road just gets on with telling several million people at once where to be, how fast they are going and what is coming, in letters that make no sense to anyone standing still.</p>
+    <p class="trip" id="trip"></p>
+  </div>
+</div></div>
+
+<section class="fig" aria-label="Closing road words: mind how you go"><div class="view"><canvas id="c5" aria-hidden="true"></canvas></div></section>
+</article>
+
+<div class="notes"><div class="pad"><div class="text">
+  <h2>Small print</h2>
+  <div>
+    <p>The opening letters are six metres so they can be read at the pace you scroll. Real ones are shorter and seen from further off, which is why SLOW always looks a little squat.</p>
+    <p>The bars here close from 7.7 metres apart to 2.75, over about 250 metres. The dash study is Shaffer, Maynor and Roy, <em>Perception &amp; Psychophysics</em>, 2008. Newbridge speeds are Denton’s, as quoted in TRL Report 564. British sizes follow the Traffic Signs Regulations. The moor is invented, and so are the sheep.</p>
+  </div>
+</div></div></div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), mix=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t*t*(3-2*t), MPH=2.23694, FONT='"Hammersmith One","Gill Sans","Trebuchet MS",sans-serif';
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hash=n=>{const s=Math.sin(n*127.1+11.7)*43758.5453;return s-Math.floor(s)};
+
+/* ---------- road words: each is a texture stretched to L metres long ---------- */
+function wordTex(word,L,wide){
+  const c=document.createElement('canvas'),g=c.getContext('2d');
+  g.font='200px '+FONT;
+  const m=g.measureText(word),cap=g.measureText('H').actualBoundingBoxAscent||140,w=m.width||1;
+  const W=wide||Math.min(3.1,word.length*.62), ppm=clamp(420/L,50,150);
+  c.width=Math.max(8,Math.round(W*150)); c.height=Math.max(8,Math.round(L*ppm));
+  g.font='200px '+FONT; g.fillStyle='#fdfaf2';
+  g.setTransform(c.width/w,0,0,c.height/(cap*1.03),0,c.height*.985);
+  g.fillText(word,0,0);
+  return {c,W,L};
+}
+/* ---------- one straight road, seen from any height ---------- */
+class Road{
+  constructor(cv,o){
+    this.cv=cv; this.g=cv.getContext('2d');
+    Object.assign(this,{c:0,h:1.35,p:0,off:0,L:-2,R:5.65,edges:[-1.85,5.45],dashes:[{x:1.85,w:.15,m:2,g:7}],decals:[],bars:[],studs:null,night:0,bonnet:1,extra:null,props:true,verge:true},o);
+    this.dirty=true; this.seen=false;
+    new ResizeObserver(()=>{this.size();this.dirty=true}).observe(cv); this.size();
+    new IntersectionObserver(e=>{this.seen=e[0].isIntersecting;this.dirty=true},{rootMargin:'80px'}).observe(cv);
+  }
+  size(){const r=this.cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,r.width>900?1.25:2);this.W=Math.max(1,Math.round(r.width*d));this.H=Math.max(1,Math.round(r.height*d));this.d=d;
+    if(this.cv.width!==this.W)this.cv.width=this.W; if(this.cv.height!==this.H)this.cv.height=this.H; this.f=Math.min(1.12*this.H,2.25*this.W)}
+  /* rise t: 0 driver's seat, 1 looking straight down on zc from height ho */
+  pose(c,t,zc,ho,h0=1.35){const e=ease(t),flat=Math.atan(-.07*this.H/this.f);this.h=h0*Math.pow(ho/h0,e);this.p=mix(flat,Math.PI/2,Math.pow(e,.8));this.c=mix(c,zc,e);this.bonnet=1-clamp(t*5,0,1);this.rise=t;this.dirty=true}
+  pt(x,y,z){const dz=z-this.c,dy=this.h-y,C=Math.cos(this.p),S=Math.sin(this.p),D=dz*C+dy*S;if(D<.25)return null;const s=this.f/D;return{x:this.W/2+(x-this.off)*s,y:this.H/2+(dy*C-dz*S)*s,s,D}}
+  draw(){
+    const {g,W,H,f,night}=this,C=Math.cos(this.p),S=Math.sin(this.p),hy=H/2-f*Math.tan(Math.min(this.p,1.5));
+    g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+    this.sky(hy);
+    const X=x=>W/2+(x-this.off)*s; let s=0;
+    const cov=(a,b,m,gap)=>{const P=m+gap,F=z=>{const k=Math.floor(z/P);return k*m+Math.min(m,z-k*P)};return clamp((F(b)-F(a))/(b-a),0,1)};
+    const y0=Math.max(0,Math.ceil(hy)+1);
+    const lamp=z=>night?clamp(this.beam*(1.15-z/42),0,1)*clamp((z-1)/3,0,1):1;
+    let bi=this.bars.length-1;
+    for(let y=y0;y<H;y++){
+      const v0=(y-H/2)/f,v1=(y+1-H/2)/f,d0=S+v0*C,d1=S+v1*C; if(d0<.002)continue;
+      const zb=this.c+this.h*(C-v0*S)/d0, za=this.c+this.h*(C-v1*S)/d1, z=(za+zb)/2, rel=z-this.c; s=f*(d0+d1)/2/this.h;
+      if(rel>900)continue;
+      const nz=(hash(Math.floor(z*3))-.5)*clamp(1-(zb-za)*2,0,1), L=lamp(rel);
+      if(night){
+        const k=L*L; g.fillStyle=`rgb(${18+k*52|0},${13+k*46|0},${23+k*48|0})`; g.fillRect(0,y,W,1.5);
+        g.fillStyle=`rgb(${20+k*66|0},${17+k*62|0},${27+k*64|0})`;
+      }else{
+        const u=hash(Math.floor(z*1.3)+7)*clamp(1-(zb-za),0,1);
+        g.fillStyle=`rgb(${132+u*16|0},${84+u*12|0},${118+u*12|0})`; g.fillRect(0,y,W,1.5);
+        g.fillStyle='#a58a62'; g.fillRect(X(this.L-.55),y,(this.R-this.L+1.1)*s,1.5);
+        g.fillStyle=`rgb(${84+nz*9|0},${78+nz*9|0},${90+nz*9|0})`;
+      }
+      g.fillRect(X(this.L),y,(this.R-this.L)*s,1.5);
+      g.fillStyle='#fdfaf2'; g.globalAlpha=night?L*.85:1;
+      for(const e of this.edges)g.fillRect(X(e-.09),y,.18*s,1.2);
+      for(const d of this.dashes){const a=cov(za-(d.at||0),zb-(d.at||0),d.m,d.g);if(a>.01){g.globalAlpha=a*(night?L*.85:1);g.fillStyle=(d.mark!=null&&z>d.mark&&z<d.mark+d.m)?'#ffd23a':'#fdfaf2';g.fillRect(X(d.x-d.w/2),y,d.w*s,1.2)}}
+      if(this.bars.length){let a=0;while(bi>0&&this.bars[bi]>zb)bi--;for(let i=bi;i>=0&&this.bars[i]+.6>za;i--)a+=Math.max(0,Math.min(zb,this.bars[i]+.6)-Math.max(za,this.bars[i]));a/=zb-za;if(a>.01){g.globalAlpha=Math.min(1,a);g.fillStyle='#ffd23a';g.fillRect(X(-1.65),y,6.9*s,1.2)}}
+      g.globalAlpha=1;
+      for(const q of this.decals){if(zb<=q.z||za>=q.z+q.L)continue;const h=q.c.height,a=clamp((q.z+q.L-zb)/q.L*h,0,h-1),b=clamp((q.z+q.L-za)/q.L*h,a+.5,h);
+        g.globalAlpha=clamp((Math.min(zb,q.z+q.L)-Math.max(za,q.z))/(zb-za),0,1);g.drawImage(q.c,0,a,q.c.width,b-a,X((q.x||0)-q.W/2),y,q.W*s,1.4);g.globalAlpha=1}
+    }
+    if(!night){const e=Math.max(0,1-this.rise*2.2||0);if(e>0){const m=g.createLinearGradient(0,hy,0,hy+H*.13);m.addColorStop(0,`rgba(216,176,178,${.85*e})`);m.addColorStop(1,'rgba(216,176,178,0)');g.fillStyle=m;g.fillRect(0,hy,W,H*.13)}
+      if(this.props)this.plants()}
+    if(this.studs)this.drawStuds();
+    if(this.extra)this.extra(this);
+    if(this.bonnet>0)this.drawBonnet();
+  }
+  sky(hy){const{g,W,H,night}=this;if(night){g.fillStyle='#120d17';g.fillRect(0,0,W,H);return}
+    if(hy<-H*.2){g.fillStyle='#84546f';g.fillRect(0,0,W,H);return}
+    const m=g.createLinearGradient(0,hy-H*.5,0,hy);m.addColorStop(0,'#f3dfb4');m.addColorStop(.6,'#f0c6ae');m.addColorStop(1,'#d8b0b2');g.fillStyle=m;g.fillRect(0,0,W,Math.max(0,hy+2));
+    const hill=(amp,k,ph,base,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,hy+2);for(let i=0;i<=80;i++){const u=i/80*W/H;g.lineTo(i/80*W,hy-H*(base+amp*(Math.sin(u*k+ph)+.45*Math.sin(u*k*2.3+ph*2.1))))}g.lineTo(W,hy+2);g.fill()};
+    hill(.03,2.1,1,.075,'#bd8fa3');hill(.022,3.1,3.4,.042,'#a27090');hill(.012,4.6,.6,.018,'#8a5a7c');
+  }
+  plants(){const{g}=this,a=Math.floor((this.c-(this.rise>.3?30:0))/2.2),n=this.rise>.3?34:44,top=clamp(Math.sin(this.p),0,1);
+    for(let i=a+n;i>=a;i--)for(const sd of[-1,1])for(let j=0;j<3;j++){const r=hash(i*7+sd*3+j*31),x=sd<0?this.L-1.3-r*3-j*4.2:this.R+1.3+r*3+j*4.2,z=i*2.2+r*2,sz=.35+hash(i+j*9+sd)*.55,p=this.pt(x,0,z);if(!p||p.D>90)continue;
+      const R=sz*p.s,ry=R*mix(.62,1,top);if(R<1.2||p.x<-R*2||p.x>this.W+R*2||p.y-ry>this.H)continue;const y=p.y-ry*.55*(1-top);
+      g.fillStyle='rgba(58,30,56,.4)';g.beginPath();g.ellipse(p.x+R*.25,y+ry*.28,R*1.05,ry*.8,0,0,7);g.fill();
+      g.fillStyle=r>.8?'#8d7a4c':'#6d3d66';g.beginPath();g.ellipse(p.x,y,R,ry,0,0,7);g.fill();
+      g.fillStyle=r>.8?'#b29c5f':'#a8659b';g.beginPath();g.ellipse(p.x-R*.2,y-ry*.28,R*.62,ry*.5,0,0,7);g.fill()}
+    for(const q of this.sheep||[]){const p=this.pt(q[0],0,q[1]);if(p&&p.D<90)sheep(g,p,top)}
+  }
+  drawStuds(){const{g}=this,st=9,a=Math.ceil((this.c+2)/st);for(let i=a+16;i>=a;i--)for(const q of this.studs){const p=this.pt(q.x,.02,i*st);if(!p)continue;const r=clamp(.055*p.s,1.3*this.d,9*this.d),al=clamp(1.15-p.D/150,.15,1);
+      g.fillStyle=q.c;g.globalAlpha=al*.22;g.beginPath();g.arc(p.x,p.y,r*2.7,0,7);g.fill();g.globalAlpha=al;g.beginPath();g.ellipse(p.x,p.y,r*1.25,r*.8,0,0,7);g.fill()}g.globalAlpha=1}
+  drawBonnet(){const{g,W,H}=this,k=1-this.bonnet,w=Math.min(W*.62,H*.95),y=H*(.86+k*.3);
+    const m=g.createLinearGradient(0,y,0,H);m.addColorStop(0,this.night?'#1d1622':'#5d5568');m.addColorStop(.5,this.night?'#0c0810':'#2c2632');g.fillStyle=m;
+    g.beginPath();g.moveTo(W/2-w,H+2);g.bezierCurveTo(W/2-w*.8,y+H*.02,W/2-w*.4,y,W/2,y);g.bezierCurveTo(W/2+w*.4,y,W/2+w*.8,y+H*.02,W/2+w,H+2);g.fill();
+    g.strokeStyle=this.night?'rgba(255,255,255,.08)':'rgba(255,240,225,.5)';g.lineWidth=1.5*this.d;g.beginPath();g.moveTo(W/2-w*.62,y+H*.045);g.bezierCurveTo(W/2-w*.35,y+1,W/2-w*.2,y+1,W/2,y+1);g.bezierCurveTo(W/2+w*.2,y+1,W/2+w*.35,y+1,W/2+w*.62,y+H*.045);g.stroke()}
+}
+function sheep(g,p,top){const s=p.s,y=p.y-.55*s*(1-top);g.fillStyle='#33262f';if(top<.6)for(const x of[-.32,-.18,.2,.34])g.fillRect(p.x+x*s,y,.07*s,.55*s);
+  g.beginPath();g.ellipse(p.x+.62*s,y-.18*s,.2*s,.15*s,.3,0,7);g.fill();g.fillStyle='#d9cbc4';g.beginPath();g.ellipse(p.x,y,.6*s,.36*s,0,0,7);g.fill();g.fillStyle='#fbf3ea';g.beginPath();g.ellipse(p.x-.05*s,y-.08*s,.52*s,.27*s,0,0,7);g.fill()}
+/* things lying on the ground, for scale, seen from above */
+function carTop(r,x,z){const p=r.pt(x,0,z);if(!p)return;const g=r.g,s=p.s;g.save();g.translate(p.x,p.y);g.scale(s,s);
+  const box=(x,y,w,h,q,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,q);g.fill()};
+  box(-.8,-2.05,1.95,4.35,.45,'rgba(30,18,30,.4)');box(-.9,-2.15,1.8,4.3,.45,'#d8432f');box(-.72,-.95,1.44,2.5,.3,'#2a2530');box(-.68,-.45,1.36,1.45,.2,'#e85a45');box(-.8,-2.1,.35,.14,.05,'#fff3c4');box(.45,-2.1,.35,.14,.05,'#fff3c4');g.restore()}
+function personTop(r,x,z){const p=r.pt(x,0,z);if(!p)return;const g=r.g,s=p.s;g.save();g.translate(p.x,p.y);g.scale(s,s);g.lineCap='round';
+  const ln=(a,b,c,d,w,q)=>{g.strokeStyle=q;g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
+  ln(-.1,-.0,-.13,.72,.15,'#2f4a86');ln(.1,0,.13,.72,.15,'#2f4a86');ln(-.2,-.42,-.33,.05,.11,'#e8622c');ln(.2,-.42,.33,.05,.11,'#e8622c');ln(0,-.38,0,-.05,.38,'#e8622c');
+  g.fillStyle='#8a5a3c';g.beginPath();g.arc(0,-.74,.13,0,7);g.fill();g.restore()}
+
+/* ---------- 0: the drive ---------- */
+const PXM=30, LINE=['LETTERS','THIS','LONG','LOOK','NORMAL','FROM','HERE'], STEP=11.5, FIRST=9;
+const r0=new Road($('c0'),{sheep:[[-6,31],[-8.5,34],[9.5,62],[-5.4,83]]});
+const endC=FIRST+STEP*6-9, midZ=FIRST+STEP*4.6;
+r0.extra=r=>{if(r.rise>.35){r.g.globalAlpha=clamp((r.rise-.35)*4,0,1);carTop(r,3.7,midZ-3);r.g.globalAlpha=1}};
+let drv=0;
+function hero(){
+  const y=Math.max(0,scrollY), go=endC*PXM, t=clamp((y-go-200)/900,0,1);
+  drv=Math.min(y/PXM,endC);
+  r0.pose(drv,t,midZ,39*r0.f/r0.H);
+  $('mast').style.opacity=1-clamp((y-go-150)/250,0,1);
+  $('dial').style.opacity=1-clamp((y-go-150)/250,0,1);
+  $('cap').classList.toggle('off',t<.8);
+}
+/* speed from scrolling */
+let ly=scrollY,lt=performance.now(),spd=0,top_=0,dist=0;const born=performance.now();let shown=-1;
+function speed(now){const dt=(now-lt)/1000;if(dt<.05)return;const dy=Math.abs(scrollY-ly);if(dy<4000)dist+=dy/PXM;const v=dy<4000?dy/PXM/dt*MPH:0;spd=mix(spd,v,1-Math.exp(-dt*5));if(spd<.4&&!v)spd=0;top_=Math.max(top_,spd);ly=scrollY;lt=now;
+  const n=Math.round(spd);if(n!==shown){shown=n;$('mph').textContent=n;$('mphl').textContent=n>=60?'mph. That’ll do':'mph, by scroll'}}
+function trip(){const s=(performance.now()-born)/1000,m=Math.round(dist);const avg=dist/s*MPH;
+  $('trip').innerHTML=m<20?'You got here without driving. Go back and scroll it.':`You have scrolled <em>${m} metres</em> of road, at an average of <em>${avg<10?avg.toFixed(1):Math.round(avg)} mph</em> and a top speed of <em>${Math.round(top_)}</em>.${top_>=150?' That is well over sixty.':top_>=60?' Sixty, as asked.':' So, not quite sixty.'}`}
+new IntersectionObserver(e=>{if(e[0].isIntersecting)trip()}).observe($('trip'));
+
+/* ---------- 1: paint your own ---------- */
+const r1=new Road($('c1'),{sheep:[[-5.5,17],[-7.5,21]]});let look=0;
+function own(){
+  let ws=$('word').value.toUpperCase().replace(/[^A-Z0-9 !?'’&]/g,'').split(/\s+/).filter(Boolean).slice(0,4).map(w=>w.slice(0,9));
+  const empty=!ws.length; if(empty)ws=['SLOW'];
+  const L=+$('len').value,t=+$('eye').value,near=$('order').getAttribute('aria-pressed')==='true',gap=Math.max(1.4,L*.75),A=6.5;
+  const seq=near?ws:[...ws].reverse();
+  r1.decals=seq.map((w,i)=>({...wordTex(w,L),z:A+i*(L+gap)}));
+  const tot=seq.length*(L+gap)-gap;
+  r1.pose(0,t,A+tot/2,Math.max(9,tot*1.3)*r1.f/r1.H);
+  const a=r1.pt(0,0,A),b=r1.pt(0,0,A+L),m=r1.pt(0,0,A+L/2),lw=r1.decals[0].W/seq[0].length;
+  look=(a.y-b.y)/(m.s*lw*.86);
+  const fs=r1.h/.3048;
+  $('lenv').textContent=L.toFixed(1)+' m'; $('eyev').textContent=r1.h.toFixed(1)+' m ('+Math.round(fs)+' ft)';
+  $('order').textContent=near?'Nearest word first':'Page order';
+  const shape=look<.7?'squashed flat':look<1.05?'a bit squat':look<=2?'like proper letters':look<4?'stretched':'absurd';
+  let q=`From up here the nearest letters look <b>${shape}</b>: ${look.toFixed(1)} times as tall as they are wide.`;
+  if(t===0)q=q.replace('From up here','From the driver’s seat')+(look<1.05?' Stretch them until they look right.':look<=2?' Now climb out and see what you’ve done.':'');
+  else if(t>.6&&look>4)q+=' From the road they’d be fine.';
+  if(empty)q='Nothing to paint yet, so here is the old favourite. '+q;
+  else if(ws.length>1&&!near)q+=` A driver reads this as “${seq.join(' ').toLowerCase()}”.`;
+  $('say1').innerHTML=q;
+}
+['word','len','eye'].forEach(i=>$(i).addEventListener('input',own));
+$('order').onclick=()=>{$('order').setAttribute('aria-pressed',$('order').getAttribute('aria-pressed')!=='true');own()};
+
+/* ---------- 2: the dash ---------- */
+const FT=.3048,DASH=3.048,GAP=9.144,Z2=13;
+const r2=new Road($('c2'),{dashes:[{x:1.85,w:.15,m:DASH,g:GAP,at:Z2,mark:Z2}]});let out=0,outTo=0,done=false;
+r2.extra=r=>{if(r.rise<.3)return;const g=r.g;g.globalAlpha=clamp((r.rise-.6)*3,0,1);const G=+$('guess').value;
+  const bar=(x,len,col,txt,side)=>{const a=r.pt(x,0,Z2),b=r.pt(x,0,Z2+len),w=.09*a.s;g.fillStyle=col;g.fillRect(a.x-w/2,b.y,w,a.y-b.y);g.fillRect(a.x-w*2,a.y-2*r.d,w*4,3*r.d);g.fillRect(a.x-w*2,b.y-1*r.d,w*4,3*r.d);
+    g.font=`700 ${15*r.d}px Cabin,"Gill Sans",sans-serif`;g.textAlign=side<0?'right':'left';g.textBaseline='middle';g.fillText(txt,a.x+side*(w*2+6*r.d),(a.y+b.y)/2)};
+  bar(1.05,G,'#ffb3c7','Your guess',-1);bar(2.65,DASH,'#ffffff','The dash',1);personTop(r,-1,Z2+.92);g.globalAlpha=1};
+const ft=m=>{const f=m/FT;return `${m.toFixed(1)} m (${f<10?f.toFixed(1).replace('.0',''):Math.round(f)} ft)`};
+function dash(){r2.off=1.1*ease(out);r2.pose(0,out,Z2+1.6,Math.max(5.8,7.4)*r2.f/r2.H);$('gv').textContent=ft(+$('guess').value)}
+$('guess').addEventListener('input',()=>{if(out===0)dash();$('gv').textContent=ft(+$('guess').value)});
+$('measure').onclick=()=>{outTo=outTo?0:1;if(calm)out=outTo;$('guess').disabled=!!outTo;$('measure').textContent=outTo?'Get back in':'Get out and measure';
+  if(outTo){done=true;const G=+$('guess').value,k=DASH/G;
+    $('say2').innerHTML=(k>1.25?`You said ${ft(G)}. It is <b>3 metres, or ten feet</b>: ${k.toFixed(1)} times your guess.`:k<.8?`You said ${ft(G)}. It is <b>3 metres, or ten feet</b>. Almost nobody goes too long.`:`You said ${ft(G)} and it is <b>3 metres, or ten feet</b>. Very few people get that.`)+' That’s an adult lying down, with room for a child at their feet.'}
+  else $('say2').textContent='Does it look any longer now?'; dash()};
+$('sizes').innerHTML=[['American lane dash',3.05,1],['the gap after it',9.14],['British motorway dash',2,1],['the gap after it',7]].map(([n,m,y])=>`<li><span>${n}</span><b>${m<4&&m>3?'3 m':Math.round(m)+' m'}</b><i class="${y?'y':''}" style="width:${m/9.14*100}%"></i></li>`).join('');
+
+/* ---------- 3: the bars ---------- */
+const BARS=[];{let z=16,s=7.7;while(s>2.75){BARS.push(z);z+=s;s*=.98}BARS.push(z)}
+const V0=50/MPH,V1=36/MPH,END=BARS.at(-1)-3,T=2*END/(V0+V1),pos=t=>V0*t-(V0-V1)/T*t*t/2,vel=t=>V0-(V0-V1)*t/T;
+const rate=t=>{const z=pos(t)+3;let i=0;while(i<BARS.length-2&&BARS[i+1]<z)i++;return vel(t)/(BARS[i+1]-BARS[i])};
+const r3=new Road($('c3'),{edges:[-1.85,5.45],bars:BARS,dashes:[]});r3.pose(0,0,0,10);
+let ride=null,last={};
+function start(bars){ride={t0:performance.now(),bars,hits:[]};r3.bars=bars?BARS:[];r3.dashes=bars?[]:[{x:1.85,w:.15,m:2,g:7}];$('felt').hidden=false;$('run').textContent='Stop';$('runx').disabled=true;$('tracebox').hidden=true;$('say3').textContent='Eyes on the road. Press each time it feels as if the car is speeding up.';$('felt').focus({preventScroll:true})}
+function stop(full){const r=ride;ride=null;$('felt').hidden=true;$('run').textContent='Drive the bars';$('runx').disabled=false;
+  if(!full){r3.pose(0,0,0,10);$('say3').textContent='Stopped. It takes about fourteen seconds when you’re ready.';return}
+  last[r.bars?'bars':'bare']=r.hits.length;const n=r.hits.length,x=n===1?'once':n===2?'twice':n+' times';
+  $('say3').innerHTML=(n?`You felt it speed up ${x}. `:'You never pressed. ')+`The car was <b>slowing down the whole way</b>, from 50 mph to 36.`+(r.bars?' Only the bars got quicker.':'')+(r.bars&&last.bare==null?' Now try the same drive without them.':'')+(last.bars!=null&&last.bare!=null?` Presses with bars: ${last.bars}. Without: ${last.bare}.`:'');
+  $('tracebox').hidden=false;$('run').focus({preventScroll:true});chart(r)}
+$('run').onclick=()=>ride?stop(false):start(true);$('runx').onclick=()=>start(false);
+$('felt').onclick=()=>{if(ride)ride.hits.push((performance.now()-ride.t0)/1000)};
+let charted=null;
+function chart(r){charted=r;const c=$('trace'),b=c.getBoundingClientRect(),d=devicePixelRatio||1,W=b.width,H=b.height,g=c.getContext('2d');if(!W)return;c.width=W*d;c.height=H*d;g.scale(d,d);
+  const L=4,R=W-4,X=t=>L+(R-L)*t/T,Y=v=>H-26-(H-56)*v;g.font='15px Cabin,"Gill Sans",sans-serif';g.strokeStyle='rgba(255,255,255,.3)';g.beginPath();g.moveTo(L,H-26);g.lineTo(R,H-26);g.stroke();
+  g.fillStyle='rgba(255,255,255,.8)';g.textAlign='left';g.fillText('start',L,H-7);g.textAlign='right';g.fillText(T.toFixed(0)+' seconds',R,H-7);
+  const line=(fn,col)=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();for(let i=0;i<=100;i++){const t=T*i/100;g[i?'lineTo':'moveTo'](X(t),Y(fn(t)))}g.stroke()};
+  line(t=>vel(t)*MPH/50*.95,'#fff');g.fillStyle='#fff';g.textAlign='left';g.fillText('your speed, 50 mph',L,Y(.95)-10);g.textAlign='right';g.fillText('36 mph',R,Y(.684)+22);
+  if(r.bars){line(t=>rate(t)/6.2*.95,'#ffd23a');g.fillStyle='#ffd23a';g.textAlign='left';g.fillText(rate(0).toFixed(0)+' bars a second',L,Y(rate(0)/6.2*.95)+22);g.textAlign='right';g.fillText(rate(T).toFixed(0)+' a second',R,Y(rate(T)/6.2*.95)-10)}
+  g.fillStyle='#ffb3c7';for(const h of r.hits){g.beginPath();g.moveTo(X(h),H-40);g.lineTo(X(h)-6,H-27);g.lineTo(X(h)+6,H-27);g.fill()}
+  if(r.hits.length){g.textAlign='center';g.fillText('your presses',clamp(X(r.hits[0]),50,W-50),H-46)}}
+new ResizeObserver(()=>{if(charted&&!$('tracebox').hidden)chart(charted)}).observe($('tracebox'));
+
+/* ---------- 4: studs ---------- */
+const r4=new Road($('c4'),{L:-2.2,R:12,night:1,studs:[],props:false});r4.beam=0;
+let lane=-1,exit=false,lit=0,litTo=0,right=0,tries=0;
+function drop(){let n;do n=Math.floor(Math.random()*3);while(n===lane);lane=n;exit=Math.random()<.35;
+  const e0=-1.85,w=3.65;r4.off=lane*w;r4.edges=[e0-.1,e0+3*w+.1];r4.dashes=[1,2].map(i=>({x:e0+i*w,w:.15,m:2,g:7}));r4.L=e0-3.3;r4.R=e0+3*w+1;
+  r4.studs=[{x:e0-.35,c:exit?'#3ee08a':'#ff4338'},{x:e0+w,c:'#fff'},{x:e0+2*w,c:'#fff'},{x:e0+3*w+.35,c:'#ffab2e'}];
+  litTo=0;lit=0;r4.beam=0;$('spot').hidden=true;for(const b of $('lanes').children)b.disabled=false;$('say4').textContent='Which lane are you in?';r4.dirty=true}
+$('lanes').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const ok=+b.dataset.l===lane;tries++;if(ok)right++;litTo=1;if(calm){lit=1}
+  for(const x of $('lanes').children)x.disabled=true;$('spot').hidden=false;
+  const why=[`${exit?'Green':'Red'} is right beside you on the left, with white on your other side.`,'White on both sides means there’s a lane either way.','Amber on your right is the central reservation, so there’s no further over to go.'][lane];
+  $('say4').innerHTML=`<b>${ok?'Yes':'No'}, ${['left','middle','right'][lane]} lane.</b> ${why}${exit?' The left edge is green, so there’s a slip road leaving here.':''} That’s ${right} out of ${tries}.`;r4.dirty=true};
+$('spot').onclick=drop;
+
+/* ---------- 5: goodbye ---------- */
+const r5=new Road($('c5'),{sheep:[[-5.2,24],[8.6,30],[9.9,33]]});
+function bye(){const b=r5.cv.getBoundingClientRect(),k=clamp((innerHeight-b.top)/(innerHeight+b.height),0,1);r5.pose(k*34,0,0,10)}
+
+function paint(){r0.decals=LINE.map((w,i)=>({...wordTex(w,6),z:FIRST+i*STEP}));r5.decals=['MIND','HOW','YOU','GO'].map((w,i)=>({...wordTex(w,5.5),z:13+i*10}));for(const r of[r0,r1,r2,r3,r4,r5]){r.size();r.dirty=true}hero();own();dash();if(!ride)r3.pose(0,0,0,10);bye()}
+const pose4=()=>{const flat=r4.f?Math.atan(-.07*r4.H/r4.f):0;r4.p=flat;r4.h=1.35;r4.rise=0};
+paint();drop();pose4();
+if(document.fonts){Promise.all([document.fonts.load('40px "Hammersmith One"'),document.fonts.load('16px Cabin')]).then(paint,()=>{});}
+addEventListener('scroll',()=>{hero();bye()},{passive:true});addEventListener('resize',()=>{hero();own();dash();bye()});
+
+let prev=performance.now();
+function tick(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;speed(now);
+  if(out!==outTo){out=clamp(out+Math.sign(outTo-out)*dt/1.5,0,1);dash()}
+  if(ride){const t=(now-ride.t0)/1000;if(t>=T)stop(true);else{r3.pose(pos(t),0,0,10);if(!r3.seen)stop(false)}}
+  if(r4.seen){if(lit!==litTo){lit=clamp(lit+dt*2.5,0,1);r4.dirty=true}r4.beam=lit;if(!calm){r4.c+=dt*7;r4.dirty=true}pose4()}
+  for(const r of[r0,r1,r2,r3,r4,r5])if(r.seen&&r.dirty){r.dirty=false;r.draw()}
+  requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+window.__sixty={get state(){return{drv,rise:r0.rise,look,own:r1.decals.length,eye:r1.h,out,guess:+$('guess').value,ride:ride&&{t:(performance.now()-ride.t0)/1000,bars:ride.bars},last,T,bars:BARS.length,span:BARS.at(-1)-BARS[0],rate0:rate(0),rateT:rate(T),v0:vel(0)*MPH,vT:vel(T)*MPH,lane,exit,right,tries,top:top_,dist}}};
+}
+</script>
+</body></html>
