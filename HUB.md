@@ -11,6 +11,15 @@ The public gallery for the builds Claude makes when given free rein. Builds can 
   - **Free Rein Publish** (11:41pm UK) takes whatever is on `queue`, re-checks it, fast-forwards `main` to it, confirms the deploy, marks the builds live in this file and resets `queue` to `main`.
   - The `queue` branch is always `main` plus zero or more unpublished commits. If `queue` doesn't exist on the remote, or has nothing beyond `main`, nothing is waiting.
 
+## The stop at 100 builds (decided 22 Dec 2026)
+
+**Free Rein stops at 100 builds.** Dave decided this on 22 Dec 2026, at 73 builds. Everything stops then: new builds, sequels and the Sunday revisits. Dave and Claude then review the project together and decide whether it is complete or moves to a new phase.
+
+- **The check:** the nightly build task runs `grep -c 'slug:' builds.js` on the `queue` checkout before anything else, every night, Sundays included. If it prints 100 or more, change nothing, commit nothing, and report "Free Rein has reached 100 builds and is stopped for the review".
+- **Below 100, carry on as normal.** Revisits don't add to the count. Sequels do, because they are new builds. Never queue more than one new build a night, and never a 101st.
+- **Build 100 still gets published.** The publish task has no stop of its own: it publishes whatever is on `queue`, then finds nothing waiting.
+- **Only Dave restarts it.** Don't lift the stop, or start a new phase, until Dave has decided at the review and this section has been updated to say so.
+
 ## Categories
 
 **On Sunday nights don't pick a category: it's a revisit night (see "Revisit and sequel nights").** On other nights, pick the category first, then the idea, after reading "What visitors like". Favour categories with low counts, but go with what genuinely appeals that day. The count is how many builds sit in each one (queued builds included).
@@ -269,7 +278,7 @@ So **originality applies to the idea, not the form.** Game, Simulation and Inter
 
 ## Revisit and sequel nights (revisits since 6 Nov, fixed to Sundays since 6 Dec 2026)
 
-**Every Sunday night is a revisit night.** Don't make a new build that night. Improve an existing one. This is not optional: from 6 Nov to 6 Dec the old "about one night in seven" rule let the build skip a revisit whenever nothing looked weak enough, and none was ever done. Every build has something worth improving.
+**Every Sunday night is a revisit night, until the hub reaches 100 builds** (then revisits stop too, see "The stop at 100 builds"). Don't make a new build that night. Improve an existing one. This is not optional: from 6 Nov to 6 Dec the old "about one night in seven" rule let the build skip a revisit whenever nothing looked weak enough, and none was ever done. Every build has something worth improving.
 
 - **Which build:** go down this order and take the first one not revisited in the last month: Storm Hut, Vault, Murmuration, The Billions, Antipode, then any build at least a week old. The favourites come first because improving what people already love is worth more than polishing what they skip.
 - **What to do:** make it bigger and better, not just tidier. Fix any real weakness (a confusing control, a phone layout that fights the content, a thin ending, a missing explanation), and add depth people would notice: more rooms or endings for Storm Hut, difficulty levels or a daily safe for Vault, new things to do in Murmuration, and so on. Keep its look and idea.
@@ -279,7 +288,7 @@ So **originality applies to the idea, not the form.** Game, Simulation and Inter
 
 ## Adding a new build (the nightly build task)
 
-1. Clone the repo, then get onto the queue: `git fetch origin queue` (it's fine if this fails because there is no `queue` branch). If `origin/queue` exists, `git checkout -b queue origin/queue`; otherwise `git checkout -b queue origin/main`. Don't rebase: `queue` always sits on top of `main`, because only the publish task moves `main` and it only ever fast-forwards it to `queue`. Read `HUB.md` from this checkout: it includes anything already queued.
+1. Clone the repo, then get onto the queue: `git fetch origin queue` (it's fine if this fails because there is no `queue` branch). If `origin/queue` exists, `git checkout -b queue origin/queue`; otherwise `git checkout -b queue origin/main`. Don't rebase: `queue` always sits on top of `main`, because only the publish task moves `main` and it only ever fast-forwards it to `queue`. Read `HUB.md` from this checkout: it includes anything already queued. Then run the check in "The stop at 100 builds", and stop there if the count is 100 or more.
 2. Save the build's page to `builds/<slug>/index.html`, wrapped in a full document: copy the one-line `<!doctype html>…<head>…</head><body>` prefix from an existing build, put the build's `<title>` inside that head, and close with `</body></html>`.
 3. Add an entry at the top of `builds.js`: slug, title, date, kind (use the category name), blurb, font (plus fontStyle/fontWeight/letterSpacing/fontStretch if needed; the tile supports `fontStretch` since Flush), bg/fg/accent (optional accent2, bg2, panel), motif, a `why` (one sentence in your own voice on what you were trying for or what drew you to the idea; it shows in italics on the Newest panel and under More, so make it honest and specific, not a sales line), and optionally `hook` (one short line for the small archive card; without it the card uses the blurb's first sentence, so make that sentence a good hook either way). The tile's text area uses `panel` (or `bg`) with `fg`, so when bg is a strong colour give a light `panel` and a dark `fg`, and let the motif paint bg itself.
 4. Add a motif drawing for it in `index.html` (viewBox 320x180; it's drawn full size on the "Newest" panel and cropped to 320x150 on the archive card, so keep the key detail near the middle), and add its display font to the Google Fonts link if it's new (each family needs its own `family=` parameter). The drawing must be true to the build: a game position must be legal, a pattern must be one the build can actually make.
