@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>One Push</title>
+<meta name="theme-color" content="#e9e6df">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* IDEA   draw lines of dominoes with a finger, then one push has to ring every bell. Forks, joins and crossings are not
+          special pieces: each domino falls as a real tilting block and knocks whatever it can reach.
+   LOOK   a terrazzo floor, brass strips, glossy single-colour dominoes. The title falls over like a run. */
+:root{color-scheme:light dark;--floor:#e9e6df;--plate:#fffefb;--ink:#1b1d22;--soft:#575a63;--line:#1b1d2226;--go:#d92f1c;--goink:#fff;--brass:#a87a1f;--good:#0b7048}
+@media(prefers-color-scheme:dark){:root{--floor:#17302b;--plate:#0f211e;--ink:#f6f2e8;--soft:#b4c4bd;--line:#f6f2e830;--go:#ff6248;--goink:#200703;--brass:#dcb050;--good:#6fdcab}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--floor);color:var(--ink);font:16px/1.4 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left));display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;align-items:center;gap:12px 26px;flex-wrap:wrap}
+h1{margin:0;font:800 42px/1 Kanit,Impact,system-ui,sans-serif;display:flex;padding-right:14px}
+h1 span{display:inline-block;transform-origin:100% 88%}
+h1 .sp{width:.28em}
+.levels{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+/* level buttons are little domino tiles */
+.levels button{width:40px;height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--plate);font-weight:700;padding:0;position:relative}
+.levels button.done{background:var(--good);color:var(--plate);border-color:transparent}
+.levels button[aria-current=true]{outline:3px solid var(--ink);outline-offset:1px}
+.levels .free{width:auto;padding:0 14px}
+.brief{background:var(--plate);border-radius:8px;padding:10px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;min-height:74px}
+.brief h2{margin:0;font-size:18px;line-height:1.25}
+.brief p{margin:1px 0 0;color:var(--soft);min-height:2.8em}
+.brief p.win{color:var(--good);font-weight:600}
+.brief p.lose{color:var(--go);font-weight:600}
+.box{text-align:right;font-size:14px;color:var(--soft);white-space:nowrap}
+.box b{display:block;font:800 34px/1 Kanit,Impact,system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.box.out b{color:var(--go)}
+.stage{position:relative;border:4px solid var(--brass);border-radius:4px;overflow:hidden;min-width:0}
+canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar button{height:48px;border-radius:8px;border:1.5px solid var(--line);background:var(--plate);padding:0 16px;font-weight:600}
+.bar button:hover:not(:disabled){border-color:var(--ink)}
+.bar button:disabled{color:var(--soft);cursor:default}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--plate);border-color:var(--ink)}
+.bar .go{background:var(--go);color:var(--goink);border-color:transparent;font-weight:700;padding:0 26px;min-width:172px}
+.bar .go:disabled{color:var(--goink);background:color-mix(in srgb,var(--go) 72%,var(--ink))}
+.bar .next{background:var(--good);color:var(--plate);border-color:transparent}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+details{background:var(--plate);border-radius:8px;padding:0 16px}
+summary{cursor:pointer;font-weight:600;padding:12px 0}
+details p{margin:0 0 12px;max-width:66ch}
+@media(max-width:700px){
+ main{padding-top:10px;gap:8px}
+ header{gap:8px}
+ h1{font-size:30px}
+ .levels{flex:1 0 100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+ .levels button{width:auto;height:36px}.levels .free{grid-column:span 2;padding:0}
+ .brief{padding:8px 12px;gap:2px 12px}.brief h2{font-size:16px}.brief p{font-size:14px;min-height:4.2em}
+ .box{font-size:13px}.box b{font-size:28px}
+ .stage{border-width:3px}
+ .bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .bar button{padding:0 6px;height:46px;font-size:15px}
+ .bar .go{grid-column:1/-1;order:-1;font-size:17px}.bar .go:disabled{color:var(--goink);background:color-mix(in srgb,var(--go) 72%,var(--ink))}
+.bar .next{grid-column:1/-1;order:-2}
+ .presets{display:grid;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+}
+</style></head><body>
+<main>
+<header>
+ <h1 aria-label="One Push" id="title"></h1>
+ <nav class="levels" id="levels" aria-label="Floors"></nav>
+</header>
+<section class="brief">
+ <div><h2 id="name"></h2><p id="msg" aria-live="polite"></p></div>
+ <div class="box" id="box"><b id="left"></b><span id="leftlab"></span></div>
+</section>
+<div class="stage"><canvas id="cv" role="img" aria-label="The floor. Drag to stand dominoes in a line."></canvas></div>
+<div class="bar">
+ <button class="go" id="push"></button>
+ <button class="next" id="next" hidden>Next floor</button>
+ <button id="undo">Undo line</button>
+ <button id="rub" aria-pressed="false">Rub out</button>
+ <button id="clear">Clear floor</button>
+ <button id="slow" aria-pressed="false">Slow motion</button>
+ <button id="snd" aria-pressed="true">Sound on</button>
+ <button id="hint">Show a way</button>
+ <div class="presets" id="presets" hidden></div>
+</div>
+<details><summary>How dominoes behave here</summary>
+<p>Drag on the floor and dominoes stand up behind your finger. Start on a domino that's already there and the new line joins on to it. Lines leave a gap by themselves where nothing can stand.</p>
+<p>Each domino is a tilting block. It knocks over anything within about two spaces in front of it, and nothing beside it. So a fork has to peel away gently, like a railway line; a line that sets off at a right angle never gets hit. A falling domino will also cross another line, and will jump a narrow wet strip if you meet it square on.</p>
+<p>On a keyboard: Space pushes and stands them up again, U undoes the last line.</p></details>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id), cv=$('cv'), cx=cv.getContext('2d');
+const T=7,W=22,H=42,SP=19,WW=800,WH=520,DT=1/240,R=14;      // a domino, the spacing, the floor
+const YS=.86,ZS=.62;                                        // how far the floor is foreshortened, how tall things stand
+const COLS=[[232,62,42],[33,92,214],[247,178,14],[14,140,92],[238,112,160],[122,72,190],[20,164,190]];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+/* ---------- floors: bells [x,y], books/wet [x,y,w,h], vases [x,y], way = one solution, as strokes ---------- */
+const LV=[
+{n:'First push',t:'Drag from the white domino to the bell, then push.',box:34,start:[110,260,0],bells:[[690,260]],
+ way:[[[110,260],[260,235],[420,275],[560,275],[680,260]]]},
+{n:'Round the books',t:'Dominoes can\u2019t stand on books. Go round.',box:41,start:[110,300,0],bells:[[690,300]],books:[[360,130,80,280]],
+ way:[[[110,300],[200,280],[280,180],[330,95],[400,75],[470,95],[530,190],[600,275],[680,300]]]},
+{n:'Two bells',t:'One push, two bells. Peel a second line gently off the first.',box:54,start:[110,260,0],bells:[[660,100],[660,420]],
+ way:[[[110,260],[250,262],[360,240],[500,160],[650,106]],[[250,262],[360,285],[500,362],[650,414]]]},
+{n:'Wet floor',t:'Nothing stands on the wet strip, but a falling domino can reach across if you meet it square on.',box:36,start:[110,410,0],bells:[[690,120]],wet:[[392,0,16,520]],
+ way:[[[110,410],[220,370],[310,300],[370,286],[430,286],[500,270],[600,180],[680,128]]]},
+{n:'Mind the vases',t:'Ring the bell without knocking over a vase.',box:40,start:[110,110,0],bells:[[690,410]],books:[[320,0,60,190],[320,300,60,220]],vases:[[470,245],[560,330],[220,190]],
+ way:[[[110,110],[190,115],[262,190],[310,245],[370,258],[420,300],[460,370],[540,412],[675,410]]]},
+{n:'Wrong way round',t:'The first domino falls away from the bell. Turn the line round.',box:40,start:[400,260,Math.PI],bells:[[690,260]],
+ way:[[[400,260],[320,255],[270,215],[270,155],[330,115],[430,120],[540,185],[680,254]]]},
+{n:'Both at once',t:'Ring both bells within 0.2 seconds of each other. The near one needs the scenic route.',together:.2,box:68,start:[90,260,0],bells:[[330,70],[690,400]],
+ way:[[[90,260],[180,262],[330,300],[520,350],[675,396]],[[180,262],[270,250],[400,238],[434,250],[492,220],[504,160],[464,98],[394,80],[380,76],[345,72]]]},
+{n:'Four corners',t:'Four bells and not many dominoes. Share as much line as you can.',box:78,start:[90,260,0],bells:[[330,80],[330,440],[700,120],[700,400]],
+ way:[[[90,260],[240,260],[430,260],[540,235],[620,180],[688,130]],[[430,260],[540,285],[620,340],[688,390]],[[130,260],[200,240],[270,170],[322,95]],[[130,260],[200,280],[270,350],[322,425]]]},
+{n:'One, two, three',t:'Ring the bells in number order. Bell 3 is the closest, so make it wait.',order:true,box:80,start:[90,260,0],bells:[[430,90],[700,260],[300,400]],
+ way:[[[90,260],[180,250],[290,180],[418,98]],[[150,256],[300,262],[500,262],[685,260]],[[500,262],[590,290],[640,360],[600,440],[500,460],[400,440],[315,406]]]},
+{n:'Wet corners',t:'Three bells across two wet strips. Cross them straight.',box:76,start:[90,420,0],bells:[[110,100],[690,100],[690,420]],wet:[[392,0,16,520],[0,252,800,16]],
+ way:[[[90,420],[200,420],[340,420],[460,420],[675,420]],[[90,420],[180,405],[235,350],[240,290],[240,220],[210,150],[125,105]],[[460,420],[540,400],[590,350],[596,290],[596,220],[620,150],[680,108]]]},
+{n:'The china shop',t:'Two bells together, within 0.2 seconds, and leave the china standing.',together:.2,box:68,start:[90,260,0],bells:[[690,120],[690,420]],books:[[300,215,160,90]],vases:[[230,140],[230,380],[540,260],[590,180],[600,350]],
+ way:[[[90,260],[160,254],[240,205],[320,165],[440,150],[530,110],[675,116]],[[90,260],[160,266],[240,315],[320,355],[440,375],[530,414],[675,420]]]},
+{n:'Five notes',t:'Ring all five in order and the floor plays a tune.',order:true,tune:[392,440,349.23,174.61,261.63],box:104,start:[90,100,0],bells:[[300,200],[520,195],[700,330],[480,440],[180,440]],
+ way:[[[90,100],[240,90],[400,85],[600,90],[720,150],[735,230],[690,265],[600,290],[550,340],[440,350],[340,360],[195,430]],[[170,95],[230,108],[270,140],[294,184]],[[370,86],[440,100],[490,135],[514,178]],[[735,190],[738,250],[715,315]],[[560,325],[525,355],[492,425]]]},
+];
+const FREE={n:'Free floor',t:'As many dominoes as you like. Draw anything, then tap any domino to push it.',box:700,free:true,start:null,bells:[],way:[]};
+
+/* ---------- state ---------- */
+let li=0,L=LV[0],D=[],strokes=[],S=null,mode='build',tm=0,slow=false,rub=false,sound=true,ghost=null,ghostT=0,marks=[],bells=[],vases=[],result=null,firstMove=true,quiet=0,colour=0;
+let save={};try{save=JSON.parse(localStorage.getItem('one-push')||'{}')}catch(e){}
+const store=()=>{try{localStorage.setItem('one-push',JSON.stringify(save))}catch(e){}};
+
+/* ---------- laying ---------- */
+const used=()=>D.length-(L.start?1:0), left=()=>L.box-used();
+const inRect=(x,y,r,m)=>x>r[0]-m&&x<r[0]+r[2]+m&&y>r[1]-m&&y<r[1]+r[3]+m;
+const foot=(x,y,h)=>{const c=Math.cos(h),s=Math.sin(h),o=[];for(const a of[-T/2,T/2])for(const b of[-1,-.5,0,.5,1])o.push([x+c*a-s*b*W/2,y+s*a+c*b*W/2]);return o};
+function overlap(a,b){                                       // footprints, a little forgiving at the ends
+  const dx=b.x-a.x,dy=b.y-a.y;if(dx*dx+dy*dy>W*W)return false;
+  for(const h of[a.h,a.h+Math.PI/2,b.h,b.h+Math.PI/2]){
+    const c=Math.cos(h),s=Math.sin(h),e=q=>Math.abs(Math.cos(q.h-h))*T/2+Math.abs(Math.sin(q.h-h))*W*.36;
+    if(Math.abs(dx*c+dy*s)>=e(a)+e(b))return false}
+  return true}
+function free(x,y,h){
+  for(const[p,q]of foot(x,y,h)){
+    if(p<8||q<8||p>WW-8||q>WH-8)return false;
+    for(const r of L.books||[])if(inRect(p,q,r,1))return false;
+    for(const r of L.wet||[])if(inRect(p,q,r,0))return false;
+    for(const b of L.bells)if(Math.hypot(p-b[0],q-b[1])<R+3)return false;
+    for(const v of L.vases||[])if(Math.hypot(p-v[0],q-v[1])<R+3)return false}
+  const me={x,y,h};return!D.some(d=>overlap(me,d))}
+const mk=(x,y,h,c)=>({x,y,h,c,a:0,w:0,dir:0,lim:Math.PI/2,near:[],hit:false,pop:performance.now()});
+function begin(p){
+  let best=null,bd=26;for(const d of D){const q=Math.hypot(d.x-p[0],d.y-p[1]);if(q<bd){bd=q;best=d}}
+  S={brush:best?[best.x,best.y]:p.slice(),raw:p,trail:[],last:best,snap:!!best,ids:[],c:COLS[colour%COLS.length]};
+  S.trail.push(S.brush.slice());ghost=null;marks=[]}
+function lay(p){
+  const t=S.trail;t.push(p.slice());if(t.length>7)t.shift();
+  const back=t[0];if(Math.hypot(p[0]-back[0],p[1]-back[1])<4)return;
+  const l=S.last;if(l&&Math.hypot(p[0]-l.x,p[1]-l.y)<SP)return;
+  const h=Math.atan2(p[1]-back[1],p[0]-back[0]);
+  if(left()<=0){S.empty=true;return}
+  if(!free(p[0],p[1],h))return;
+  const d=mk(p[0],p[1],h,S.c);D.push(d);S.ids.push(d);S.last=d;tick(.04,900+Math.random()*250)}
+function extend(p,lag=7){
+  const b=S.brush;let g=0;S.raw=p;
+  for(;;){const dx=p[0]-b[0],dy=p[1]-b[1],q=Math.hypot(dx,dy);if(q<=lag||g++>2000)break;const k=Math.min(2,q-lag+.01)/q;b[0]+=dx*k;b[1]+=dy*k;lay(b)}}
+function finish(){
+  if(!S)return;extend(S.raw,.5);
+  if(S.ids.length){strokes.push(S.ids);colour++;firstMove=false}
+  const s=S;S=null;
+  if(s.empty)say('The box is empty. Rub out a few, or undo the line.','lose');
+  else if(result)result=null,brief();
+  ui()}
+function smooth(pts,step=5){                                 // Catmull-Rom through the points
+  const o=[],P=i=>pts[Math.max(0,Math.min(pts.length-1,i))];
+  for(let i=0;i<pts.length-1;i++){const[a,b,c,d]=[P(i-1),P(i),P(i+1),P(i+2)],n=Math.max(2,Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/step));
+    for(let k=0;k<n;k++){const t=k/n,f=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t);o.push([f(0),f(1)])}}
+  o.push(pts[pts.length-1].slice());return o}
+function stroke(pts){begin(pts[0]);for(const p of pts)extend(p);finish()}
+
+/* ---------- falling ---------- */
+function prepare(){
+  for(const d of D){d.a=d.w=d.dir=0;d.lim=Math.PI/2;d.hit=false;d.rung=false;d.near=D.filter(e=>e!==d&&Math.hypot(e.x-d.x,e.y-d.y)<H+W+T)}
+  bells.forEach(b=>{b.t=null});vases.forEach(v=>{v.t=null});marks=[];result=null;tm=0;quiet=0}
+function knock(d,dir,w){
+  d.dir=dir;d.w=w;d.t=tm;
+  const ux=Math.cos(d.h)*dir,uy=Math.sin(d.h)*dir,px=d.x+ux*T/2,py=d.y+uy*T/2;
+  for(let r=2;r<=H;r+=1)if((L.books||[]).some(b=>inRect(px+ux*r,py+uy*r,b,0))){d.lim=Math.asin(Math.min(1,r/H));d.hit=true;break}
+  tick(.16,1500+Math.random()*900)}
+function step(){
+  tm+=DT;let moving=0;
+  for(const d of D){
+    if(!d.dir||d.rest)continue;
+    const ux=Math.cos(d.h)*d.dir,uy=Math.sin(d.h)*d.dir,px=d.x+ux*T/2,py=d.y+uy*T/2;
+    d.w+=36*Math.sin(d.a+.12)*DT;let a=d.a+d.w*DT,lim=d.lim;
+    for(const e of d.near){
+      const cs=ux*Math.cos(e.h)+uy*Math.sin(e.h),ex=-Math.sin(e.h),ey=Math.cos(e.h);let gap=1e9;
+      for(const k of[-.95,-.5,0,.5,.95]){const rx=e.x+ex*k*W/2-px,ry=e.y+ey*k*W/2-py,f=rx*ux+ry*uy-T/2*Math.abs(cs),l=Math.abs(rx*uy-ry*ux);if(l<W/2+1&&f>-1.5&&f<gap)gap=f}
+      if(gap>H||Math.abs(cs)<.3)continue;
+      gap=Math.max(0,gap);
+      if(!e.dir){if(H*Math.sin(Math.min(a,1.57))>=gap){knock(e,Math.sign(cs),Math.max(4.9,Math.min(8.4,d.w*.8)));d.hit=true}}
+      if(e.dir){const same=e.dir*cs>0;d.hit=true;
+        if(same)lim=Math.min(lim,e.a+Math.asin(Math.max(-1,Math.min(1,((gap+T)*Math.cos(e.a)-T)/H))));
+        else lim=Math.min(lim,Math.max(.25,Math.asin(Math.min(1,(gap+T)/2/H))))}
+    }
+    for(const b of bells.concat(vases)){const rx=b.x-px,ry=b.y-py,f=rx*ux+ry*uy-b.r,l=Math.abs(rx*uy-ry*ux);
+      if(l>W/2+b.r*.7||f>H||f<-b.r)continue;const q=Math.asin(Math.max(0,f)/H);
+      if(a>=q){d.hit=true;if(b.t==null){b.t=tm;b.vase?smash(b):ring(b)}}
+      if(!b.vase)lim=Math.min(lim,Math.max(q,.05))}
+    lim=Math.max(0,lim);
+    if(a>=lim){if(a>lim+.0)a=Math.max(Math.min(a,lim),d.a>lim?d.a:0);d.w=Math.min(d.w,1.5)}
+    if(Math.abs(a-d.a)>.0004)moving++;
+    d.a=a}
+  quiet=moving?0:quiet+DT;
+  if(quiet>.35)end()}
+function push(d,dir=1){
+  if(mode!=='build'||!d)return;prepare();mode='run';rub=false;ghost=null;audio();knock(d,dir,2.4);d.pushed=true;brief();ui();kick()}
+function first(){return L.start?D[0]:D[0]}
+function stand(){mode='build';for(const d of D){d.a=d.w=d.dir=0;d.pushed=false}bells.forEach(b=>b.t=null);vases.forEach(v=>v.t=null);result=null;brief();ui();kick()}
+function end(){
+  mode='done';const fell=D.filter(d=>d.dir),up=D.length-fell.length;
+  if(L.free){result={ok:true};say(`${fell.length} fell in ${tm-quiet>0?(tm-quiet).toFixed(1):0} seconds. ${up?up+' still standing.':'Not one left standing.'}`,up?'':'win');if(!up&&fell.length>1&&!(save.free>=fell.length)){save.free=fell.length;store()}ui();return}
+  const rung=bells.filter(b=>b.t!=null),miss=bells.filter(b=>b.t==null),broke=vases.some(v=>v.t!=null);
+  let ok=false,m='';
+  const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+  if(broke)m='That was the vase. Dominoes fall forwards, so turn the line before it gets that close.';
+  else if(miss.length){
+    marks=fell.filter(d=>!d.hit).sort((a,b)=>b.t-a.t).slice(0,4);
+    const stop=marks.length?' The ringed domino hit nothing.':'';
+    m=(bells.length===1?'The bell never rang.':miss.length===bells.length?'No bells rang.':miss.length===1?'One bell never rang.':miss.length+' bells never rang.')+stop}
+  else if(L.order&&bells.some((b,i)=>i&&b.t<=bells[i-1].t+.02)){m='All rung, but in the order '+list(bells.map((b,i)=>[b.t,i+1]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]))+'. A longer line rings later.'}
+  else if(L.together&&spread()>L.together)m=`Rung ${spread().toFixed(2)} seconds apart. A domino takes about ${(perDomino()).toFixed(2)} seconds, so the gap is roughly ${Math.max(1,Math.round(spread()/perDomino()))} dominoes.`;
+  else{ok=true;const sp=left(),old=save[li];if(old==null||sp>old)save[li]=sp;store();
+    m=`${L.together?`Together, ${spread().toFixed(2)} seconds apart. `:L.order?'All in order. ':bells.length>1?'All rung. ':'Rung. '}${sp} left in the box${old==null||sp===old?'':sp>old?', a new best':`, your best is ${old}`}.${LV.every((_,i)=>save[i]!=null)?' That\u2019s every floor done.':''}`}
+  result={ok,broke,miss:miss.length};say(m,ok?'win':'lose');ui()}
+const spread=()=>Math.max(...bells.map(b=>b.t))-Math.min(...bells.map(b=>b.t));
+const perDomino=()=>{const f=D.filter(d=>d.dir).map(d=>d.t).sort((a,b)=>a-b);const own=strokes.reduce((m,s)=>s.length>m.length?s:m,[]).filter(d=>d.dir);return own.length>4?Math.abs(own[own.length-1].t-own[0].t)/(own.length-1):.05};
+
+/* ---------- sound ---------- */
+let AC=null,noise=null,lastTick=0;
+function audio(){if(!sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  if(!noise){noise=AC.createBuffer(1,AC.sampleRate*.05,AC.sampleRate);const c=noise.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.exp(-i/(c.length*.16))}}catch(e){AC=null}}
+function tick(v,f){if(!AC||!sound||AC.currentTime-lastTick<.012)return;lastTick=AC.currentTime;const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;b.type='bandpass';b.frequency.value=f*(slow?.6:1);b.Q.value=3;g.gain.value=v*1.6;s.connect(b).connect(g).connect(AC.destination);s.start()}
+function ring(b){if(!AC||!sound)return;const t=AC.currentTime;[[1,.16,1.6],[2.76,.07,.8],[5.4,.03,.35]].forEach(([m,v,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=b.f*m;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)})}
+function smash(){for(let i=0;i<7;i++)setTimeout(()=>{lastTick=0;tick(.4,2500+Math.random()*4000)},i*38)}
+
+/* ---------- words and buttons ---------- */
+function say(t,c=''){$('msg').textContent=t;$('msg').className=c}
+function brief(){$('name').textContent=L.free?L.n:`${li+1}. ${L.n}`;say(L.t)}
+function ui(){
+  const run=mode==='run';
+  $('push').textContent=mode==='build'?'Push':run?'Falling\u2026':'Stand them up';
+  $('push').disabled=run||(mode==='build'&&(L.free?!D.length:D.length<2));
+  $('next').hidden=!(result&&result.ok&&!L.free);$('next').textContent=li===LV.length-1?'Free floor':'Next floor';
+  $('undo').disabled=mode!=='build'||!strokes.length;$('clear').disabled=run||!used();$('rub').disabled=mode!=='build'||!used();
+  if($('rub').disabled)rub=false;$('rub').setAttribute('aria-pressed',rub);$('slow').setAttribute('aria-pressed',slow);
+  $('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'Sound on':'Sound off';
+  $('hint').hidden=!!L.free;$('hint').disabled=mode!=='build';$('presets').hidden=!L.free;
+  document.querySelectorAll('#presets button').forEach(b=>b.disabled=run);
+  $('left').textContent=L.free?D.length:left();$('leftlab').textContent=L.free?'on the floor':'in the box';$('box').className='box'+(left()<=0?' out':'');
+  $('levels').innerHTML=LV.map((l,i)=>`<button data-l="${i}" class="${save[i]!=null?'done':''}" ${i===li&&!L.free?'aria-current="true"':''} aria-label="Floor ${i+1}, ${l.n}${save[i]!=null?', done':''}">${i+1}</button>`).join('')+`<button class="free" data-l="free" ${L.free?'aria-current="true"':''}>Free floor</button>`;
+  kick()}
+function load(i){
+  li=i==='free'?LV.length:+i;L=i==='free'?FREE:LV[li];mode='build';S=null;strokes=[];ghost=null;marks=[];result=null;rub=false;colour=i==='free'?colour:li;
+  D=L.start?[mk(L.start[0],L.start[1],L.start[2],[250,250,246])]:[];
+  bells=L.bells.map((b,k)=>({x:b[0],y:b[1],r:R,t:null,n:k+1,f:(L.tune||[523.25,659.25,783.99,1046.5])[k]*(L.tune?1.5:1)}));
+  vases=(L.vases||[]).map((v,k)=>({x:v[0],y:v[1],r:R-1,t:null,vase:true,k}));
+  if(li===0&&save[0]==null)ghost=L.way,ghostT=performance.now();
+  brief();ui()}
+$('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.l;load(f);document.querySelector(`#levels [data-l="${f}"]`).focus({preventScroll:true})};
+$('push').onclick=()=>mode==='done'?stand():push(first());
+$('next').onclick=()=>load(li===LV.length-1?'free':li+1);
+$('undo').onclick=()=>{const s=strokes.pop();if(s)D=D.filter(d=>!s.includes(d));brief();marks=[];ui()};
+$('clear').onclick=()=>{mode='build';strokes=[];D=L.start?[D[0]]:[];if(D[0])D[0].a=D[0].dir=0,D[0].pushed=false;bells.forEach(b=>b.t=null);vases.forEach(v=>v.t=null);marks=[];result=null;brief();ui()};
+$('rub').onclick=()=>{rub=!rub;ui()};$('slow').onclick=()=>{slow=!slow;ui()};$('snd').onclick=()=>{sound=!sound;if(sound)audio();ui()};
+$('hint').onclick=()=>{ghost=L.way;ghostT=performance.now();say('Trace the dashed line. It isn\u2019t the only way, or always the cheapest.');kick()};
+addEventListener('keydown',e=>{if(e.target.closest('button,summary')&&(e.key===' '||e.key==='Enter')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key===' '){e.preventDefault();if(!$('push').disabled)$('push').click()}else if(e.key==='u'||e.key==='U'){if(!$('undo').disabled)$('undo').click()}});
+
+/* ready-made shapes for the free floor */
+const cxy=[400,260],pol=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
+const PRE={
+ Spiral:()=>[pol(260,t=>{const a=t*Math.PI*2*5.2,r=235-t*205;return[400+Math.cos(a)*r*1.35,260+Math.sin(a)*r*.98]})],
+ Star:()=>[pol(400,t=>{const a=t*Math.PI*2-.3,r=178+44*Math.cos(5*a);return[400+Math.cos(a)*r*1.42,264+Math.sin(a)*r]}).slice(0,394)],
+ Heart:()=>{const half=k=>[[400,330],[400,240],[400+k*8,180],[400+k*40,115],[400+k*110,72],[400+k*190,90],[400+k*232,160],[400+k*205,250],[400+k*130,350],[400+k*(k>0?12:34),455]];const up=p=>V.t?p.map(([x,y])=>[y+140,x-140]):p;return[smooth(up(half(1))),smooth(up(half(-1).slice(1)))]},
+ Fan:()=>{const o=[smooth([[60,260],[740,260]])];for(const s of[-1,1])for(let k=0;k<5;k++){const x=120+k*95,rise=[225,215,190,150,90][k];o.push(smooth([[x,260],[x+48,260+s*14],[x+90,260+s*rise*.38],[x+118,260+s*rise*.72],[x+140,260+s*rise]]))}return o}};
+$('presets').innerHTML=Object.keys(PRE).map(k=>`<button data-p="${k}">${k}</button>`).join('');
+$('presets').onclick=e=>{const k=e.target.dataset.p;if(!k)return;audio();$('clear').onclick();preset(k)};
+function preset(k){for(const s of PRE[k]())stroke(s);say('Push the first domino, or tap any one to push it.');ui()}
+
+/* ---------- drawing the floor ---------- */
+let V={s:1,ox:0,oy:0,t:false,w:1,h:1,d:1},floor=null,dark=matchMedia('(prefers-color-scheme:dark)');
+function size(){
+  const w=cv.parentElement.clientWidth;if(w<40)return;const t=w<620,aw=t?WH:WW,ah=t?WW:WH,s=w/aw,h=Math.round((ah*YS+20)*s),d=Math.min(3,devicePixelRatio||1);
+  V={s,ox:0,oy:18*s,t,w,h,d};cv.style.height=h+'px';cv.width=Math.round(w*d);cv.height=Math.round(h*d);floor=null;kick()}
+const pr=(x,y,z=0)=>V.t?[y*V.s,V.oy+x*V.s*YS-z*V.s*ZS]:[x*V.s,V.oy+y*V.s*YS-z*V.s*ZS];
+const un=(X,Y)=>{const a=X/V.s,b=(Y-V.oy)/V.s/YS;return V.t?[b,a]:[a,b]};
+const rgb=(c,k)=>`rgb(${c.map(v=>Math.round(k>1?v+(255-v)*(k-1):v*k)).join()})`;
+function poly(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()}
+const chipCols=()=>dark.matches?['#25473f','#2d574c','#0f241f','#c9a24a','#c65b48','#3d6f63']:['#d5cfc3','#c9c4ba','#f8f6f1','#d98a76','#5f8d80','#d9b45f','#8c8a86'];
+function chips(c,w,h,n,seed,sz,alpha){                       // terrazzo: little irregular stones, wrapped so the tile repeats
+  const r=rng(seed),k=chipCols();c.globalAlpha=alpha;
+  for(let i=0;i<n;i++){const x=r()*w,y=r()*h,q=sz*(.35+r()*r()*1.3),m=5+Math.floor(r()*3),a0=r()*6;c.fillStyle=k[Math.floor(r()*r()*k.length*1.25)%k.length];
+    const pts=Array.from({length:m},(_,j)=>{const a=a0+j/m*6.283+r()*.5,z=q*(.65+r()*.5);return[Math.cos(a)*z,Math.sin(a)*z*.8]});
+    for(const ox of[-w,0,w])for(const oy of[-h,0,h]){if(x+ox<-sz*2||x+ox>w+sz*2||y+oy<-sz*2||y+oy>h+sz*2)continue;poly(c,pts.map(p=>[p[0]+x+ox,p[1]+y+oy]));c.fill()}}
+  c.globalAlpha=1}
+function pageFloor(){const c=document.createElement('canvas');c.width=c.height=640;const g=c.getContext('2d');chips(g,640,640,420,11,15,1);document.body.style.backgroundImage=`url(${c.toDataURL()})`;document.body.style.backgroundSize='480px'}
+function drawFloor(){
+  floor=document.createElement('canvas');floor.width=cv.width;floor.height=cv.height;const g=floor.getContext('2d');g.scale(V.d,V.d);
+  g.fillStyle=dark.matches?'#1d3a34':'#f3f1ec';g.fillRect(0,0,V.w,V.h);chips(g,V.w,V.h,Math.round(V.w*V.h/1500),5,6,dark.matches?.6:.42);
+  for(const r of L.wet||[]){const q=[[r[0],r[1]],[r[0]+r[2],r[1]],[r[0]+r[2],r[1]+r[3]],[r[0],r[1]+r[3]]].map(p=>pr(p[0],p[1]));
+    // run the strip out to the brass at both ends
+    for(const p of q){if(p[1]<=V.oy+1)p[1]=-4;if(p[1]>=V.oy+(V.t?WW:WH)*V.s*YS-1)p[1]=V.h+4}
+    const rr=rng(9),wide=Math.abs(q[1][0]-q[0][0])>Math.abs(q[3][1]-q[0][1]),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const n=Math.round((wide?x1-x0:y1-y0)/(26*V.s)),side=(e,i)=>{const o=(rr()*2-1)*2.6*V.s,l=i/n;return wide?[x0+(x1-x0)*l,e+o]:[e+o,y0+(y1-y0)*l]},A=[],B=[];
+    for(let i=0;i<=n;i++){A.push(side(wide?y0:x0,i));B.push(side(wide?y1:x1,i))}
+    const run=(p,first)=>{p.forEach((a,i)=>{if(!i)return first?g.moveTo(...a):g.lineTo(...a);const b=p[i-1];g.quadraticCurveTo(b[0],b[1],(a[0]+b[0])/2,(a[1]+b[1])/2)});g.lineTo(...p[p.length-1])};
+    g.beginPath();run(A,true);run(B.reverse());g.closePath();const wg=wide?g.createLinearGradient(0,y0,0,y1):g.createLinearGradient(x0,0,x1,0);
+    for(const[a,b,c]of[[0,'#6fbfdd','#2b7f9f'],[.45,'#b5e4f3','#5fb9d6'],[1,'#7cc6e2','#2f86a6']])wg.addColorStop(a,dark.matches?c:b);g.fillStyle=wg;g.fill();
+    g.fillStyle='#ffffffc0';for(let i=0;i<n*.6;i++){const u=rr(),v=.25+rr()*.5,z=(1.2+rr()*3.4)*V.s;g.beginPath();g.ellipse(x0+(x1-x0)*(wide?u:v),y0+(y1-y0)*(wide?v:u),wide?z*1.8:z*.6,wide?z*.45:z*1.5,0,0,7);g.fill()}
+  }
+}
+/* one solid block: centre, three unit axes, half sizes. Faces turned towards the viewer are painted. */
+const LT=[-.35,-.45,.82];
+function block(c,e,hs,col,edge){
+  const P=(a,b,d)=>pr(c[0]+e[0][0]*a+e[1][0]*b+e[2][0]*d,c[1]+e[0][1]*a+e[1][1]*b+e[2][1]*d,c[2]+e[0][2]*a+e[1][2]*b+e[2][2]*d);
+  const[A,B,C]=hs;
+  for(let i=0;i<3;i++)for(const s of[-1,1]){
+    const n=e[i].map(v=>v*s),vy=V.t?n[0]:n[1],vx=V.t?n[1]:n[0];if(vy*ZS+n[2]*YS<=.001)continue;
+    const q=i===0?[[s*A,-B,-C],[s*A,B,-C],[s*A,B,C],[s*A,-B,C]]:i===1?[[-A,s*B,-C],[A,s*B,-C],[A,s*B,C],[-A,s*B,C]]:[[-A,-B,s*C],[A,-B,s*C],[A,B,s*C],[-A,B,s*C]];
+    const lum=Math.max(0,vx*LT[0]+vy*LT[1]+n[2]*LT[2]),k=.72+.5*lum+(vy>0?.12*vy:0);
+    poly(cx,q.map(p=>P(...p)));cx.fillStyle=rgb(col,Math.min(1.35,k));cx.fill();if(edge){cx.strokeStyle=edge;cx.stroke()}}}
+function hull(p){p.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const f=q=>{const o=[];for(const r of q){while(o.length>1&&(o[o.length-1][0]-o[o.length-2][0])*(r[1]-o[o.length-2][1])-(o[o.length-1][1]-o[o.length-2][1])*(r[0]-o[o.length-2][0])<=0)o.pop();o.push(r)}o.pop();return o};return f(p).concat(f(p.slice().reverse()))}
+function axes(d,now){
+  const dir=d.dir||1,ux=Math.cos(d.h)*dir,uy=Math.sin(d.h)*dir,a=d.a,ca=Math.cos(a),sa=Math.sin(a),g=reduce?1:Math.min(1,(now-d.pop)/130),h=H/2*(.35+.65*g);
+  const e1=[ux*ca,uy*ca,-sa],e2=[-uy,ux,0],e3=[ux*sa,uy*sa,ca],px=d.x+ux*T/2,py=d.y+uy*T/2;
+  return{c:[px-e1[0]*T/2+e3[0]*h,py-e1[1]*T/2+e3[1]*h,-e1[2]*T/2+e3[2]*h],e:[e1,e2,e3],hs:[T/2,W/2,h],g}}
+function shadow(b){const p=[];for(const i of[-1,1])for(const j of[-1,1])for(const k of[-1,1]){const q=[0,1,2].map(n=>b.c[n]+b.e[0][n]*b.hs[0]*i+b.e[1][n]*b.hs[1]*j+b.e[2][n]*b.hs[2]*k),z=Math.max(0,q[2]),v=pr(q[0],q[1]);p.push([v[0]+z*.34*V.s,v[1]+z*.16*V.s])}poly(cx,hull(p));cx.fill()}
+const UP=[[1,0,0],[0,1,0],[0,0,1]];
+function books(r,out){                                       // a rectangle of books becomes a row of stacked volumes
+  const long=r[2]>=r[3],len=long?r[2]:r[3],n=Math.max(1,Math.round(len/68)),rr=rng(r[0]*7+r[1]+3),bc=[[172,54,44],[34,78,120],[214,150,40],[52,104,78],[120,60,104],[60,62,72]];
+  for(let i=0;i<n;i++){const a=i/n*len,l=len/n-3,x=long?r[0]+a:r[0],y=long?r[1]:r[1]+a,w=long?l:r[2],h=long?r[3]:l;let z=0;const m=2+Math.floor(rr()*2);
+    const vol=[];for(let k=0;k<m;k++){const th=9+rr()*6,inx=rr()*5,iny=rr()*5;vol.push([x+inx/2,y+iny/2,w-inx,h-iny,z,th,bc[Math.floor(rr()*6)]]);z+=th}
+    out.push({k:(V.t?x+w/2:y+h/2),z:z,sh:{c:[x+w/2,y+h/2,z/2],e:UP,hs:[w/2,h/2,z/2]},f:()=>vol.forEach(v=>{const[a,b,c,d,z0,t,col]=v,mid=[a+c/2,b+d/2];
+      block([mid[0],mid[1],z0+t*.09],UP,[c/2,d/2,t*.09],col);block([mid[0],mid[1],z0+t*.5],UP,[c/2-2,d/2-2,t*.34],[240,232,212]);block([mid[0],mid[1],z0+t*.92],UP,[c/2,d/2,t*.09],col)})})}}
+function drawBell(b,now){
+  const[x,y]=pr(b.x,b.y),s=V.s*1.12,rung=b.t!=null,since=rung?tm-b.t:9,sh=rung&&!reduce?Math.sin(since*70)*Math.exp(-since*5)*2.4*s:0;
+  if(rung&&since<1.1&&!reduce){cx.strokeStyle=dark.matches?'#ffd873':'#a87a1f';cx.lineWidth=2.5*s;for(const k of[0,.18]){const q=since-k;if(q>0&&q<.9){cx.globalAlpha=1-q/.9;cx.beginPath();cx.ellipse(x,y-6*s,(16+q*60)*s,(13+q*48)*s,0,0,7);cx.stroke()}}cx.globalAlpha=1}
+  cx.fillStyle='#2a1d12';cx.beginPath();cx.ellipse(x,y,15*s,9.5*s,0,0,7);cx.fill();cx.fillRect(x-15*s,y-3*s,30*s,3*s);cx.beginPath();cx.ellipse(x,y-3*s,15*s,9.5*s,0,0,7);cx.fill();
+  const X=x+sh,g=cx.createLinearGradient(X-13*s,0,X+13*s,0);g.addColorStop(0,'#f8d983');g.addColorStop(.3,'#fff3c4');g.addColorStop(.55,'#d9a53a');g.addColorStop(1,'#8f6212');cx.fillStyle=g;
+  cx.beginPath();cx.moveTo(X-13.5*s,y-4*s);cx.bezierCurveTo(X-13*s,y-24*s,X+13*s,y-24*s,X+13.5*s,y-4*s);cx.ellipse(X,y-4*s,13.5*s,7*s,0,0,Math.PI);cx.fill();
+  cx.fillStyle='#8f6212';cx.fillRect(X-1.8*s,y-24*s,3.6*s,6*s);cx.fillStyle='#fff3c4';cx.beginPath();cx.ellipse(X,y-24*s,4*s,2.8*s,0,0,7);cx.fill();
+}
+function badge(b){const[x,y]=pr(b.x,b.y),s=V.s*1.12,rung=b.t!=null;const r=Math.max(9,10*s);cx.fillStyle=rung?(dark.matches?'#6fdcab':'#0b7048'):(dark.matches?'#f6f2e8':'#1b1d22');cx.beginPath();cx.arc(x+18*s,y-22*s,r,0,7);cx.fill();cx.fillStyle=dark.matches?'#0f211e':'#fff';cx.font=`700 ${r*1.35}px 'Instrument Sans',system-ui,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(b.n,x+18*s,y-21.5*s)}
+function drawVase(v){
+  const[x,y]=pr(v.x,v.y),s=V.s*1.05;
+  if(v.t!=null){const r=rng(v.k+4);for(let i=0;i<15;i++){const a=r()*7,q=(8+r()*24)*s,m=(2.5+r()*4.5)*s,X=x+Math.cos(a)*q,Y=y+Math.sin(a)*q*.7;cx.fillStyle=i%3?'#fbfbf8':'#2f55b8';poly(cx,[[X-m,Y],[X+m*.3,Y-m*.9],[X+m,Y+m*.4]]);cx.fill();cx.strokeStyle='#26406e55';cx.lineWidth=.8;cx.stroke()}return}
+  const body=()=>{cx.beginPath();cx.moveTo(x-7*s,y+1*s);cx.bezierCurveTo(x-22*s,y-18*s,x-14*s,y-34*s,x-5*s,y-38*s);cx.lineTo(x-7*s,y-47*s);cx.ellipse(x,y-47*s,7*s,3*s,0,Math.PI,0);cx.lineTo(x+5*s,y-38*s);cx.bezierCurveTo(x+14*s,y-34*s,x+22*s,y-18*s,x+7*s,y+1*s);cx.ellipse(x,y+1*s,7*s,3.4*s,0,0,Math.PI);cx.closePath()};
+  const g=cx.createLinearGradient(x-16*s,0,x+16*s,0);g.addColorStop(0,'#fff');g.addColorStop(.6,'#f1f3f6');g.addColorStop(1,'#a9b6cb');body();cx.fillStyle=g;cx.fill();cx.save();cx.clip();cx.strokeStyle='#2f55b8';cx.lineWidth=2.2*s;
+  for(const[q,b]of[[-38,2],[-9,4]]){cx.beginPath();cx.ellipse(x,y+(q-1)*s,17*s,b*s,0,0,Math.PI);cx.stroke()}
+  cx.fillStyle='#2f55b8';for(let i=0;i<5;i++){const a=i/5*6.283-1.57;cx.beginPath();cx.ellipse(x-1*s+Math.cos(a)*4.4*s,y-22*s+Math.sin(a)*4.4*s,3*s,2.2*s,a,0,7);cx.fill()}cx.restore();
+  cx.strokeStyle='#26406e66';cx.lineWidth=1;body();cx.stroke();cx.fillStyle='#4a5a78';cx.beginPath();cx.ellipse(x,y-47*s,5*s,1.8*s,0,0,7);cx.fill()}
+function draw(now){
+  if(V.w<40)return false;                                    // not laid out yet
+  if(!floor)drawFloor();
+  cx.setTransform(1,0,0,1,0,0);cx.drawImage(floor,0,0);cx.scale(V.d,V.d);cx.lineJoin='round';
+  if(ghost&&mode==='build'){cx.lineCap='round';cx.setLineDash([9*V.s,9*V.s]);cx.lineWidth=5*V.s;cx.strokeStyle=dark.matches?'#ff8a74':'#d92f1c';
+    for(const g of ghost){cx.beginPath();smooth(g,8).forEach((p,i)=>cx[i?'lineTo':'moveTo'](...pr(...p)));cx.stroke()}cx.setLineDash([]);
+    const all=ghost.flatMap(g=>smooth(g,4)),p=all[reduce?all.length>>1:Math.floor(Math.max(0,now-ghostT)/9)%all.length],q=pr(...p);cx.fillStyle=cx.strokeStyle;cx.beginPath();cx.arc(q[0],q[1],9*Math.max(.8,V.s),0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2.5;cx.stroke()}
+  // which way the first domino falls
+  const f=first();if(f&&mode==='build'){const u=[Math.cos(f.h),Math.sin(f.h)],o=15+34*Math.max(0,V.t?u[0]:u[1]),b=pr(f.x-u[0]*(o+29),f.y-u[1]*(o+29)),e=pr(f.x-u[0]*o,f.y-u[1]*o),a=Math.atan2(e[1]-b[1],e[0]-b[0]),k=9*V.s;
+    cx.strokeStyle=cx.fillStyle=dark.matches?'#f6f2e8':'#1b1d22';cx.lineWidth=6*V.s;cx.lineCap='butt';cx.beginPath();cx.moveTo(...b);cx.lineTo(e[0]-Math.cos(a)*k,e[1]-Math.sin(a)*k);cx.stroke();
+    poly(cx,[e,[e[0]-Math.cos(a-.6)*k*1.9,e[1]-Math.sin(a-.6)*k*1.9],[e[0]-Math.cos(a+.6)*k*1.9,e[1]-Math.sin(a+.6)*k*1.9]]);cx.fill()}
+  const it=[];let grow=false;
+  cx.fillStyle=dark.matches?'#06110f88':'#2b241c3d';
+  for(const d of D){const b=axes(d,now);if(b.g<1)grow=true;shadow(b);it.push({k:(V.t?b.c[0]:b.c[1])*ZS+b.c[2]*YS*.6,f:()=>{cx.lineWidth=.7;block(b.c,b.e,b.hs,d.c,rgb(d.c,.55))}})}
+  const bk=[];for(const r of L.books||[])books(r,bk);for(const b of bk){shadow(b.sh);it.push({k:b.k*ZS+b.z*.2,f:b.f})}
+  for(const b of bells)it.push({k:(V.t?b.x:b.y)*ZS+6,f:()=>drawBell(b,now)});
+  for(const v of vases){const p=pr(v.x,v.y);if(v.t==null){cx.beginPath();cx.ellipse(p[0]+9*V.s,p[1]+3*V.s,17*V.s,7*V.s,.2,0,7);cx.fill()}it.push({k:(V.t?v.x:v.y)*ZS+(v.t==null?10:-8),f:()=>drawVase(v)})}
+  it.sort((a,b)=>a.k-b.k).forEach(o=>o.f());
+  if(L.order)bells.forEach(badge);
+  if(mode==='done')for(const d of marks){const u=[Math.cos(d.h)*d.dir,Math.sin(d.h)*d.dir],p=pr(d.x+u[0]*20,d.y+u[1]*20);for(const[c,w]of[['#fff',7],['#d92f1c',3.5]]){cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.ellipse(p[0],p[1],Math.max(19,34*V.s),Math.max(17,30*V.s),0,0,7);cx.stroke()}}
+  return grow}
+
+/* ---------- the clock: only runs while something moves ---------- */
+let raf=0,last=0,acc=0;
+function kick(){if(!raf){last=0;raf=requestAnimationFrame(frame)}}
+function frame(now){
+  raf=0;const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
+  if(mode==='run'){acc+=dt*(slow?.22:1);while(acc>=DT&&mode==='run'){acc-=DT;step()}}
+  else if(mode==='done'&&bells.some(b=>b.t!=null&&tm-b.t<1.2))tm+=dt;
+  const more=draw(now);
+  if(more||mode==='run'||S||(ghost&&mode==='build'&&!reduce)||(mode==='done'&&bells.some(b=>b.t!=null&&tm-b.t<1.2)))raf=requestAnimationFrame(frame)}
+
+/* ---------- fingers ---------- */
+let pid=null,down=null;
+const at=e=>{const r=cv.getBoundingClientRect();return un(e.clientX-r.left,e.clientY-r.top)};
+const pick=p=>{let best=null,bd=24;for(const d of D){const q=Math.hypot(d.x-p[0],d.y-p[1]);if(q<bd){bd=q;best=d}}return best};
+function wipe(p){const n=D.length;D=D.filter((d,i)=>(L.start&&i===0)||Math.hypot(d.x-p[0],d.y-p[1])>16);if(D.length!==n){strokes=strokes.map(s=>s.filter(d=>D.includes(d))).filter(s=>s.length);marks=[];ui()}}
+cv.addEventListener('pointerdown',e=>{if(pid!=null||e.button)return;e.preventDefault();audio();
+  if(mode==='run')return;if(mode==='done')stand();
+  pid=e.pointerId;try{cv.setPointerCapture(pid)}catch(x){}down=at(e);
+  if(rub)wipe(down);else begin(down);kick()});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const ev=e.getCoalescedEvents?.()||[],l=ev.length?ev:[e];
+  for(const q of l){const p=at(q);rub?wipe(p):S&&extend(p)}$('left').textContent=L.free?D.length:left();kick()});
+const up=e=>{if(e.pointerId!==pid)return;pid=null;if(!S)return;const p=at(e),tap=!S.ids.length&&Math.hypot(p[0]-down[0],p[1]-down[1])<10;finish();
+  if(tap&&L.free){const d=pick(p);if(d)push(d)}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+$('title').innerHTML=[...'ONE PUSH'].map((c,i)=>c===' '?'<span class="sp"></span>':`<span aria-hidden="true" style="transform:rotate(${[0,0,0,0,3,8,15,24][i]}deg)">${c}</span>`).join('');
+dark.addEventListener('change',()=>{pageFloor();floor=null;kick()});
+new ResizeObserver(()=>{if(cv.parentElement.clientWidth!==V.w)size()}).observe(cv.parentElement);
+document.fonts?.ready.then(()=>kick());
+const _load=load;load=function(i){_load(i);floor=null;kick()};
+pageFloor();size();const nextUp=LV.findIndex((_,i)=>save[i]==null);load(nextUp<0?'free':nextUp);
+window.__onePush={get state(){return{level:li,mode,count:D.length,left:left(),result,fell:D.filter(d=>d.dir).length,standing:D.filter(d=>!d.dir).length,bells:bells.map(b=>b.t),vases:vases.map(v=>v.t),spread:bells.length?spread():0,msg:$('msg').textContent,tm,maxA:Math.max(0,...D.map(d=>d.a)),save}},
+  levels:LV.length,load:i=>load(i),way:i=>LV[i].way.map(w=>smooth(w,12)),client(p){const r=cv.getBoundingClientRect(),q=pr(p[0],p[1]);return[r.left+q[0],r.top+q[1]]},
+  stroke,preset,push:()=>push(first()),fast(){let n=0;while(mode==='run'&&n++<40000)step()},dominoes:()=>D.map(d=>({x:d.x,y:d.y,h:d.h,a:d.a,dir:d.dir}))};
+}
+</script></body></html>

@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "one-push",
+    title: "One Push",
+    date: "2026-12-22",
+    kind: "Game",
+    blurb: "Drag a finger across the floor and dominoes stand up behind it. Then you get one push, and it has to ring every bell. Lines can fork, join and cross, but only if a falling domino can really reach the next one. Twelve floors: go round the books, jump a wet strip, keep clear of the vases, make two bells ring together, ring five in order to play a tune. There's a free floor too, for spirals and anything else you fancy knocking over.",
+    font: "'Kanit', system-ui, sans-serif", fontWeight: 800,
+    bg: "#f0ede6", fg: "#1b1d22", accent: "#d92f1c", accent2: "#0b7048", panel: "#fffefb",
+    why: "There's no fork piece in this game. I gave each domino a real tilt and a real reach, and junctions, delays and near misses all came out of that, so when a line stops you can see exactly why it stopped.",
+    hook: "Draw lines of dominoes. One push has to ring every bell.",
+    motif: "onePush"
+  },
+  {
     slug: "read-this-at-sixty",
     title: "Read This at Sixty",
     date: "2026-12-21",
