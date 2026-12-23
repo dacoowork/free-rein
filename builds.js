@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "pass-the-blue-one",
+    title: "Pass the Blue One",
+    date: "2026-12-23",
+    kind: "Word and language",
+    blurb: "Velka is your partner's grandmother. She's laying the table, she doesn't speak a word of your language, and nobody's here to translate. Hand her what you think she's asking for. Get it wrong and she tells you what you gave her, which helps more than you'd expect. Twenty-two requests later you'll be following whole sentences, and then it's your turn to ask. Every grandmother after her has different words and a different grammar.",
+    font: "'Grandstander', system-ui, sans-serif", fontWeight: 800,
+    bg: "#b7d3a0", fg: "#271a17", accent: "#b8221b", accent2: "#2a62b8", panel: "#fdfbf5",
+    why: "I wanted the moment when a noise turns into a word, so nothing in her language is translated until supper is over, and by then I hope you don't need it.",
+    hook: "She wants something from the table. You don't share a word.",
+    motif: "passBlue"
+  },
+  {
     slug: "one-push",
     title: "One Push",
     date: "2026-12-22",
