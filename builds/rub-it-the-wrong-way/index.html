@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rub It the Wrong Way</title>
+<meta name="theme-color" content="#c8925a" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#41241c" media="(prefers-color-scheme:dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Modak&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* IDEA   a reversible sequin cushion. Every sequin hangs on a thread and really tips over: stroke up and it shows its back,
+          stroke down and it lies flat again. Pictures (or your own message) are printed on the backs.
+   LOOK   a corduroy sofa, one loud cushion, satin care label. Modak because it looks stuffed. */
+:root{color-scheme:light dark;--sofa:light-dark(#c8925a,#41241c);--rib:light-dark(rgb(92 45 12/.17),rgb(0 0 0/.3));--ribhi:light-dark(rgb(255 236 205/.2),rgb(255 210 170/.055));
+ --ink:light-dark(#2d1209,#ffe9d2);--btn:light-dark(#3a1024,#ffe0bd);--btnt:light-dark(#fff1df,#3a1024);--satin:light-dark(#fffaf4,#2a1510);--satink:light-dark(#2d1209,#ffe9d2);--stitch:light-dark(#b98a68,#8a5b45);--field:light-dark(#fff,#1b0c08)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:500 16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;
+ background:repeating-linear-gradient(90deg,var(--rib) 0 1px,transparent 3px 5px,var(--ribhi) 7px 8px,transparent 10px 11px,var(--rib) 13px) var(--sofa)}
+main{max-width:1200px;margin:auto;padding:28px max(20px,env(safe-area-inset-right)) 56px max(20px,env(safe-area-inset-left));display:grid;gap:18px 56px;grid-template:"head cush" auto "say cush" auto "acts cush" auto "pile cush" 1fr/minmax(0,1fr) minmax(0,min(660px,calc(100vh - 60px)))}
+header{grid-area:head;padding-top:14px}
+h1{font:400 clamp(46px,5.6vw,78px)/.88 Modak,'Arial Rounded MT Bold',system-ui,sans-serif;margin:0 0 14px;letter-spacing:.005em;text-wrap:balance}
+header p{margin:0;font-size:18px;max-width:27em}
+.cush{grid-area:cush;position:relative;aspect-ratio:1;align-self:start;filter:none}
+.cush svg.body{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#c{position:absolute;left:10%;top:10%;width:80%;height:80%;touch-action:none;cursor:grab;border-radius:8px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#c:active{cursor:grabbing}#c:focus{outline:none}#c:focus-visible{outline:3px dashed var(--ink);outline-offset:6px}
+#nogl{position:absolute;inset:25%;margin:0;color:#fff;text-align:center;align-content:center}
+.say{grid-area:say;min-height:78px}
+.say b{display:block;font-size:22px;line-height:1.25;font-weight:700}
+.say span{font-variant-numeric:tabular-nums}
+.acts{grid-area:acts;display:flex;flex-wrap:wrap;gap:10px}
+button,.file{font:700 16px/1.2 Poppins,system-ui,sans-serif;min-height:46px;padding:10px 18px;border:0;border-radius:23px;background:var(--btn);color:var(--btnt);cursor:pointer}
+button.alt,.file{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+button[aria-pressed=true].alt{background:var(--btn);color:var(--btnt);box-shadow:none}
+:is(button,input,summary):focus-visible,.file:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+button:active{transform:translateY(1px)}
+.pile{grid-area:pile;align-self:start}
+h2{font:700 18px/1.3 Poppins,system-ui,sans-serif;margin:6px 0 10px}
+#pile{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:480px;padding:0;margin:0;list-style:none}
+#pile button{display:block;width:100%;aspect-ratio:1;min-height:0;padding:0;background:none;border-radius:14px}
+#pile canvas{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 2px rgb(40 12 0/.35))}
+#pile [aria-current=true]{box-shadow:0 0 0 3px var(--ink)}
+.label{grid-column:1/-1;margin-top:22px;background:var(--satin);color:var(--satink);border-radius:4px;padding:26px clamp(18px,4vw,44px);position:relative;display:grid;gap:18px 44px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);box-shadow:0 5px 0 rgb(50 15 0/.22)}
+.label::before{content:"";position:absolute;inset:7px;border:2px dashed var(--stitch);border-radius:2px;pointer-events:none}
+.label>*{position:relative}
+.label h2{font:400 34px/1 Modak,'Arial Rounded MT Bold',system-ui,sans-serif;margin:0 0 8px}
+.label p{margin:0 0 10px;max-width:34em}
+.label label.t{display:block;font-weight:700;margin-bottom:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input[type=text]{flex:1 1 180px;font:500 17px Poppins,system-ui,sans-serif;min-height:46px;padding:8px 14px;border:2px solid var(--stitch);border-radius:10px;background:var(--field);color:inherit}
+.file{position:relative;display:inline-flex;align-items:center;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:700;padding:0;margin-bottom:8px}
+#sw{display:flex;gap:10px;flex-wrap:wrap}#sw button{width:46px;padding:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgb(255 255 255/.4)}
+#sw [aria-pressed=true]{outline:3px solid var(--satink);outline-offset:3px}
+#note{min-height:1.5em;margin:12px 0 0}
+#linkout{width:100%;margin-top:10px;font:400 14px Poppins,sans-serif;min-height:44px;padding:6px 12px;border:2px solid var(--stitch);border-radius:10px;background:var(--field);color:inherit}
+@media(max-width:860px){
+ main{grid-template:"head" "cush" "say" "acts" "pile"/minmax(0,1fr);gap:12px;padding-top:12px}
+ header{padding-top:4px}h1{font-size:clamp(40px,11.6vw,64px);margin-bottom:6px}header p{font-size:16px}
+ .cush{width:min(100%,600px);margin:0 auto}.say{min-height:84px}#pile{max-width:none}
+ .label{grid-template-columns:minmax(0,1fr);margin-top:14px}
+}
+@media(max-width:480px){.acts button{padding:10px 14px;font-size:15px}main{padding-inline:16px}.cush{width:calc(100% + 16px);margin-inline:-8px}}
+</style>
+</head><body>
+<main>
+ <header><h1>Rub It the Wrong Way</h1><p>Stroke the sequins upwards and they turn over. Somebody has printed things on the backs.</p></header>
+ <div class="cush">
+  <svg class="body" viewBox="0 0 100 100" aria-hidden="true"><defs>
+   <radialGradient id="pg" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient></defs>
+   <path d="M6 9Q50 13 96 8Q92 52 97 99Q50 96 4 99Q9 52 6 9Z" fill="#250a00" opacity=".3" transform="translate(1.2 2.4)"/>
+   <path id="vel" d="M3 3Q50 9.500 97 3Q90.500 50 97 97Q50 90.500 3 97Q9.500 50 3 3Z"/><path d="M3 3Q50 9.500 97 3Q90.500 50 97 97Q50 90.500 3 97Q9.500 50 3 3Z" fill="url(#pg)"/>
+   <path d="M3 3Q50 9.500 97 3Q90.500 50 97 97Q50 90.500 3 97Q9.500 50 3 3Z" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="1.300"/>
+   <path d="M3 3Q50 9.500 97 3Q90.500 50 97 97Q50 90.500 3 97Q9.500 50 3 3Z" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".55" stroke-dasharray=".9 .7"/>
+   <g id="poms"></g></svg>
+  <canvas id="c" tabindex="0" role="application" aria-label="Sequin cushion. Stroke up to turn sequins over, down to lay them flat. With a keyboard, use the arrow keys to move your hand."></canvas>
+  <p id="nogl" hidden>This cushion needs WebGL 2, and this browser hasn’t got it switched on.</p>
+ </div>
+ <div class="say"><b id="cap" aria-live="polite"></b><span id="cnt"></span></div>
+ <div class="acts"><button id="smooth" type="button">Smooth it down</button><button id="hand" type="button" class="alt" aria-pressed="false">Flat hand</button><button id="snd" type="button" class="alt" aria-pressed="true">Sound</button></div>
+ <section class="pile"><h2 id="ph">The rest of the sofa</h2><ul id="pile"></ul></section>
+ <section class="label">
+  <form id="form"><h2>Hide something in one</h2><p>Write a message and it goes on the backs, where nobody can see it. Send the link and they have to stroke it out.</p>
+   <label class="t" for="msg">Your message</label><div class="row"><input id="msg" type="text" maxlength="28" autocomplete="off" placeholder="I ate the last one"><button>Sew it in</button></div>
+   <p id="note" role="status"></p><button id="copy" type="button" hidden>Copy the link</button><input id="linkout" type="text" readonly aria-label="Link to your cushion" hidden></form>
+  <div><fieldset><legend>Sequins, front and back</legend><div id="sw"></div></fieldset>
+   <p>Or print a photo on the backs. It stays on this device, so it can’t go in a link.</p><span class="file">Choose a photo<input id="photo" type="file" accept="image/*" aria-label="Choose a photo"></span></div>
+ </section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),TAU=Math.PI*2,calm=matchMedia('(prefers-reduced-motion:reduce)');
+const rnd=(s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(77);
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+/* ---------- the pictures, each painted in a 100 x 100 square ---------- */
+const P=(c,d,f,s,w)=>{const p=new Path2D(d);if(f){c.fillStyle=f;c.fill(p)}if(s){c.strokeStyle=s;c.lineWidth=w||3;c.lineCap=c.lineJoin='round';c.stroke(p)}};
+const O=(c,x,y,a,b,f,r=0)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,r,0,TAU);c.fill()};
+const ART=[
+ {n:'cat',say:'It’s a cat. It was asleep.',a:'#d61f7f',bg:'#19b3a6',v:'#7a0f4b',d(c){
+   P(c,'M20 48L18 15L42 30Q50 28 58 30L82 15L80 48Q88 84 50 86Q12 84 20 48Z','#f39a2b');P(c,'M24 36L23 23L34 31ZM76 36L77 23L66 31Z','#ffc9b0');
+   P(c,'M50 30V43M41 32L43 42M59 32L57 42M19 56L29 58M20 66L29 65M81 56L71 58M80 66L71 65','','#a9480d',4.5);
+   O(c,36,54,9,8,'#fff6cf');O(c,64,54,9,8,'#fff6cf');O(c,38,55,4.5,6.5,'#1c0f1c');O(c,62,55,4.5,6.5,'#1c0f1c');P(c,'M26 48L46 49M54 49L74 48','','#a9480d',6);
+   O(c,50,71,14,9,'#ffe7c7');P(c,'M45 65H55L50 70Z','#d3315a');P(c,'M42 77Q50 70 58 77','','#3b1414',3)}},
+ {n:'pineapple',say:'It’s a pineapple. Every sofa needs one.',a:'#0f8a58',bg:'#ff6fa5',v:'#0a4d38',d(c){c.translate(6,4);c.scale(.88,.88);
+   P(c,'M50 40Q28 32 24 12Q38 17 43 27Q42 10 50 3Q58 10 57 27Q62 17 76 12Q72 32 50 40Z','#0b7a3d');P(c,'M50 37Q40 26 43 16M50 37Q60 26 57 16','','#7fd13f',3.5);
+   O(c,50,66,24,30,'#ffc31f');c.save();const q=new Path2D;q.ellipse(50,66,24,30,0,0,TAU);c.clip(q);for(let i=-6;i<7;i++)P(c,`M${50+i*12-40} 26L${50+i*12+40} 106M${50+i*12+40} 26L${50+i*12-40} 106`,'','#c96a08',3);c.restore()}},
+ {n:'egg',say:'It’s a fried egg, sunny side up.',a:'#2447c9',bg:'#25252e',v:'#15235f',d(c){
+   P(c,'M20 38Q18 14 44 17Q62 6 74 24Q95 32 86 54Q92 80 68 80Q50 95 34 80Q8 80 14 58Q8 46 20 38Z','#fffdf2');O(c,49,49,19,18,'#ffb000');O(c,43,42,6,4.5,'#fff3b8',-.6)}},
+ {n:'goose',say:'It’s a goose. It saw you coming.',a:'#e8a90c',bg:'#5aa9e6',v:'#8d5606',d(c){
+   P(c,'M0 84H100V100H0Z','#3f9b3b');P(c,'M46 86V76M60 86V76','','#ef6a14',5);P(c,'M30 26Q30 10 44 11Q55 13 53 28Q50 44 52 48Q78 42 93 54Q88 80 58 80Q28 80 30 56Q36 40 32 32Z','#ffffff');
+   P(c,'M58 56Q76 52 88 58Q78 72 60 68Z','#c3ccd8');P(c,'M34 17L10 22L13 27L30 27Z','#ef6a14');P(c,'M12 31L31 28L32 32Z','#ef6a14');O(c,41,20,3.2,3.2,'#16161c');P(c,'M34 13L45 16','','#16161c',3)}},
+ {n:'pudding',say:'It’s a Christmas pudding, all year round.',a:'#b80f28',bg:'#0d6b47',v:'#650816',d(c){
+   O(c,50,58,33,32,'#5a2410');for(const[x,y]of[[30,68],[44,80],[62,76],[73,64],[55,66],[36,56],[66,85]])O(c,x,y,3.4,3,'#c77a2a');
+   P(c,'M18 48Q20 25 50 24Q80 25 82 48Q82 62 74 58Q68 48 63 58Q58 74 51 62Q46 52 40 60Q33 70 29 57Q20 60 18 48Z','#fff4dc');
+   P(c,'M48 25Q30 30 24 14Q38 6 48 25ZM52 25Q70 30 76 14Q62 6 52 25Z','#46b34a');O(c,46,24,5,5,'#ee2233');O(c,54,24,5,5,'#ee2233');O(c,50,17,5,5,'#ee2233')}},
+ {n:'flamingo',say:'It’s a flamingo. The other leg is fine.',a:'#0c9ab0',bg:'#ffe08a',v:'#075763',d(c){
+   P(c,'M56 62V94M56 72L68 78L58 82','','#e0356f',4);P(c,'M0 91H100V100H0Z','#35b6c4');P(c,'M42 56Q18 46 33 32Q48 22 38 13Q30 8 24 18','','#ff5c93',9);P(c,'M38 58Q42 40 64 42Q82 44 92 60Q70 74 52 68Q38 66 38 58Z','#ff5c93');P(c,'M54 52Q74 46 86 60Q68 64 54 52Z','#c92462');
+   O(c,28,16,8,7,'#ff5c93');P(c,'M22 14L14 21Q12 28 19 31L23 22Z','#fff2e2');P(c,'M13 24Q12 30 19 32L20 26Z','#26131c');O(c,28,14,2.2,2.2,'#26131c')}},
+ {n:'shark',say:'It’s a shark. You’ve been stroking a shark.',a:'#7d3ccf',bg:'#1fa7e0',v:'#40176f',d(c){
+   P(c,'M14 100Q18 32 50 8Q82 32 86 100Z','#536b80');P(c,'M26 100Q28 62 50 52Q72 62 74 100Z','#eef4f7');P(c,'M27 88Q30 58 50 57Q70 58 73 88Q50 74 27 88Z','#8e1230');
+   P(c,'M29 78L35 77L36 65L41 74L45 60L50 71L55 60L59 74L64 65L65 77L71 78L66 62L50 55L34 62Z','#ffffff');O(c,31,48,3.6,4,'#0d141a');O(c,69,48,3.6,4,'#0d141a');P(c,'M46 30L47 33M54 30L53 33','','#26333f',3)}},
+ {n:'not now',say:'It says NOT NOW. Fair enough.',a:'#e4e2e6',bg:'#14131a',v:'#77737f',t:'not now',f:'#ff3d3d'}
+];
+/* front, back, message colour, velvet */
+const PAIRS=[['Gold and hot pink','#e2a50f','#f02d86','#fff6d8','#8a5c06'],['Teal and copper','#0a9d98','#d8622b','#fff3dc','#07514f'],['Purple and silver','#7a35c9','#d9dbe2','#4a1390','#3f1a6e'],['Red and black','#d0142c','#17151b','#ffd34a','#6d0a18'],['Blue and lemon','#1f55d6','#ffe14d','#1b2a7a','#132f78'],['Silver and green','#d3d6dc','#0b7f4d','#ffffff','#6d717b']];
+/* ---------- the sequins ---------- */
+const N=64,SX=1/N,R=SX*.57,SY=R*1.08,AL=.2,HI=Math.PI-AL;
+const edge=v=>.012+.045*(1-(2*v-1)**2),inside=(x,y,m)=>x>edge(y)+m&&x<1-edge(y)-m&&y>edge(x)+m&&y<1-edge(x)-m;
+const X=[],Y=[],rows=[];
+for(let j=0;j*SY<1;j++){const y=j*SY,s=X.length;for(let i=-1;i<=N;i++){const x=(i+.5+(j%2?.25:-.25))*SX;if(inside(x,y,.016)){X.push(x);Y.push(y)}}rows.push([s,X.length])}
+const M=X.length,phi=new Float32Array(M).fill(AL),psi=new Float32Array(M),stiff=new Float32Array(M),held=new Float32Array(M),vel=new Float32Array(M),live=new Uint8Array(M);
+const st=new Float32Array(M*2),fixed=new Float32Array(M*4),back=new Uint8Array(M*4),subj=new Uint8Array(M),rest=new Float32Array(M);
+for(let i=0;i<M;i++){stiff[i]=.78+rnd()*.5;rest[i]=(rnd()-.5)*.16;psi[i]=rest[i];fixed.set([X[i],Y[i],rnd(),rnd()],i*4)}
+let active=new Set,upN=0,flips=0;const isUp=new Uint8Array(M);
+const touch=i=>{if(!live[i]){live[i]=1;active.add(i)}};
+/* a hand moving from one point to another, in cushion units; r is how much of the hand is touching */
+function stroke(x0,y0,x1,y1,r,t,power=1){
+ const len=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(len/(R*.8))),dx=(x1-x0)/n,dy=(y1-y0)/n;
+ for(let k=1;k<=n;k++){const x=x0+dx*k,y=y0+dy*k;
+  for(let j=Math.max(0,Math.floor((y-r)/SY)),e=Math.min(rows.length-1,Math.ceil((y+r)/SY));j<=e;j++)for(let i=rows[j][0];i<rows[j][1];i++){
+   const q=((X[i]-x)**2+(Y[i]-y)**2)/(r*r);if(q>=1)continue;
+   const f=Math.min(1,(1-q)*2.2)*stiff[i]*power;
+   phi[i]=Math.max(AL*.4,Math.min(Math.PI-AL*.4,phi[i]-dy/(R*.95)*f));
+   psi[i]=Math.max(-1,Math.min(1,psi[i]+dx/(R*2.6)*f*(phi[i]<Math.PI/2?1:-1)));
+   vel[i]=0;held[i]=t+70;touch(i)}}
+}
+function step(dt,t){
+ for(const i of active){
+  if(held[i]<t){const goal=phi[i]>Math.PI/2?HI:AL;vel[i]+=((goal-phi[i])*520-vel[i]*26)*dt;phi[i]+=vel[i]*dt;psi[i]+=(rest[i]+(psi[i]-rest[i])*.35-psi[i])*Math.min(1,dt*5);
+   if(phi[i]<.05){phi[i]=.05;vel[i]=0}if(phi[i]>3.09){phi[i]=3.09;vel[i]=0}
+   if(Math.abs(goal-phi[i])<.004&&Math.abs(vel[i])<.05){phi[i]=goal;vel[i]=0;live[i]=0;active.delete(i)}}
+  const u=phi[i]>Math.PI/2?1:0;if(u!==isUp[i]){isUp[i]=u;upN+=u?1:-1;if(subj[i])subUp+=u?1:-1;flips++}
+ }
+}
+/* ---------- printing on the backs ---------- */
+const S=512,pc=document.createElement('canvas');pc.width=pc.height=S;const px=pc.getContext('2d',{willReadFrequently:true});
+function words(c,text,fill){
+ text=text.trim().replace(/\s+/g,' ').toUpperCase();const w=text.split(' ');let best=null;
+ for(let m=0;m<1<<Math.min(w.length-1,8);m++){const L=[w[0]];for(let i=1;i<w.length;i++)(m>>Math.min(i-1,7)&1)?L.push(w[i]):L[L.length-1]+=' '+w[i];
+  c.font='40px Modak,"Arial Rounded MT Bold",system-ui,sans-serif';const wide=Math.max(...L.map(l=>c.measureText(l).width)),z=Math.min(80/wide*40,78/L.length/.86,46);if(!best||z>best.z)best={z,L}}
+ c.font=`${best.z}px Modak,"Arial Rounded MT Bold",system-ui,sans-serif`;c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=fill;
+ const h=best.z*.86,box=c.measureText('H').actualBoundingBoxAscent;best.L.forEach((l,i)=>c.fillText(l,50,50+box/2+(i-(best.L.length-1)/2)*h));
+}
+function paint(c,k){c.save();c.setTransform(c.canvas.width/100,0,0,c.canvas.width/100,0,0);c.fillStyle=k.bg;c.fillRect(0,0,100,100);
+ if(k.img){const s=Math.max(100/k.img.width,100/k.img.height);c.drawImage(k.img,50-k.img.width*s/2,50-k.img.height*s/2,k.img.width*s,k.img.height*s)}else if(k.d)k.d(c);else if(k.t)words(c,k.t,k.f);c.restore()}
+let subN=0,subUp=0;
+function print(k){
+ paint(px,k);const D=px.getImageData(0,0,S,S).data,b=hex(k.bg).map(v=>v*255);subN=0;
+ for(let i=0;i<M;i++){const cx=X[i]*S,cy=(Y[i]-R*.95)*S,h=k.t?1:3;let s=[0,0,0],n=0;for(let y=Math.max(0,cy-h|0);y<=Math.min(S-1,cy+h);y++)for(let x=Math.max(0,cx-h|0);x<=Math.min(S-1,cx+h);x++){const o=(y*S+x)*4;s[0]+=D[o];s[1]+=D[o+1];s[2]+=D[o+2];n++}
+  s=s.map(v=>v/n);back.set([...s,255],i*4);subj[i]=k.img||Math.abs(s[0]-b[0])+Math.abs(s[1]-b[1])+Math.abs(s[2]-b[2])>60?1:0;subN+=subj[i]}
+ subUp=0;for(let i=0;i<M;i++)subUp+=subj[i]&isUp[i];
+}
+/* ---------- drawing them: one lit, tilted disc per sequin ---------- */
+const cv=$('c'),gl=cv.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true});
+let U={},prog,fab,vao,bS,bB,dead=!gl;
+const LIT=`#version 300 es
+precision highp float;`;
+function setup(){
+ const mk=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,LIT+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);return p};
+ fab=mk(`out vec2 p;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);p=vec2(q.x,1.-q.y);gl_Position=vec4(q*2.-1.,.99,1.);}`,
+ `in vec2 p;uniform vec3 A;out vec4 o;float e(float v){return .012+.045*(1.-pow(2.*v-1.,2.));}
+ void main(){float m=min(min(p.x-e(p.y),1.-e(p.y)-p.x),min(p.y-e(p.x),1.-e(p.x)-p.y));float a=smoothstep(0.,.004,m);vec2 g=abs(fract(p*150.)-.5);float w=.55+.45*smoothstep(.2,.4,max(g.x,g.y));o=vec4(A*.34*w*smoothstep(-.01,.03,m)*a,a);}`);
+ prog=mk(`layout(location=0)in vec4 f;layout(location=1)in vec2 s;layout(location=2)in vec4 b;uniform vec3 H;
+ out vec2 q;out vec3 n,T,V;flat out vec4 B;flat out vec2 sd;out vec2 pos;
+ void main(){q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float ph=s.x+(f.z-.5)*.11,c=cos(ph),z=sin(ph),cy=cos(s.y),sy=sin(s.y);
+  vec3 d=vec3(sy*c,-cy*c,z),t=vec3(cy,sy,0.);n=normalize(cross(d,t));d=normalize(d);V=d;T=t;
+  vec2 h=vec2(f.x,1.-f.y);vec3 w=vec3(h,0.)+d*${R.toFixed(6)}*(.84+q.y)+t*${R.toFixed(6)}*q.x;
+  w.xy+=(w.xy-.5)*w.z*.9;pos=h;B=b;sd=f.zw;gl_Position=vec4(w.xy*2.-1.,-w.z*9.+.2,1.);}`,
+ `in vec2 q;in vec3 n,T,V;flat in vec4 B;flat in vec2 sd;in vec2 pos;uniform vec3 A,L,H;uniform float gloss;out vec4 o;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
+ void main(){float r=length(q),aa=fwidth(r)*1.2;float al=1.-smoothstep(1.-aa,1.,r);if(al<.02)discard;
+  vec3 N=normalize(n);bool up=N.z<0.;float cup=smoothstep(.35,.95,r)*.42;N=normalize(N+(T*q.x+V*q.y)/max(r,.01)*cup*(up?-1.:1.));if(up)N=-N;
+  vec2 k=pos-.5;N=normalize(N+vec3(k*1.05,0.)+vec3((sd-.5)*.34,0.));
+  vec2 h=pos-H.xy;float hd=length(h);N=normalize(N-vec3(h/max(hd,.01)*H.z*smoothstep(.17,.05,hd)*smoothstep(0.,.05,hd)*.7,0.));
+  vec3 Rf=reflect(vec3(0,0,-1),N),l=normalize(L);float nl=max(dot(N,l),0.),rl=max(dot(Rf,l),0.);
+  float box=smoothstep(.55,.93,rl),win=smoothstep(.12,.0,abs(Rf.x+Rf.y*.35+.55))*step(-.1,Rf.y),sp=pow(rl,70.),gl2=step(.9,hash(sd*7.))*pow(max(dot(Rf,normalize(l+vec3(sd-.5,0.)*1.3)),0.),40.);
+  vec3 c=up?B.rgb:A;c=pow(c,vec3(2.2));float e=.34+.3*nl+.16*Rf.y;
+  vec3 col=up?c*(e*1.15+.52*nl+.4*box)+vec3(1)*(sp*.34+gl2*.5+box*.02):c*(e*.72+1.25*box+.5*win)+mix(c,vec3(1),.55)*sp*.9+vec3(1.)*gl2*.9;
+  float hole=1.-smoothstep(.1,.17,length(q-vec2(0.,-.62)));col*=1.-.7*hole;col*=mix(.62,1.,smoothstep(-1.,-.1,q.y));col*=.8+.2*smoothstep(1.,.86,r);
+  col=col/(1.+max(max(col.r,col.g),col.b)*.12);o=vec4(pow(col,vec3(1./2.2)),al);}`);
+ vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ const at=(i,n,ty,nm,data,use)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,use);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,ty,nm,0,0);gl.vertexAttribDivisor(i,1);return b};
+ at(0,4,gl.FLOAT,false,fixed,gl.STATIC_DRAW);bS=at(1,2,gl.FLOAT,false,st,gl.DYNAMIC_DRAW);bB=at(2,4,gl.UNSIGNED_BYTE,true,back,gl.DYNAMIC_DRAW);
+ for(const k of['A','L','H'])U[k]=gl.getUniformLocation(prog,k);U.fA=gl.getUniformLocation(fab,'A');
+}
+let front=hex('#d61f7f'),light=[-.25,.55],lgoal=[-.25,.55],dent=[.5,.5,0],dgoal=0,dirtyB=true;
+function draw(){
+ if(dead||gl.isContextLost())return;for(let i=0;i<M;i++){st[i*2]=phi[i];st[i*2+1]=psi[i]}
+ gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.colorMask(true,true,true,true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.bindVertexArray(vao);
+ gl.disable(gl.DEPTH_TEST);gl.useProgram(fab);gl.uniform3fv(U.fA,front);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ gl.enable(gl.DEPTH_TEST);gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.colorMask(true,true,true,false);
+ gl.bindBuffer(gl.ARRAY_BUFFER,bS);gl.bufferSubData(gl.ARRAY_BUFFER,0,st);if(dirtyB){gl.bindBuffer(gl.ARRAY_BUFFER,bB);gl.bufferSubData(gl.ARRAY_BUFFER,0,back);dirtyB=false}
+ gl.useProgram(prog);gl.uniform3fv(U.A,front);gl.uniform3f(U.L,light[0],light[1],.85);gl.uniform3f(U.H,dent[0],1-dent[1],dent[2]);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,M);
+ gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+}
+/* ---------- the sofa ---------- */
+const store={get(k){try{return JSON.parse(localStorage.getItem('rub.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('rub.'+k,JSON.stringify(v))}catch{}}};
+let got=store.get('found');got=new Set(Array.isArray(got)?got.filter(n=>ART.some(a=>a.n===n)):[]);
+let pair=0,text='',photo=null,cur=0,done=false,sent=false;
+const own=()=>{const[,a,bg,f,v]=PAIRS[pair];return{n:'yours',a,bg,f,v,t:photo?'':text,img:photo}};
+const list=()=>[...ART,own()];
+function pillow(c,k,shown){const z=c.width;const d=document.createElement('canvas');d.width=d.height=z;const x=d.getContext('2d');
+ if(shown)paint(x,k);else{x.fillStyle=k.a;x.fillRect(0,0,z,z)}
+ const g=c.getContext('2d');g.setTransform(z/100,0,0,z/100,0,0);g.clearRect(0,0,100,100);const path=new Path2D('M3 3Q50 11 97 3Q89 50 97 97Q50 89 3 97Q11 50 3 3Z');g.fillStyle=k.v;g.fill(path);g.save();
+ g.clip(new Path2D('M14 14Q50 19 86 14Q81 50 86 86Q50 81 14 86Q19 50 14 14Z'));g.drawImage(d,10,10,80,80);for(let y=12,j=0;y<90;y+=6,j++)for(let x=12+j%2*3.5;x<90;x+=7){g.fillStyle='rgb(0 0 0/.16)';g.beginPath();g.arc(x,y+1,3,0,Math.PI);g.fill();g.fillStyle='rgb(255 255 255/'+(((x*7+j*13|0)%5)*.09)+')';g.beginPath();g.arc(x,y-.6,2.4,0,TAU);g.fill()}g.restore()}
+function pile(){
+ const ul=$('pile');if(!ul.children.length)list().forEach((k,i)=>{const li=document.createElement('li'),b=document.createElement('button'),c=document.createElement('canvas');b.type='button';c.width=c.height=160;b.append(c);b.onclick=()=>pick(i);li.append(b);ul.append(li)});
+ list().forEach((k,i)=>{const b=ul.children[i].firstChild,mine=i===ART.length,shown=got.has(k.n);b.setAttribute('aria-current',i===cur);b.setAttribute('aria-label',mine?'Your cushion':shown?`Cushion ${i+1}: ${k.n}`:`Cushion ${i+1}, not turned over yet`);pillow(b.firstChild,k,shown);
+  if(mine){const g=b.firstChild.getContext('2d');g.lineCap='round';g.lineWidth=8;g.strokeStyle=k.bg;g.beginPath();g.moveTo(34,66);g.lineTo(50,34);g.moveTo(52,70);g.lineTo(68,38);g.stroke()}});
+ $('ph').textContent=got.size===ART.length?'You’ve found all eight':got.size?`The rest of the sofa: ${got.size} of ${ART.length} found`:'The rest of the sofa';
+}
+function dress(k){front=hex(k.a);$('vel').setAttribute('fill',k.v);$('poms').innerHTML=[[3,3],[97,3],[97,97],[3,97]].map(([x,y])=>`<g transform="translate(${x} ${y})">`+Array.from({length:22},(_,i)=>`<path d="M0 0L${(Math.cos(i*.2856)*4.6).toFixed(2)} ${(Math.sin(i*.2856)*4.6).toFixed(2)}" stroke="${i%2?k.a:k.v}" stroke-width="1.5" stroke-linecap="round"/>`).join('')+`<circle r="3" fill="${k.a}"/><circle cx="-.9" cy="-1" r="1.3" fill="#fff" opacity=".35"/></g>`).join('')}
+function flat(){phi.fill(AL);vel.fill(0);held.fill(0);live.fill(0);active.clear();isUp.fill(0);upN=subUp=0;wave=null;ghost=null}
+const opening=()=>cur<ART.length?(got.has(ART[cur].n)?ART[cur].say:'There’s something under here.'):sent?'Someone’s hidden a message in this one.':text||photo?'Yours. It’s in there.':'Nothing on this one. Draw what you like.';
+function pick(i){cur=i;flat();done=i<ART.length&&got.has(ART[i].n);const k=list()[i];print(k);dirtyB=true;dress(k);$('cap').textContent=opening();pile();count();kick();
+ if(i===ART.length&&(text||photo)===''||matchMedia('(max-width:860px)').matches)document.querySelector('.cush').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
+let shownN=-1;function count(){if(upN===shownN)return;shownN=upN;$('cnt').textContent=upN?`${upN.toLocaleString('en-GB')} of ${M.toLocaleString('en-GB')} sequins turned over`:`${M.toLocaleString('en-GB')} sequins, all lying flat`}
+function check(){if(done||wave||ghost||cur===ART.length&&!text&&!photo)return;if(subN&&subUp/subN>=.78){done=true;const k=list()[cur];if(cur<ART.length){got.add(k.n);store.set('found',[...got]);$('cap').textContent=k.say;pile()}else $('cap').textContent=sent?`It says “${text}”`:photo?'There you are.':`It says “${text}”, as you know.`}}
+/* ---------- the loop ---------- */
+let wave=null,ghost=null,raf=0,last=0,seen=true,hold=0;
+const ptr=new Map;
+function sweep(dir,after){wave={dir,t:0,after};kick()}
+function frame(t){
+ raf=0;const dt=Math.min(.034,Math.max(0,(t-last)/1000));last=t;
+ if(ghost){const g=ghost,a=g.t;g.t=Math.min(1,g.t+dt/g.dur);const p=u=>{const s=u*g.path.length,i=Math.min(g.path.length-1,s|0),f=s-i,[x0,y0,x1,y1]=g.path[i],e=f*f*(3-2*f);return[i,x0+(x1-x0)*e,y0+(y1-y0)*e]};const A=p(a),B=p(Math.min(.9999,g.t));if(A[0]===B[0])stroke(A[1],A[2],B[1],B[2],.075,t);dent[0]=B[1];dent[1]=B[2];dgoal=.8;if(g.t>=1){ghost=null;dgoal=0}}
+ if(wave){const w=wave,a=w.t;w.t+=dt/(calm.matches?.05:.75);const y=u=>w.dir>0?-.1+u*1.2:1.1-u*1.2;for(let i=0;i<M;i++){const v=Y[i]+(Math.sin(X[i]*9)*.02);if((v-y(a))*(v-y(w.t))<=0){phi[i]=w.dir>0?Math.min(phi[i],1.45):Math.max(phi[i],1.7);vel[i]=-w.dir*9;held[i]=0;touch(i)}}
+  if(w.t>=1){const f=w.after;wave=null;if(f)f()}}
+ for(let left=dt;left>1e-5;left-=.009)step(Math.min(left,.009),t);
+ if(!ptr.size&&!calm.matches&&performance.now()-hold>1500)lgoal=[-.15+Math.sin(t/2600)*.55,.45+Math.cos(t/3700)*.3];
+ for(const k of[0,1])light[k]+=(lgoal[k]-light[k])*Math.min(1,dt*4);dent[2]+=(dgoal-dent[2])*Math.min(1,dt*12);
+ swish(flips);flips=0;draw();count();check();
+ if(active.size||wave||ghost||dent[2]>.01||!calm.matches&&seen&&!document.hidden)kick();
+}
+function kick(){if(!raf)raf=requestAnimationFrame(frame)}
+/* ---------- hands ---------- */
+let big=false;const rad=()=>big?.17:.062;
+const at=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]};
+const moveTo=(e,p)=>{const q=ptr.get(e.pointerId);if(q){stroke(q[0],q[1],p[0],p[1],rad(),performance.now());ptr.set(e.pointerId,p);dent[0]=p[0];dent[1]=p[1]}lgoal=[(p[0]-.5)*1.5,(.5-p[1])*1.2+.25];hold=performance.now();kick()};
+cv.addEventListener('pointerdown',e=>{if(e.button)return;wake();ghost=null;const p=at(e);ptr.set(e.pointerId,p);try{cv.setPointerCapture(e.pointerId)}catch{}dent=[p[0],p[1],dent[2]];dgoal=1;kick()});
+cv.addEventListener('pointermove',e=>{const c=e.getCoalescedEvents?.()||[];for(const v of c.length?c:[e])moveTo(e,at(v))});
+for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{ptr.delete(e.pointerId);if(!ptr.size)dgoal=0;kick()});
+let kx=.5,ky=.6;cv.addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!d)return;e.preventDefault();wake();ghost=null;const x=Math.max(.04,Math.min(.96,kx+d[0]*.045)),y=Math.max(.02,Math.min(.98,ky+d[1]*.045));stroke(kx,ky,x,y,rad(),performance.now());kx=x;ky=y;dent[0]=x;dent[1]=y;dgoal=1;kick()});
+cv.addEventListener('keyup',()=>{dgoal=.6});cv.addEventListener('focus',()=>{if(cv.matches(':focus-visible')){dent[0]=kx;dent[1]=ky;dgoal=.6;kick()}});cv.addEventListener('blur',()=>{dgoal=0;kick()});
+/* ---------- the sound of it: a rattle whose loudness is how many just went over ---------- */
+let ac,gain,snd=store.get('sound')!==false;
+function wake(){if(!snd)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext);const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()<.035?(Math.random()*2-1):d[i-1]*-.6||0;const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;s.loop=true;f.type='bandpass';f.frequency.value=5200;f.Q.value=.7;gain=ac.createGain();gain.gain.value=0;s.connect(f).connect(gain).connect(ac.destination);s.start()}if(ac.state==='suspended')ac.resume()}catch{ac=null}}
+let loud=0;function swish(n){loud=Math.max(loud*.86,Math.min(1,n/90));if(ac&&gain)gain.gain.setTargetAtTime(snd?loud*.55:0,ac.currentTime,.012)}
+/* ---------- buttons ---------- */
+$('smooth').onclick=()=>{wake();ghost=null;sweep(1)};
+$('hand').onclick=()=>{big=!big;$('hand').setAttribute('aria-pressed',big)};
+$('snd').setAttribute('aria-pressed',snd);$('snd').onclick=()=>{snd=!snd;$('snd').setAttribute('aria-pressed',snd);store.set('sound',snd);if(snd)wake()};
+PAIRS.forEach(([n,a,b],i)=>{const e=document.createElement('button');e.type='button';e.title=n;e.setAttribute('aria-label',n);e.setAttribute('aria-pressed',i===pair);e.style.background=`linear-gradient(135deg,${a} 50%,${b} 50%)`;e.onclick=()=>{pair=i;swatch();const k=own();if(cur===ART.length){print(k);dirtyB=true;dress(k);kick()}else pick(ART.length);pile();if(text&&!photo&&!sent)offer()};$('sw').append(e)});
+const swatch=()=>[...$('sw').children].forEach((e,i)=>e.setAttribute('aria-pressed',i===pair));
+/* show what's been sewn in, then smooth it away */
+function sew(){sent=false;pick(ART.length);done=true;phi.fill(HI);isUp.fill(1);upN=M;subUp=subN;$('cap').textContent='Got it.';document.querySelector('.cush').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'});const me=sewing=Symbol();setTimeout(()=>{if(me!==sewing||cur!==ART.length)return;sweep(1,()=>{done=false;$('cap').textContent='And now you can’t see it.'})},1500);kick()}
+let sewing;
+const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec=s=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+const link=()=>location.href.replace(/[?#].*$/,'')+`#m=${pair}.${enc(text)}`;
+function offer(){$('copy').hidden=false;$('linkout').hidden=true;$('copy').textContent='Copy the link'}
+$('form').onsubmit=async e=>{e.preventDefault();const v=[...$('msg').value.trim().replace(/\s+/g,' ')].slice(0,28).join('');if(!v){$('note').textContent='Write something first, even if it’s only “hi”.';$('msg').focus();return}wake();text=v;photo=null;await face();$('note').textContent='Sewn in. The link opens the cushion with your message face down.';offer();sew()};
+$('copy').onclick=async()=>{const u=link();$('linkout').value=u;$('linkout').hidden=false;try{await navigator.clipboard.writeText(u);$('copy').textContent='Copied'}catch{$('linkout').focus();$('linkout').select();$('copy').textContent='Copy it from the box below'}};
+$('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await createImageBitmap(f),z=Math.min(1,900/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,b.width*z);c.height=Math.max(1,b.height*z);c.getContext('2d').drawImage(b,0,0,c.width,c.height);photo=c;text='';$('copy').hidden=$('linkout').hidden=true;$('note').textContent='Your photo’s on the backs.';sew()}catch{$('note').textContent='That file wouldn’t open as a picture. Try a JPEG or PNG.'}};
+const face=()=>Promise.race([document.fonts.load('40px Modak').catch(()=>0),new Promise(r=>setTimeout(r,2500))]);
+function read(){const m=/^#m=(\d)\.([\w-]{1,200})$/.exec(location.hash);if(!m||!PAIRS[m[1]])return false;try{const v=[...dec(m[2]).replace(/[\u0000-\u001f\u007f]/g,' ').trim()].slice(0,28).join('');if(!v)return false;pair=+m[1];text=v;photo=null;sent=true;swatch();$('copy').hidden=$('linkout').hidden=true;pick(ART.length);return true}catch{return false}}
+addEventListener('hashchange',read);
+/* ---------- begin ---------- */
+if(dead)$('nogl').hidden=false;else{
+ try{setup()}catch(e){dead=true;$('nogl').hidden=false;console.warn(e)}
+ cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{setup();dirtyB=true;kick()});
+}
+new ResizeObserver(()=>{const z=Math.max(200,Math.min(1600,Math.round(cv.clientWidth*Math.min(3,Math.max(1,devicePixelRatio||1)))));if(cv.width!==z){cv.width=cv.height=z;draw();kick()}}).observe(cv);
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)kick()}).observe(cv);
+document.addEventListener('visibilitychange',()=>{last=performance.now();if(!document.hidden)kick()});
+/* the first time you see it, a finger has just had a go, so you know what it does */
+function demo(){ghost={t:0,dur:1.7,path:[[.2,.78,.24,.34],[.34,.8,.37,.3]]};if(calm.matches){for(const p of ghost.path)stroke(...p,.075,performance.now());ghost=null}}
+const linked=read();if(!linked){cur=Math.max(0,ART.findIndex(a=>!got.has(a.n)));pick(cur)}setTimeout(()=>{if(!ptr.size&&!upN&&!wave){demo();kick()}},500);
+face().then(()=>{if(cur>=ART.length-1){print(list()[cur]);dirtyB=true;kick()}pile()});
+window.__rub={get state(){return{M,upN,subN,subUp,cur,done,cap:$('cap').textContent,found:[...got],busy:!!(wave||ghost||active.size),text,pair,sent,dead}},
+ sheet(){const c=document.createElement('canvas');c.width=1600;c.height=800;ART.forEach((k,i)=>{paint(px,k);c.getContext('2d').drawImage(pc,i%4*400,(i>>2)*400,396,396)});return c.toDataURL()},phiAt:(x,y)=>{let b=0,m=9;for(let i=0;i<M;i++){const d=(X[i]-x)**2+(Y[i]-y)**2;if(d<m){m=d;b=i}}return phi[b]},subj:()=>Array.from({length:M},(_,i)=>i).filter(i=>subj[i]).map(i=>[X[i],Y[i]])};
+}
+</script>
+</body></html>

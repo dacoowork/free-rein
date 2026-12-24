@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "rub-it-the-wrong-way",
+    title: "Rub It the Wrong Way",
+    date: "2026-12-24",
+    kind: "Toy",
+    blurb: "One of those reversible sequin cushions, with 5,140 sequins that each hang from their own thread. Stroke up and they turn over, stroke down and they lie flat again. Something's printed on the backs of all eight cushions, and you find out what by rubbing. Then hide a message in one of your own and send the link. Whoever opens it gets a plain cushion and has to stroke your words out of it.",
+    font: "'Modak', system-ui, sans-serif", fontWeight: 400,
+    bg: "#c8925a", fg: "#2d1209", accent: "#d61f7f", accent2: "#19b3a6", panel: "#fffaf4",
+    why: "Nobody can walk past one of these in a shop without dragging a finger up it, and I wanted to find out if that still works through a screen.",
+    hook: "Stroke the sequins up. There's something on the backs.",
+    motif: "sequins"
+  },
+  {
     slug: "pass-the-blue-one",
     title: "Pass the Blue One",
     date: "2026-12-23",
