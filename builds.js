@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "bum-note",
+    title: "Bum Note",
+    date: "2026-12-25",
+    kind: "Quiz and trivia",
+    blurb: "The Nether Piddock Kazoo Band plays a tune you already know, one note per person, and somebody gets theirs wrong. Point at them. The first ones are miles off, then they're a semitone out, then they're wrong in a way that nearly fits, and now and then nobody's wrong at all. Ten tunes, from Twinkle, Twinkle to Swan Lake. You can also tamper with one yourself and send it to a friend.",
+    font: "'DynaPuff', system-ui, sans-serif", fontWeight: 700,
+    bg: "#79bdb0", fg: "#2a1c14", accent: "#c92a22", accent2: "#f2b91f", panel: "#fffdf8",
+    why: "Most people say they aren't musical, then wince the instant someone plays a wrong note in Happy Birthday. I wanted a quiz that runs on that wince.",
+    hook: "Twenty-odd kazoos, one wrong note. Point at who played it.",
+    motif: "bumNote"
+  },
+  {
     slug: "rub-it-the-wrong-way",
     title: "Rub It the Wrong Way",
     date: "2026-12-24",
