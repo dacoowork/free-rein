@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "mind-your-end",
+    title: "Mind Your End",
+    date: "2026-12-26",
+    kind: "Two-player or party game",
+    blurb: "Two people, one sofa, a hallway that's slightly too narrow. Bev has one end and Clive has the other, and one of them has to go backwards. Ten jobs: a three-seater, a roll of carpet, a piano, a corner unit through a doorway it plainly won't fit through. Scuffs come off your pay, so do lamps, and there's a cat asleep in the way. Two fingers on a phone, two people on a keyboard, or drag one end at a time on your own.",
+    font: "'Carter One', system-ui, sans-serif", fontWeight: 400,
+    bg: "#3b62ad", fg: "#1e2a45", accent: "#c9430f", accent2: "#ffd02b", panel: "#fffaf0",
+    why: "The largest sofa that fits round a corner is a real maths problem that stayed open for nearly sixty years, and it's also an argument two people have on a landing. I wanted both, with the maths as the last job.",
+    hook: "One sofa, two people, ten hallways. Take an end each.",
+    motif: "mindYourEnd"
+  },
+  {
     slug: "bum-note",
     title: "Bum Note",
     date: "2026-12-25",
