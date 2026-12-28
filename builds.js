@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "shoes-in-the-dryer",
+    title: "Shoes in the Dryer",
+    date: "2026-12-28",
+    kind: "Instrument and sound",
+    blurb: "Four launderette dryers that make up one drum machine. Whatever you throw in falls once a turn, so trainers thud, jeans slap, loose change ticks and your phone, sorry, does the bass. Tap along and it lands in time, or put things on exact lamps round the door. Set the dryers to different programmes and they slide out of step for minutes before the racket repeats. Then send somebody your washing.",
+    font: "'Coiny', system-ui, sans-serif", fontWeight: 400,
+    bg: "#f3f1ea", fg: "#2a2138", accent: "#c9271f", accent2: "#ffb81c", panel: "#fffefb",
+    why: "A shoe in a tumble dryer already keeps better time than I'd expect from a shoe, and a drum that turns at a steady speed is all a drum machine ever was.",
+    hook: "Throw a trainer in a dryer. It thuds once a turn. Add keys.",
+    motif: "shoesDryer"
+  },
+  {
     slug: "mind-your-end",
     title: "Mind Your End",
     date: "2026-12-26",
