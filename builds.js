@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "one-groom-short",
+    title: "One Groom Short",
+    date: "2026-12-29",
+    kind: "Interactive fiction",
+    blurb: "Somebody has taken the little sugar groom off the wedding cake, and they cut it in forty minutes. The hotel is cut away like a cake too: six rooms, eight people (one's a dog), all talking at once. You can listen in any room, but only one at a time, so wind the afternoon back and stand somewhere else. Then say who took him, why, and who has him now. There are eight secrets to overhear on the way.",
+    font: "'Sansita Swashed', system-ui, sans-serif", fontWeight: 700,
+    bg: "#a9bda9", fg: "#17261f", accent: "#8e1b45", accent2: "#b98a2c", panel: "#fffefa",
+    why: "At every wedding I can imagine, the real story is happening in a room you aren't in. So I wrote all six rooms at once and let you go back for the ones you missed.",
+    hook: "The sugar groom's gone. Six rooms, one pair of ears.",
+    motif: "oneGroomShort"
+  },
+  {
     slug: "shoes-in-the-dryer",
     title: "Shoes in the Dryer",
     date: "2026-12-28",

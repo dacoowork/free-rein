@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>One Groom Short</title>
+<meta name="theme-color" content="#a9bda9" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1c2b24" media="(prefers-color-scheme:dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sansita+Swashed:wght@700&family=Mukta:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--ground:#a9bda9;--leaf:#8fa891;--ink:#17261f;--soft:#2f4338;--card:#fffefa;--cardink:#17261f;--cardsoft:#4d6056;--line:#ccd6cb;--wine:#8e1b45;--onwine:#fff;--gold:#b98a2c;--ice:#fffefa;--iceshade:#dfe5dc;--slot:#c3cfc2}
+@media (prefers-color-scheme:dark){:root{--ground:#1c2b24;--leaf:#2b4035;--ink:#f1f4ec;--soft:#bccabd;--card:#26382f;--cardink:#f1f4ec;--cardsoft:#b4c4b7;--line:#43594d;--wine:#f08bac;--onwine:#2b0a17;--gold:#e2b95c;--ice:#ece9df;--iceshade:#c4cbbf;--slot:#4e6457}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background-color:var(--ground);color:var(--ink);font:400 17px/1.4 Mukta,system-ui,sans-serif;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%23809a83' fill-opacity='.22'%3E%3Cg id='a'%3E%3Cellipse cx='40' cy='36' rx='17' ry='10' transform='rotate(-30 40 36)'/%3E%3Cellipse cx='62' cy='54' rx='15' ry='9' transform='rotate(40 62 54)'/%3E%3Cellipse cx='34' cy='66' rx='13' ry='8' transform='rotate(-10 34 66)'/%3E%3C/g%3E%3Cg transform='translate(90 84)'%3E%3Cellipse cx='40' cy='36' rx='17' ry='10' transform='rotate(24 40 36)'/%3E%3Cellipse cx='58' cy='60' rx='15' ry='9' transform='rotate(-50 58 60)'/%3E%3C/g%3E%3C/svg%3E")}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
+h1,h2{font-family:"Sansita Swashed",system-ui,sans-serif;font-weight:700;line-height:1;margin:0;text-wrap:balance}
+main{max-width:1180px;margin:0 auto;padding:14px 20px 60px}
+.stage{position:relative}
+.head{position:absolute;left:0;top:0;width:290px;z-index:2}
+h1{font-size:62px;letter-spacing:-.5px}
+.head p{margin:12px 0 0;max-width:27ch;color:var(--soft)}
+.side{position:absolute;right:0;top:4px;width:250px;z-index:2;text-align:right}
+.btn{border:0;border-radius:999px;background:var(--wine);color:var(--onwine);font-weight:700;padding:11px 20px;min-height:46px}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
+.dlg .btn.ghost{color:var(--cardink)}
+.side .btn{margin-bottom:8px}
+.sec{display:flex;gap:5px;justify-content:flex-end;margin-top:8px}
+.sec i{width:20px;height:14px;border-radius:50%;background:var(--slot);transform:rotate(-24deg);box-shadow:inset 0 0 0 1.5px var(--soft)}
+.sec i.on{background:var(--c);box-shadow:inset 0 3px 0 #ffffff70}
+.sec+small{color:var(--soft);font-size:15px}
+#house{display:block;margin:0 auto;height:clamp(430px,calc(100vh - 292px),680px);max-width:100%;overflow:visible}
+#house .room{cursor:pointer}
+#house .room:focus{outline:none}#house .room *{outline:none}
+.dim{transition:opacity .35s;pointer-events:none}
+#close{display:none}
+.cap{max-width:860px;margin:0 auto;background:var(--card);color:var(--cardink);border-radius:18px;padding:11px 22px;min-height:88px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.cap b{font-size:15px;color:var(--wine);line-height:1.3}
+.cap p{margin:0;font-size:23px;line-height:1.28;font-weight:500;text-wrap:pretty}
+.cap.quiet p{font-size:18px;font-weight:400;color:var(--cardsoft)}
+.bar{max-width:860px;margin:10px auto 8px;display:flex;gap:8px;align-items:center}
+.bar button{height:44px;min-width:44px;border-radius:12px;border:0;background:var(--card);color:var(--cardink);padding:0 14px;font-weight:700;white-space:nowrap}
+.bar button:hover{box-shadow:inset 0 0 0 2px var(--wine)}
+.bar #play{background:var(--wine);color:var(--onwine);width:104px}
+.clock{font:700 30px/1 "Sansita Swashed",system-ui,sans-serif;min-width:74px;font-variant-numeric:tabular-nums}
+.bar .where{color:var(--soft);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score{max-width:860px;margin:0 auto;display:grid;grid-template-columns:104px 1fr;user-select:none;-webkit-user-select:none}
+.score .lab{border:0;background:none;text-align:left;padding:0;font-size:14px;line-height:16px;height:18px;color:var(--soft);white-space:nowrap}
+.score .lab.on{color:var(--ink);font-weight:700}
+#track{position:relative;grid-column:2;grid-row:1/7;touch-action:none;cursor:pointer;border-radius:6px}
+.row{position:relative;height:18px}
+.row:before{content:"";position:absolute;inset:8px 0 auto;height:2px;background:var(--leaf)}
+.row i{position:absolute;top:4px;height:10px;border-radius:5px;background:var(--slot);box-shadow:inset 0 0 0 1.5px var(--soft)}
+.row i.h{background:var(--c);box-shadow:none}
+#head{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--wine);border-radius:2px;pointer-events:none}
+#head:before{content:"";position:absolute;left:-5px;top:-5px;width:13px;height:13px;border-radius:50%;background:inherit}
+.note{max-width:860px;margin:44px auto 0}
+.note h2{font-size:36px}
+.note>p{margin:8px 0 14px;max-width:62ch;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{border:0;border-radius:999px;background:var(--card);color:var(--cardink);padding:6px 14px;min-height:38px}
+.chips button[aria-pressed=true]{background:var(--wine);color:var(--onwine)}
+#log{list-style:none;margin:0;padding:6px;background:var(--card);color:var(--cardink);border-radius:18px}
+#log button{display:grid;grid-template-columns:46px 92px 1fr;gap:10px;width:100%;text-align:left;border:0;background:none;padding:7px 12px;border-radius:12px;align-items:baseline}
+#log button:hover{background:var(--line)}
+#log .t{font-weight:700;font-variant-numeric:tabular-nums}#log .r{color:var(--cardsoft);font-size:15px}
+#log li.none{padding:16px;color:var(--cardsoft)}
+.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+dialog{border:0;border-radius:24px;background:var(--card);color:var(--cardink);width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:24px 28px;overflow:auto}
+dialog::backdrop{background:#0d1a14b0}
+dialog h2{font-size:38px;margin-bottom:6px}
+fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{font-weight:700;font-size:19px;padding:0;margin-bottom:6px}
+.pick{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.pick.why{grid-template-columns:1fr 1fr}
+.pick label{position:relative;display:block;text-align:center;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line);padding:4px 4px 6px;cursor:pointer;font-size:15px;line-height:1.25}
+.pick.why label{text-align:left;padding:10px 14px;font-size:16px}
+.pick label:has(:checked){box-shadow:inset 0 0 0 3px var(--wine);font-weight:700}
+.pick label:has(:focus-visible){outline:3px solid var(--wine);outline-offset:2px}
+.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick svg{display:block;width:100%;height:74px}
+#verdict{margin:14px 0 0;min-height:48px;font-weight:500}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.chain{list-style:none;margin:12px 0;padding:0}
+.chain li{margin:0 0 4px}
+.chain button{border:0;background:none;text-align:left;padding:5px 0;display:grid;grid-template-columns:52px 1fr;width:100%}
+.chain button b{color:var(--wine)}.chain button:hover{text-decoration:underline}
+.secrets{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin:10px 0 18px}
+.secrets div{padding-left:28px;position:relative;font-size:16px}
+.secrets div:before{content:"";position:absolute;left:0;top:6px;width:18px;height:12px;border-radius:50%;background:var(--c);transform:rotate(-24deg)}
+.secrets .no{color:var(--cardsoft)}.secrets .no:before{background:none;box-shadow:inset 0 0 0 1.5px var(--cardsoft)}
+.end{display:grid;grid-template-columns:1fr 170px;gap:20px;align-items:end}.end svg{width:100%}
+dialog h3{font-size:21px;margin:18px 0 4px}
+@media (max-width:1040px){h1{font-size:48px}.head{width:210px}.side{width:200px}.head p{font-size:16px}}
+@media (max-width:860px){
+ main{padding:10px 10px 50px}
+ .stage{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+ .head,.side{position:static;width:auto}h1{font-size:32px}.head p{display:none}
+ .side{display:flex;flex-direction:column;align-items:flex-end}.side .btn{padding:6px 14px;min-height:42px;margin:0;font-size:15px}
+ .side .ghost{display:none}.sec{margin-top:6px}.sec i{width:15px;height:11px}.sec+small{display:none}
+ #house{grid-column:1/3;height:auto;width:100%;max-width:min(620px,50vh);margin-top:-2px}
+ #close{display:block;width:100%;max-width:min(620px,50vh);margin:6px auto 0;border-radius:16px 16px 0 0;background:var(--card);aspect-ratio:292/149}
+ .cap{border-radius:0 0 16px 16px;max-width:min(620px,50vh);padding:8px 14px;min-height:98px}.cap p{font-size:19px}.cap.quiet p{font-size:16px}
+ .bar{gap:6px;margin:8px auto}.bar button{padding:0 10px}.bar #play{width:80px}.bar .where{display:none}.clock{margin-left:auto;min-width:58px;font-size:26px}
+ .score{grid-template-columns:70px 1fr}.score .lab{font-size:13px}
+ .note{margin-top:32px}.note h2{font-size:30px}
+ #log button{grid-template-columns:42px 1fr;gap:0 8px}#log .x{grid-column:2}
+ dialog{padding:18px 16px}dialog h2{font-size:30px}.pick{grid-template-columns:repeat(4,1fr)}.pick svg{height:62px}
+ .secrets,.end{grid-template-columns:1fr}.end svg{width:130px;margin:auto}
+}
+@media (max-width:860px) and (max-height:740px){#house{max-width:620px;max-height:44vh}#close{display:none}.cap{border-radius:16px;max-width:620px}}
+@media (max-width:430px){.pick.why{grid-template-columns:1fr}}
+</style></head><body>
+<main>
+<div class="stage">
+ <div class="head"><h1>One Groom Short</h1><p>In forty minutes they cut the cake. By then the little sugar groom will have vanished off the top. You can listen in any room, one at a time, as often as you like.</p></div>
+ <div class="side"><button class="btn" id="accuse">I know who has him</button><button class="btn ghost" id="nudge">Give me a nudge</button><div class="sec" id="sec" role="img"></div><small id="seccount"></small></div>
+ <svg id="house" viewBox="0 0 960 716" role="group" aria-label="The hotel, cut away like a cake. Six rooms on three floors."></svg>
+</div>
+<svg id="close" viewBox="0 0 300 150" aria-hidden="true"><use href="#world"/></svg>
+<div class="cap quiet" id="cap"><b id="who"></b><p id="line"></p></div>
+<div class="bar"><button id="play">Play</button><button id="prev" aria-label="Previous line in this room">◀ Line</button><button id="next" aria-label="Next line in this room">Line ▶</button><button id="speed" aria-label="Speed">1×</button><span class="where" id="where"></span><span class="clock" id="clock">3:00</span></div>
+<div class="score" id="score"></div>
+<section class="note"><h2>What you've heard</h2><p id="notep"></p><div class="chips" id="chips"></div><ul id="log"></ul>
+<div class="foot"><button class="btn" id="nudge2">Give me a nudge</button><button class="btn ghost" id="reset">Forget everything and start again</button></div></section>
+</main>
+<dialog id="ask" class="dlg" aria-labelledby="askh"></dialog>
+<dialog id="fin" class="dlg" aria-labelledby="finh"></dialog>
+<script>
+"use strict";
+const END=40, $=id=>document.getElementById(id);
+/* ---------- the hotel ---------- */
+const ROOMS={A:{n:"Attic",x:330,y:104,c:"#8a6fb0",f:2},S:{n:"Bridal suite",x:180,y:306,c:"#d9739a",f:1},D:{n:"Room 4",x:480,y:306,c:"#4f93a8",f:1},K:{n:"Kitchen",x:30,y:508,c:"#d99a2b",f:0},L:{n:"Lobby",x:330,y:508,c:"#b5513c",f:0},B:{n:"Ballroom",x:630,y:508,c:"#4c8a5b",f:0}};
+const ORDER=["A","S","D","K","L","B"],RW=300,RH=178;
+const CAST={
+ nell:{n:"Nell",r:"the bride",c:"#e58aa8"},omar:{n:"Omar",r:"the groom, full size",c:"#3f6fae"},marcus:{n:"Marcus",r:"the best man",c:"#2e8b8b"},dot:{n:"Dot",r:"Omar's great-aunt, 84",c:"#9a7cc4"},
+ teddy:{n:"Teddy",r:"the page boy, 6",c:"#4f9a55"},gwen:{n:"Gwen",r:"the baker",c:"#d9822b"},fern:{n:"Fern",r:"the wedding planner",c:"#c9a21c"},biscuit:{n:"Biscuit",r:"a dog",c:"#a8683a"}};
+const IDS=Object.keys(CAST);
+/* where everyone is: [minute they set off, room, standing spot] */
+const LOC={
+ nell:[[0,"K",120],[3,"S",150],[23,"S",90],[25,"S",190],[27,"S",130],[36,"B",164]],
+ omar:[[0,"B",110],[1,"B",190],[3,"A",175],[17,"A",190],[27,"A",205],[32,"B",97]],
+ marcus:[[0,"L",110],[3,"B",150],[12,"K",235],[18,"B",120],[25,"D",120],[29,"L",120],[30,"L",225],[32,"B",63]],
+ dot:[[0,"D",190],[3,"A",130],[18,"D",105],[20,"A",146],[25,"D",190],[29,"S",200],[36,"B",197]],
+ teddy:[[0,"L",190],[3,"K",195],[7,"K",165],[9,"L",130],[13,"D",105],[17,"B",225],[24,"B",231]],
+ gwen:[[0,"B",260],[3,"K",95],[7,"B",235],[12,"K",95],[32,"B",131]],
+ fern:[[0,"S",215],[3,"L",195],[17,"S",220],[22,"K",215],[32,"B",29]],
+ biscuit:[[0,"B",60],[4,"B",85],[17,"B",185],[19,"L",250],[23,"L",225],[28,"B",268]]};
+/* what gets said: minute, room, who, line, {key, secret} */
+const RAW=[
+[0,"K","nell","Nobody here. Good. I haven't eaten since yesterday lunchtime."],
+[1,"K","nell","Just a bit off the back. It's my cake. You can't steal your own cake.",{s:"nell"}],
+[2,"K","nell","Oh, that's a big hole. Turn it round. Turn it to the wall."],
+[4,"K","gwen","There you go. One sugar bride, one sugar groom. Eleven hours, those two took me."],
+[5,"K","teddy","Is that THE groom?"],
+[6,"K","gwen","That's the groom, my love. No touching. I'm off to see if the table's level."],
+[8,"K","teddy","Your feet are FREEZING. It's all right. I've got you.",{k:1,s:"teddy"}],
+[13,"K","gwen","Who's turned my cake round? What's this hole? That's a BITE."],
+[14,"K","gwen","And where's... no. No, no, no. The groom's gone. THE GROOM'S GONE!"],
+[15,"K","marcus","Hot! Hot! That's coffee, that's my whole front. Who's gone? Omar?"],
+[16,"K","gwen","The SUGAR groom! Four inches high, top hat, he was stood right there!"],
+[17,"K","marcus","I'll find him. I'm the best man. Looking after the groom is my one job."],
+[19,"K","gwen","(on the phone) Mam? It's me. He's gone, and somebody's been at the bottom tier."],
+[20,"K","gwen","No, they can't cut the middle one. The middle one's polystyrene. I dropped the real one in the car park.",{s:"gwen"}],
+[21,"K","gwen","It's iced! It looks lovely! Nobody put a knife in it, that's all I ask."],
+[24,"K","fern","Gwen. Stay calm. The groom is missing."],
+[25,"K","gwen","I KNOW he's missing. I'm the one who shouted."],
+[26,"K","fern","When did you last see him?"],
+[27,"K","gwen","About five past three. He was standing on top of the cake."],
+[28,"K","fern","What was he doing on top of the CAKE?"],
+[29,"K","gwen","He's made of sugar, Fern."],
+[30,"K","fern","Oh, thank goodness. Oh no. I've told the bride."],
+
+[0,"L","marcus","(on the phone) Can you bring socks? Any socks. Omar's come without a single pair."],
+[1,"L","marcus","No, I'm serious. Bare ankles. The groom's got cold feet.",{k:1}],
+[2,"L","teddy","The groom's got cold feet?"],
+[4,"L","fern","(on the phone) Fondant House, Fern speaking. The Ferret Society? The ballroom? Today?"],
+[5,"L","fern","No, I can see it in the book. I can see it's my handwriting."],
+[6,"L","fern","Forty ferrets, at twenty to four. Lovely. And that's the same ballroom as the wedding. Lovely.",{s:"fern"}],
+[8,"L","fern","Breathe, Fern. Ferrets are small. It's a big room."],
+[10,"L","fern","What have you got there, Teddy?"],
+[11,"L","teddy","A man."],
+[12,"L","fern","That's nice. Walk, don't run."],
+[15,"L","fern","Was that Gwen? Did she say the groom's GONE?"],
+[16,"L","fern","He's bolted. I've got forty ferrets and no groom."],
+[21,"L","biscuit","(coughs up a corner of paper. It says: \"known Omar since we were six\".)",{s:"biscuit"}],
+[22,"L","biscuit","(looks at it for a while, then eats it again.)"],
+[26,"L","phone","(the answerphone) Hello, Ferret Society here. We're running early!"],
+[30,"L","marcus","Umbrella stand, no. Behind the clock, no. He's four inches tall, he can't have got a taxi."],
+[31,"L","marcus","What's this in my pocket? Socks. These aren't even my socks. Where IS he?",{k:1}],
+
+[0,"B","omar","One two three, one two... no. That's my other foot."],
+[1,"B","omar","She did nine years of ballet, Biscuit. I walk into doors."],
+[2,"B","omar","Right. Attic. Not a word to Nell."],
+[4,"B","marcus","Good evening. I'm Marcus. I've known Omar since we were six."],
+[5,"B","marcus","Page two... where's page two? Where's page ONE? I left it on this chair."],
+[6,"B","marcus","Biscuit, have you seen it? No. Good boy. What are you eating?"],
+[8,"B","marcus","I've lost my speech, Gwen. All of it. There isn't a copy.",{s:"marcus"}],
+[9,"B","gwen","Say he's lovely, say she's lovelier, sit down. Does this table look level?"],
+[10,"B","marcus","Is there any coffee?"],
+[11,"B","gwen","In my kitchen. Don't breathe on the cake."],
+[18,"B","teddy","I did a rescue, Biscuit. He was up a cake with no coat on."],
+[20,"B","marcus","If I was four inches tall and made of sugar, where would I go?"],
+[21,"B","marcus","Teddy, have you seen the groom?"],
+[22,"B","teddy","Yes! He's nice and warm now."],
+[23,"B","marcus","Not Omar, mate. The little one. Never mind."],
+[24,"B","marcus","Look at the state of me. Dot'll know what to do about coffee."],
+[27,"B","teddy","(to himself) One biscuit for me. One biscuit for me."],
+[33,"B","fern","There he is! That's the groom! Nobody let go of him!"],
+[34,"B","omar","I was only upstairs. Has anyone seen my jacket? Dot hung it up somewhere."],
+[35,"B","gwen","That's the big one. I'm still short of a little one."],
+[37,"B","nell","You're here. You're here, and you're in your shirt."],
+[38,"B","marcus","I've looked in every room for him. He's not been anywhere near me."],
+[39,"B","fern","Smiles, everybody. Cake in one minute. Can anyone else smell ferrets?"],
+
+[4,"A","dot","Shut the door. Left hand up. No, your other left."],
+[5,"A","omar","If Nell finds out I'm learning to waltz she'll cry, and then I'll cry.",{s:"omar"}],
+[6,"A","dot","One two three. You're dancing, my darling. Badly, but you are."],
+[8,"A","dot","Smaller steps. You're not putting out a fire."],
+[10,"A","omar","What did you dance to, at yours?"],
+[11,"A","dot","There wasn't any dancing at mine. Elbow up."],
+[14,"A","omar","Ow! That's a nail. I haven't got any socks on, Aunt Dot."],
+[15,"A","dot","No SOCKS? On your wedding day? What do you think I've been knitting?"],
+[16,"A","dot","They're airing on my radiator. Stay there. Dance with the broom."],
+[19,"A","omar","One two three. Sorry, broom. One two three. Sorry."],
+[21,"A","dot","There. Groom's socks. Every groom in this family gets a pair off me."],
+[22,"A","omar","They're lovely. They're heavy. This one's got a lump in it."],
+[23,"A","dot","That'll be the heel. Don't put them on up here, you'll slide."],
+[24,"A","omar","Jacket pocket, then. It's boiling. Would you hang my jacket up downstairs?",{k:1}],
+[26,"A","omar","One two three, one two three. Broom, you're a natural."],
+[29,"A","omar","I didn't count! I didn't count that time!"],
+[31,"A","omar","Right. Shoes. Shirt. What did she do with my jacket?"],
+
+[4,"S","nell","Crumbs in the veil. Crumbs down the front. Crumbs in the SHOES."],
+[6,"S","nell","Breathe in. Zip. Breathe in more. That'll be the cake."],
+[8,"S","nell","(on the phone) Mum, has Omar seemed odd to you? He keeps vanishing. He comes back sweaty."],
+[10,"S","nell","And he hums. He's never hummed."],
+[12,"S","nell","No, I'm not worried. I'm just saying it to you in a worried voice."],
+[1,"S","fern","(to herself) Buttonholes, tick. Page boy, tick. Ballroom, triple tick."],
+[19,"S","fern","Nell, sit down. It's the groom. He's gone."],
+[20,"S","nell","Gone where?"],
+[21,"S","fern","Just gone. The baker saw the spot where he'd been standing."],
+[24,"S","nell","He wouldn't. He cried at an advert for gravy. He wouldn't."],
+[26,"S","nell","If he's changed his mind he can come and tell me. With his face."],
+[31,"S","nell","Dot. Has Omar got cold feet?"],
+[32,"S","dot","Not any more he hasn't. I've seen to that."],
+[33,"S","nell","Did you ever think about not turning up to yours?"],
+[34,"S","dot","I turned up. This hotel, 1964. It was him that didn't.",{s:"dot"}],
+[35,"S","dot","So now I knit socks. You can't be too careful. Come on, he'll be downstairs."],
+
+[0,"D","dot","Cast off, snip, done. Left sock, right sock. On the radiator to air."],
+[1,"D","dot","Forty years I've knitted socks for grooms, and not one of them's run."],
+[2,"D","dot","Now then. Attic. Sensible shoes."],
+[14,"D","teddy","There's a radiator in here. And SOCKS."],
+[15,"D","teddy","In you go. Feet first, because that's where you're cold.",{k:1}],
+[16,"D","teddy","I'll roll you up so there's no draught. Night night, groom."],
+[19,"D","dot","Here we are, still warm. That's funny. I don't remember rolling them up."],
+[27,"D","marcus","Dot, I'm all over coffee and it's photos in ten minutes."],
+[28,"D","dot","Have that jacket off the door. Same hire shop, same size, and he's not using it.",{k:1}]
+];
+const LINES=RAW.map(([t,room,who,text,o])=>({t,room,who,text,k:!!(o&&o.k),s:o&&o.s||null})).sort((a,b)=>a.t-b.t||ORDER.indexOf(a.room)-ORDER.indexOf(b.room)).map((l,i)=>(l.i=i,l));
+const byRoom={};ORDER.forEach(r=>byRoom[r]=LINES.filter(l=>l.room===r));
+const lineAt=(room,t)=>byRoom[room].find(l=>t>=l.t&&t<l.t+1);
+const SECRET={
+ teddy:"Teddy heard the groom had cold feet, and did something about it.",
+ nell:"Nell ate a fair bit of her own cake, off the back, in secret.",
+ omar:"Omar has been learning to waltz in the attic so he can surprise Nell.",
+ dot:"Dot was left at the altar in this hotel in 1964. Hence the socks.",
+ marcus:"Marcus lost the only copy of his speech.",
+ biscuit:"Biscuit ate the only copy of the speech. Then ate some of it again.",
+ gwen:"Gwen's middle tier is polystyrene. The real one is in the car park.",
+ fern:"Fern booked forty ferrets into the ballroom for twenty to four."};
+const WHYS={eat:"To eat him",show:"As a prop for the best man's speech",slip:"He got knocked off by someone pinching cake",stall:"To hold things up until the ferrets were sorted",warm:"He had cold feet, and needed warming up",off:"To send a message: call the wedding off"};
+const DENY={nell:"\"I WANTED a groom,\" says Nell. \"I've been asking after one all afternoon.\"",omar:"\"I've not been near the cake,\" says Omar. \"I've been upstairs. Don't ask me why.\"",marcus:"\"Me?\" says Marcus. \"I'm the one who's been looking for him!\"",dot:"\"I'm eighty-four,\" says Dot. \"If I wanted a small man I'd knit one.\"",gwen:"\"I MADE him,\" says Gwen, and nobody says anything for a bit.",fern:"Fern checks her clipboard. \"Stealing a groom isn't on here,\" she says.",biscuit:"Biscuit looks extremely guilty, but about something else."};
+const EMPTY={nell:"Nell shakes out her veil. Crumbs. No groom.",omar:"Omar hasn't got a pocket to look in. He's in his shirt.",dot:"Dot tips out her handbag. Eleven mints and some wool. No groom.",teddy:"Teddy holds up two empty, sticky hands.",gwen:"Gwen turns out her apron. A palette knife. No groom.",fern:"Fern looks under her clipboard, to be thorough. No groom.",biscuit:"Biscuit opens his mouth. Paper. No groom."};
+
+/* ---------- drawing ---------- */
+const SK={nell:"#e9b48f",omar:"#a86d45",marcus:"#7a4a2f",dot:"#c08a63",teddy:"#f1c3a2",gwen:"#f3c9ad",fern:"#efc09c"};
+const face=(y,o="")=>`<circle cx="4" cy="${y}" r="1.7" fill="#24170f"/><circle cx="-5" cy="${y}" r="1.7" fill="#24170f"/><path class="smile" d="M-4 ${y+6}q3.500 3.500 7 0" fill="none" stroke="#24170f" stroke-width="1.6" stroke-linecap="round"/><ellipse class="mouth" cx="0" cy="${y+7}" rx="3" ry="3.400" fill="#5a1a22" style="display:none"/>${o}`;
+const suit=(sk,col,extra="")=>`<path d="M-9 0V-32M9 0V-32" stroke="#2c3a52" stroke-width="11"/><path d="M-15 2h11v-5h-8zM15 2H4v-5h8z" fill="#1b1b22"/>
+ <path class="shirt" d="M-17-28q-3-36 7-38h20q10 2 7 38z" fill="#fffdf6"/><g class="jacket"><path d="M-18-26q-4-38 8-41l10 14 10-14q12 3 8 41z" fill="${col}"/><path d="M0-53V-26" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/></g>
+ <path d="M-4-66h8l-2 6 3 14-5 6-5-6 3-14z" fill="#8e1b45"/>${extra}`;
+const arms=(col,sk,y=-58)=>`<path class="arm" d="M-15 ${y}q-9 14-5 27M15 ${y}q9 14 5 27" stroke="${col}" stroke-width="7.500" fill="none" stroke-linecap="round"/><circle cx="-20" cy="${y+29}" r="4" fill="${sk}"/><circle cx="20" cy="${y+29}" r="4" fill="${sk}"/>`;
+const head=(sk,y=-80,r=14)=>`<circle cx="0" cy="${y}" r="${r}" fill="${sk}"/>`;
+const topper=(sock)=>`<g><path d="M-4 0v-14h8V0z" fill="#23242e"/><path d="M-5-10h10v-9q-5-4-10 0z" fill="#23242e"/><path d="M-1.500-19h3v7h-3z" fill="#fff"/><circle cy="-23" r="4.500" fill="#f7dccb"/><path d="M-7-26h14v-1.800h-3v-7h-8v7h-3z" fill="#23242e"/>${sock?`<path d="M-6-13h12V-3q0 5 6 5v3H-3q-3-1-3-6z" fill="#c9365f"/><path d="M-6-13h12v3H-6z" fill="#fff"/>`:""}</g>`;
+const socks=`<g class="socks"><path d="M-7-9h9V0q1 3 6 3v5H-4q-3-1-3-5z" fill="#c9365f"/><path d="M-7-9h9v3h-9z" fill="#fff"/><path d="M-2-11h9v9q1 3 6 3v5H1q-3-1-3-5z" fill="#de5379"/><path d="M-2-11h9v3h-9z" fill="#fff"/></g>`;
+function person(id){
+ const s=SK[id];
+ if(id==="biscuit")return `<path d="M-20 0v-14M-11 0v-14M9 0v-14M17 0v-14" stroke="#fff6ea" stroke-width="5.500"/><rect x="-24" y="-29" width="46" height="19" rx="9" fill="#fff6ea"/><path d="M-14-29h18q2 12-9 13t-9-13z" fill="#a8683a"/><path d="M-23-24q-9-5-8-14" stroke="#fff6ea" stroke-width="5" fill="none" stroke-linecap="round"/><g><rect x="10" y="-43" width="22" height="19" rx="8" fill="#fff6ea"/><path d="M11-43q-6 12 0 17 6-3 6-17z" fill="#a8683a"/><rect x="25" y="-35" width="12" height="9" rx="4" fill="#fff6ea"/><circle cx="36" cy="-33" r="2.600" fill="#24170f"/><circle cx="25" cy="-36" r="1.800" fill="#24170f"/></g><path d="M12-24h12" stroke="#8e1b45" stroke-width="4"/>`;
+ if(id==="teddy")return `<path d="M-6 0v-15M6 0v-15" stroke="${s}" stroke-width="6.500"/><path d="M-12 2h9v-5h-6zM12 2H3v-5h6z" fill="#5a3421"/><path d="M-12-13q-2-24 4-28h16q6 4 4 28z" fill="#fffdf6"/><path d="M-13-10h26v-11h-26z" fill="#3b5c3d"/><path d="M-12-20q-1-18 5-21l7 9 7-9q6 3 5 21z" fill="#4f9a55"/>${arms("#fffdf6",s,-37).replace(/-20|\b20\b/g,m=>m[0]==="-"?"-17":"17")}${head(s,-53,13)}<path d="M-14-53q-2-16 14-16 15 0 14 15-4-8-10-8-10 2-18 9z" fill="#c4682c"/>${face(-52)}`;
+ if(id==="nell")return `<path d="M-16-84q-14 40-12 82h12z" fill="#fff" opacity=".75"/><path d="M-27 0q8-28 14-42-2-20 3-25h20q5 5 3 25 6 14 14 42z" fill="#fffdf8"/><path d="M-27 0q8-28 14-42h26q6 14 14 42-7-5-13.500 0-6.500-5-13.500 0-7-5-13.500 0-6.500-5-13.500 0z" fill="#f6eee6"/><path d="M-13-43h26v4h-26z" fill="#e58aa8"/>${arms(s,s)}<circle cy="-84" r="17" fill="#3a2118"/>${head(s,-80,13)}<path d="M-13-82q3-13 13-13t13 13q-7-6-13-6t-13 6z" fill="#3a2118"/><path d="M-13-94q13-7 26 0" stroke="#fff" stroke-width="5" stroke-dasharray="1 5.500" stroke-linecap="round" fill="none"/>${face(-79)}`;
+ if(id==="omar")return suit(s,"#4a6c9c")+`<g class="sleeve">${arms("#4a6c9c",s)}</g><g class="bare">${arms("#fffdf6",s)}</g><g class="jacket"><circle cx="-11" cy="-54" r="4" fill="#fff"/><circle cx="-11" cy="-54" r="1.700" fill="#e2b33c"/></g>${head(s)}<path d="M-15-80q-2-17 15-17t15 17q-3-8-9-9-9 3-21 9z" fill="#1d1512"/><path d="M-9-71q9 9 18 0 1 6-9 6.500-10-.5-9-6.500z" fill="#1d1512"/>${face(-81).replace(/#24170f" stroke-width/,"#f6e3d5\" stroke-width")}`;
+ if(id==="marcus")return suit(s,"#4a6c9c")+arms("#4a6c9c",s)+`<path class="stain" d="M-12-54q8-6 15 0 9 1 6 9 4 10-5 9-6 7-12 0-9-4-4-18z" fill="#5b3317"/><g class="flower"><circle cx="-11" cy="-54" r="4" fill="#fff"/><circle cx="-11" cy="-54" r="1.700" fill="#e2b33c"/></g>${head(s)}<path d="M-14-83q1-13 14-13t14 13q-14-6-28 0z" fill="#17100d"/>${face(-80,`<g fill="none" stroke="#f2dfae" stroke-width="1.700"><circle cx="4.500" cy="-80" r="4.800"/><circle cx="-5.500" cy="-80" r="4.800"/></g>`)}`;
+ if(id==="dot")return `<path d="M-7 0v-14M7 0v-14" stroke="${s}" stroke-width="6"/><path d="M-13 2h10v-5h-7zM13 2H3v-5h7z" fill="#5c4580"/><path d="M-19-9q0-46 9-51h20q9 5 9 51z" fill="#9a7cc4"/><path d="M0-58V-9" stroke="#7a5ca6" stroke-width="2"/><path d="M-6-60h12" stroke="#fff" stroke-width="4.500" stroke-dasharray=".1 5" stroke-linecap="round"/>${arms("#9a7cc4",s,-52)}<circle cy="-81" r="15" fill="#f4f1f3"/><circle cy="-95" r="7" fill="#f4f1f3"/>${head(s,-74,12.500)}<path d="M-13-77q4-11 13-11t13 11q-13-7-26 0z" fill="#f4f1f3"/>${face(-74,`<g fill="none" stroke="#8e1b45" stroke-width="1.600"><circle cx="4" cy="-74" r="4.600"/><circle cx="-5" cy="-74" r="4.600"/></g>`)}`;
+ if(id==="gwen")return `<path d="M-7 0v-14M7 0v-14" stroke="#4a3b33" stroke-width="7"/><path d="M-14 2h11v-5h-8zM14 2H3v-5h8z" fill="#fff"/><path d="M-21-9q0-50 10-56h22q10 6 10 56z" fill="#d9822b"/><path d="M-14-11v-42q14 7 28 0v42z" fill="#fffdf6"/><path d="M-9-52l-2-13M9-52l2-13" stroke="#fffdf6" stroke-width="4"/><path d="M-6-32H6v9H-6z" fill="none" stroke="#d9cfc0" stroke-width="2"/>${arms("#d9822b",s)}${head(s)}<path d="M-15-80q-2-17 15-17t15 17q-4-7-15-7t-15 7z" fill="#a33f1c"/><path d="M-15-84q15-12 30 0l1-7q-15-13-32 0z" fill="#2e8b8b"/>${face(-79)}`;
+ if(id==="fern")return `<path d="M-8 0V-32M8 0V-32" stroke="#dcb630" stroke-width="12"/><path d="M-15 2h11v-5h-8zM15 2H4v-5h8z" fill="#24170f"/><path d="M-17-24q-3-40 7-42h20q10 2 7 42z" fill="#efc93f"/><path d="M-6-66l6 14 6-14z" fill="#fff"/>${arms("#efc93f",s)}<g transform="translate(13 -44) rotate(8)"><rect x="-8" y="-11" width="18" height="24" rx="2" fill="#7b4b28"/><path d="M-6-8H8v18H-6z" fill="#fff"/><path d="M-3-4h8M-3 0h8M-3 4h5" stroke="#8a8f94" stroke-width="1.500"/></g><path d="M-16-62q-3-34 16-34t16 34q-5 3-8-2h-16q-3 5-8 2z" fill="#24170f"/>${head(s,-80,13)}<path d="M-13-80q0-14 13-14t13 14q-13-1-18-8-2 6-8 8z" fill="#24170f"/>${face(-79)}`;
+}
+const cakeSvg=`<g class="cake"><path d="M-46 0h92" stroke="#c9b27a" stroke-width="5" stroke-linecap="round"/><rect x="-38" y="-24" width="76" height="22" rx="3" fill="#fffefa"/><rect x="-27" y="-43" width="54" height="20" rx="3" fill="#fffefa"/><rect x="-16" y="-59" width="32" height="17" rx="3" fill="#fffefa"/><path d="M-37-23h75M-26-42h53M-15-58h31" stroke="#e58aa8" stroke-width="5" stroke-dasharray=".1 7.400" stroke-linecap="round"/><path class="bite" d="M12-24q3 11 12 9 2 7 14 5v-14z" fill="#e8b766"/><path class="bite" d="M16-22q5 8 11 5M28-13h8" stroke="#a8683a" stroke-width="1.500" fill="none"/>
+ <g class="tb" transform="translate(-7 -60)"><path d="M-7 0q2-10 4-14v-5h6v5q3 4 4 14z" fill="#fff" stroke="#d5cdc0"/><circle cy="-22" r="4.500" fill="#f7dccb"/><path d="M-5-23q5-8 10 0" fill="#7a4a24"/></g><g class="tg" transform="translate(8 -60)">${topper()}</g></g>`;
+const F=RH;/* floor */
+const DECOR={
+A:`<rect width="300" height="178" fill="#e3d8ee"/><path d="M0 0h300v14H0z" fill="#b99fcf"/><path d="M0 0L64 0 0 74zM300 0h-64l64 74z" fill="#cdbbdf"/><path d="M64 0L0 74M236 0l64 74" stroke="#8d6a47" stroke-width="8"/><rect x="128" y="24" width="52" height="40" rx="4" fill="#bfe3f2" stroke="#fff" stroke-width="5"/><path d="M154 24v40" stroke="#fff" stroke-width="4"/><path d="M0 162h300v16H0z" fill="#a67c52"/><path d="M0 168h300" stroke="#8d6a47" stroke-width="2"/><rect x="14" y="128" width="58" height="36" rx="4" fill="#7b4b28"/><path d="M14 141h58M43 128v36" stroke="#c9a24b" stroke-width="3"/><path d="M262 164v-28" stroke="#5a3421" stroke-width="4"/><path d="M247 136q-3-20 5-27-5-10-1-17h22q4 7-1 17 8 7 5 27z" fill="#f1e2c8"/><g class="broom"><path d="M232 160V84" stroke="#c9a24b" stroke-width="4"/><path d="M224 164l3-20h10l3 20z" fill="#d99a2b"/></g>`,
+S:`<rect width="300" height="178" fill="#fbdfe6"/><g fill="#f4c6d3">${[...Array(28)].map((_,i)=>`<circle cx="${18+(i%7)*44+(Math.floor(i/7)%2)*22}" cy="${20+Math.floor(i/7)*34}" r="5"/>`).join("")}</g><path d="M0 162h300v16H0z" fill="#d9a5b0"/><path d="M18 24h52v80H18z" fill="#bfe3f2" stroke="#fff" stroke-width="5"/><path d="M12 18h18q3 50-14 94h-8zM76 18H58q-3 50 14 94h8z" fill="#d9739a"/><ellipse cx="262" cy="92" rx="22" ry="52" fill="#e9f3f4" stroke="#c9a24b" stroke-width="5"/><path d="M250 144l-8 20M274 144l8 20" stroke="#c9a24b" stroke-width="4"/><path d="M90 164v-26q34-14 70 0v26z" fill="#c95f86"/><path d="M84 150h82v14H84z" fill="#b34a72"/>`,
+D:`<rect width="300" height="178" fill="#d5eaee"/><path d="M0 0h300M0 0" stroke="#fff"/><path d="${[...Array(10)].map((_,i)=>`M${15+i*30} 0v162`).join("")}" stroke="#bfdce2" stroke-width="7"/><path d="M0 162h300v16H0z" fill="#6f93a0"/><rect x="224" y="44" width="58" height="119" fill="#fffdf6" stroke="#8fb3bd" stroke-width="3"/><path d="M233 54h40v42h-40zM233 106h40v46h-40z" fill="none" stroke="#c9dade" stroke-width="3"/><circle cx="231" cy="106" r="3.500" fill="#c9a24b"/><g class="doorjacket" transform="translate(253 118)"><path d="M0-62v6" stroke="#c9a24b" stroke-width="4"/><path d="M-18-12q-4-38 8-43l10 8 10-8q12 5 8 43z" fill="#4a6c9c"/><path d="M0-47v35" stroke="#fff" stroke-opacity=".5"/><circle cx="-10" cy="-38" r="4" fill="#fff"/><circle cx="-10" cy="-38" r="1.700" fill="#e2b33c"/></g><g fill="#fff" stroke="#9bbcc5" stroke-width="1.500">${[0,1,2,3,4].map(i=>`<rect x="${76+i*12}" y="112" width="10" height="44" rx="5"/>`).join("")}</g><g class="radsocks" transform="translate(106 108)">${socks}</g><path d="M2 164v-46h7v18h52v28z" fill="#4f93a8"/><rect x="9" y="122" width="24" height="15" rx="6" fill="#fff"/><path d="M96 66h30" stroke="#fff" stroke-width="0"/><rect x="92" y="34" width="48" height="36" fill="#fffdf6" stroke="#c9a24b" stroke-width="4"/><path d="M98 64l12-16 9 9 6-6 9 13z" fill="#8fb98d"/>`,
+K:`<rect width="300" height="178" fill="#fdeec4"/><path d="M0 104h300v58H0z" fill="#f6dc96"/><path d="M0 162h300v16H0z" fill="#b98a4a"/><path d="M26 34h112" stroke="#8d6a47" stroke-width="5"/><g fill="#c2603c"><path d="M36 34v8h22v14q-11 9-22 0V42z"/><path d="M72 34v10h26v10q-13 8-26 0V44z"/></g><path d="M108 32v-14h10v14zM122 32v-10h10v10z" fill="#2e8b8b"/><rect x="236" y="106" width="56" height="57" rx="4" fill="#e9e6dd" stroke="#9c9789" stroke-width="2"/><rect x="243" y="122" width="42" height="30" rx="3" fill="#4a3b33"/><path d="M243 113h42" stroke="#9c9789" stroke-width="3" stroke-dasharray="5 7"/><path d="M248 105v-14h22v14z" fill="#8a9aa0"/><path d="M270 98h12" stroke="#8a9aa0" stroke-width="4"/><path d="M36 163v-28h100v28" fill="none" stroke="#8d6a47" stroke-width="6"/><path d="M28 132h116v7H28z" fill="#a67c52"/>`,
+L:`<rect width="300" height="178" fill="#f6d5c6"/><path d="M0 110h300v52H0z" fill="#e2a68f"/><path d="M0 107h300v5H0z" fill="#fff6ea"/><path d="M0 162h300v16H0z" fill="#8c3f2f"/><path d="${[...Array(12)].map((_,i)=>`M${i*26} 162h13v16h-13z`).join("")}" fill="#f6e6d8"/><rect x="26" y="40" width="66" height="48" rx="3" fill="#8d5a35"/><g fill="#e2b95c">${[...Array(8)].map((_,i)=>`<path d="M${35+(i%4)*15} ${52+Math.floor(i/4)*20}h5v9h-5z"/>`).join("")}</g><path d="M14 164v-46h84v46z" fill="#7b4b28"/><path d="M8 112h96v8H8z" fill="#a67c52"/><path d="M34 112v-6h22v6zM30 102q15-10 30 0v4H30z" fill="#24303a"/><circle cx="160" cy="58" r="21" fill="#fffdf6" stroke="#8d5a35" stroke-width="5"/><path class="hands" d="M160 58h11M160 58v-15" stroke="#24170f" stroke-width="3" stroke-linecap="round"/><path d="M262 164l-4-36h28l-4 36z" fill="#4c7f6a"/><path d="M266 128l-3-36M273 128V84M279 128l4-34" stroke="#24303a" stroke-width="4"/>`,
+B:`<rect width="300" height="178" fill="#dcead9"/><g fill="#c6e6f0" stroke="#fff" stroke-width="5"><path d="M24 118V54q18-28 36 0v64zM132 118V54q18-28 36 0v64zM240 118V54q18-28 36 0v64z"/></g><path d="M0 12q50 34 100 0 50 34 100 0 50 34 100 0" fill="none" stroke="#6fa578" stroke-width="8" stroke-dasharray="3 5"/><path d="M0 12q50 34 100 0 50 34 100 0 50 34 100 0" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray=".1 22" stroke-linecap="round"/><path d="M0 162h300v16H0z" fill="#b57f4a"/><path d="M0 170h300" stroke="#d6a56d" stroke-width="3" stroke-dasharray="26 6"/><g class="toptable"><path d="M196 164v-28h98v28z" fill="#fff"/><path d="M196 138q8 12 16.300 0 8 12 16.300 0 8 12 16.300 0 8 12 16.300 0 8 12 16.300 0 8 12 16.300 0" fill="#dfe9da"/></g>`};
+function build(){
+ const scallop=(x,w,y)=>{const n=Math.round(w/20),s=w/n;let d=`M${x} ${y}`;for(let i=0;i<n;i++)d+=`q${s/2} 19 ${s} 0`;return d+`V${y-10}H${x}z`};
+ const pearls=(x,w,y)=>`<path d="M${x+6} ${y}h${w-12}" stroke="var(--ice)" stroke-width="10" stroke-dasharray=".1 ${(w-12)/Math.round((w-12)/11)}" stroke-linecap="round" style="stroke:var(--ice)"/><path d="M${x+6} ${y+3}h${w-12}" stroke-width="3" stroke-dasharray=".1 ${(w-12)/Math.round((w-12)/11)}" stroke-linecap="round" style="stroke:var(--iceshade)"/>`;
+ const tier=(x,w,y,h)=>`<rect x="${x-14}" y="${y-24}" width="${w+28}" height="${h+24}" rx="12" style="fill:var(--ice)"/>`;
+ const rooms=ORDER.map(k=>{const r=ROOMS[k];return `<clipPath id="cp${k}"><rect width="${RW-8}" x="4" height="${RH}" rx="7"/></clipPath>
+  <g class="room" id="r${k}" data-r="${k}" tabindex="0" role="button" aria-label="Listen in the ${r.n}" transform="translate(${r.x} ${r.y})"><g clip-path="url(#cp${k})"><g>${DECOR[k]}</g><g class="cakespot"></g><g class="people"></g><g class="front"></g><rect class="dim" width="300" height="178" fill="#22342b" opacity=".5"/></g><rect class="ring" x="4" width="292" height="178" rx="7" fill="none" style="stroke:var(--wine)" stroke-width="6" opacity="0"/><g class="bub" style="display:none" transform="translate(150 60)"></g></g>`}).join("");
+ $("house").innerHTML=`<g id="world"><rect x="0" y="694" width="960" height="18" rx="9" style="fill:var(--gold)"/>${tier(330,300,104,RH)}${tier(180,600,306,RH)}${tier(30,900,508,RH+8)}
+ ${rooms}
+ ${[[330,300,94],[180,600,296],[30,900,498]].map(([x,w,y])=>`<path d="${scallop(x-14,w+28,y+6)}" style="fill:var(--ice)"/><path d="${scallop(x-14,w+28,y+6).replace(/V.*/,"")}" fill="none" stroke-width="2" style="stroke:var(--iceshade)"/>${pearls(x-14,w+28,y-14)}`).join("")}${pearls(16,928,692)}
+ <g transform="translate(450 76) scale(1.900)"><path d="M-10 0q2-12 5-16v-6h10v6q4 4 5 16z" fill="#fff" stroke="#cfd6cc"/><circle cy="-27" r="5.500" fill="#f7dccb"/><path d="M-6-28q6-10 12 0" fill="#7a4a24"/><path d="M-7-29q-7 14-6 27" stroke="#fff" stroke-width="3" fill="none"/><path d="M-2-25q2-1.500 4 0" stroke="#24170f" fill="none"/></g>
+ <g id="gap" transform="translate(500 76) scale(1.700)"><path d="M-6 0v-19q0-3 2-4-3-4 0-7h-4v-2h3v-7H5v7h3v2H4q3 3 0 7 2 1 2 4V0z" fill="none" style="stroke:var(--ink)" stroke-width="1.300" stroke-dasharray="3 2.400"/></g></g>`;
+}
+build();
+const roomEl={},P={};
+ORDER.forEach(k=>{const g=$("r"+k);roomEl[k]={g,people:g.querySelector(".people"),dim:g.querySelector(".dim"),ring:g.querySelector(".ring"),bub:g.querySelector(".bub"),cake:g.querySelector(".cakespot"),front:g.querySelector(".front")}});
+const NS="http://www.w3.org/2000/svg",mk=(h,cls)=>{const g=document.createElementNS(NS,"g");if(cls)g.setAttribute("class",cls);g.innerHTML=h;return g};
+IDS.forEach(id=>{const g=mk(`<ellipse cx="0" cy="1" rx="20" ry="4" fill="#000" opacity=".16"/><g class="bod">${person(id)}</g><g class="prop"></g>`,"p-"+id);P[id]={g,bod:g.querySelector(".bod"),prop:g.querySelector(".prop"),room:null,q:s=>[...g.querySelectorAll(s)]}});
+const kc=mk(cakeSvg);kc.setAttribute("transform","translate(62 131)");roomEl.K.cake.append(kc);
+const bc=mk(cakeSvg);bc.setAttribute("transform","translate(248 135)");bc.querySelector(".tg").innerHTML=topper(true);roomEl.B.cake.append(bc);
+const show=(els,on)=>[].concat(els).forEach(e=>{if(e)e.style.display=on?"":"none"});
+const kq=s=>[...kc.querySelectorAll(s)],bq=s=>[...bc.querySelectorAll(s)];
+P.teddy.prop.innerHTML=`<g class="hg" transform="translate(17 -8)">${topper()}</g>`;
+P.dot.prop.innerHTML=`<g class="ds" transform="translate(20 -26)">${socks}</g><g class="dj" transform="translate(24 -2)"><path d="M-13-2q-3-28 6-31l7 6 7-6q9 3 6 31z" fill="#4a6c9c"/><circle cx="-7" cy="-22" r="3" fill="#fff"/></g>`;
+P.omar.prop.innerHTML=`<g class="os" transform="translate(20 -30)">${socks}</g>`;
+P.gwen.prop.innerHTML=``;
+
+function where(id,t){
+ const L=LOC[id];let i=L.length-1;while(i>0&&t<L[i][0])i--;
+ const [t0,room,x]=L[i];if(!i)return{room,x,moving:false,dir:0};
+ const [,r0,x0]=L[i-1],p=t-t0;
+ if(p>=1||(r0===room&&p>=.6))return{room,x,moving:false,dir:0};
+ if(r0===room)return{room,x:x0+(x-x0)*p/.6,moving:true,dir:Math.sign(x-x0)};
+ const a=ROOMS[r0],b=ROOMS[room],right=b.x>=a.x,out=right?335:-35,inn=right?-35:335;
+ if(p<.5)return{room:r0,x:x0+(out-x0)*p*2,moving:true,dir:right?1:-1};
+ return{room,x:inn+(x-inn)*(p-.5)*2,moving:true,dir:right?1:-1};
+}
+/* ---------- state ---------- */
+const KEY="one-groom-short";let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const heard=new Set((saved.heard||[]).filter(i=>LINES[i]));
+let t=0,room=null,playing=false,speed=1,solved=!!saved.solved,filter="all",dwell=0,dwellLine=-1,tries=saved.tries||0,msg="";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({heard:[...heard],solved,tries}))}catch(e){}};
+const clock=m=>`3:${String(Math.min(40,Math.floor(m+1e-6))).padStart(2,"0")}`;
+const found=()=>IDS.filter(id=>LINES.some(l=>l.s===id&&heard.has(l.i)));
+const calm=matchMedia("(prefers-reduced-motion:reduce)");
+
+/* ---------- score ---------- */
+$("score").innerHTML=ORDER.map(k=>`<button class="lab" data-r="${k}" style="grid-column:1">${ROOMS[k].n}</button>`).join("")+`<div id="track" role="slider" tabindex="0" aria-label="Time" aria-valuemin="0" aria-valuemax="40">${ORDER.map(k=>`<div class="row" style="--c:${ROOMS[k].c}">${byRoom[k].map(l=>`<i data-i="${l.i}" style="left:${l.t/END*100}%;width:calc(${100/END}% - 1.5px)"></i>`).join("")}</div>`).join("")}<div id="head"></div></div>`;
+const cells={};document.querySelectorAll("#track i").forEach(e=>cells[e.dataset.i]=e);
+$("sec").innerHTML=IDS.map(id=>`<i data-s="${id}" style="--c:${CAST[id].c}"></i>`).join("");
+
+/* ---------- draw ---------- */
+let drawn={};
+const set=(k,v,f)=>{if(drawn[k]!==v){drawn[k]=v;f(v)}};
+function draw(now=0){
+ const cur=room&&lineAt(room,t);
+ for(const id of IDS){
+  const w=where(id,t),p=P[id],sp=LINES.find(l=>l.who===id&&t>=l.t&&t<l.t+1);
+  if(p.room!==w.room){p.room=w.room;roomEl[w.room].people.append(p.g)}
+  const bob=calm.matches?0:w.moving?Math.abs(Math.sin(t*30))*5:id==="omar"&&w.room==="A"&&t<32||id==="dot"&&w.room==="A"&&t<18?Math.abs(Math.sin(t*9))*4:sp?Math.abs(Math.sin(t*22))*2.200:0;
+  const sway=!calm.matches&&w.room==="A"&&!w.moving&&(id==="omar"||id==="dot")?Math.sin(t*4.500)*14:0;
+  if(w.dir)p.dir=w.dir;else if(sp)p.dir=face2(id,w);
+  p.g.setAttribute("transform",`translate(${(w.x+sway).toFixed(1)} ${168-bob.toFixed(1)}) scale(${(p.dir||1)>0?1:-1} 1)`);
+  set("m"+id,!!sp,v=>{show(p.q(".mouth"),v);show(p.q(".smile"),!v)});
+ }
+ /* the travelling groom, seen only in the room you're in */
+ const here=id=>P[id].room===room;
+ set("cakeK",t<32,v=>show(kc,v));set("cakeB",t>=33,v=>show(bc,v));
+ set("tops",t>=4,v=>show(kq(".tb"),v));set("tg",t>=4&&t<8.2,v=>show(kq(".tg"),v));
+ set("bg",solved&&t>=END,v=>show(bq(".tg"),v));
+ set("bite",t>=1.500&&t<2.500||t>=13&&t<32,v=>show(kq(".bite"),v));set("biteB",false,v=>show(bq(".bite"),v));
+ set("hg",t>=8.2&&t<15.400&&here("teddy"),v=>show(P.teddy.q(".hg"),v));
+ set("rs",t<19.500,v=>show(roomEl.D.g.querySelector(".radsocks"),v));
+ set("ds",t>=19.500&&t<21.800&&here("dot"),v=>show(P.dot.q(".ds"),v));
+ set("os",t>=21.800&&t<24.300&&here("omar"),v=>show(P.omar.q(".os"),v));
+ set("oj",t<24.600,v=>{show(P.omar.q(".jacket"),v);show(P.omar.q(".sleeve"),v);show(P.omar.q(".bare"),!v)});
+ set("dj",t>=24.600&&t<26&&here("dot"),v=>show(P.dot.q(".dj"),v));
+ set("door",t>=26&&t<28.500,v=>show(roomEl.D.g.querySelector(".doorjacket"),v));
+ set("stain",t>=15&&t<28.500,v=>show(P.marcus.q(".stain"),v));set("fl",t>=28.500,v=>show(P.marcus.q(".flower"),v));
+ set("broom",Math.floor(t),()=>{});
+ roomEl.L.g.querySelector(".hands").setAttribute("d",`M160 58L${(160+10*Math.sin((90+t/2)*Math.PI/180)).toFixed(1)} ${(58-10*Math.cos((90+t/2)*Math.PI/180)).toFixed(1)}M160 58L${(160+15*Math.sin(t*6*Math.PI/180)).toFixed(1)} ${(58-15*Math.cos(t*6*Math.PI/180)).toFixed(1)}`);
+ for(const k of ORDER){
+  const e=roomEl[k],on=k===room,l=lineAt(k,t);
+  set("dim"+k,!room?.12:on?0:.5,v=>e.dim.style.opacity=v);set("ring"+k,on,v=>{e.ring.setAttribute("opacity",v?1:0);e.g.setAttribute("aria-pressed",v)});
+  set("bub"+k,l?l.i+(on?"y":"n"):"",v=>{show(e.bub,!!v);if(v)e.bub.innerHTML=`<path d="M-27-19h54q9 0 9 9v13q0 9-9 9H4l-7 11-2-11h-22q-9 0-9-9V-10q0-9 9-9z" style="fill:${on?"var(--wine)":"#fffefa"}"/><path d="M-15-3h30.300" stroke-width="8" stroke-linecap="round" stroke-dasharray=".1 15" style="stroke:${on?"var(--onwine)":"#5b6f63"}"/>`});
+  if(l){const x=l.who==="phone"?46:Math.max(42,Math.min(258,where(l.who,t).x)),y=l.who==="phone"?84:l.who==="biscuit"?100:l.who==="teddy"?74:50;e.bub.setAttribute("transform",`translate(${x} ${y})`)}
+ }
+ /* words */
+ const key=playing+"|"+room+"|"+(cur?cur.i:"-"+Math.floor(t))+"|"+msg;
+ set("cap",key,()=>{
+  $("cap").classList.toggle("quiet",!cur);
+  if(cur&&!msg){const c=CAST[cur.who];$("who").textContent=c?`${c.n}, ${c.r}`:"The desk phone";$("line").textContent=cur.text}
+  else if(msg){$("who").textContent="A nudge";$("line").textContent=msg;$("cap").classList.add("quiet")}
+  else if(!room){$("who").textContent="Fondant House Hotel, three o'clock";$("line").textContent="Tap a room to listen in. White bubbles mean someone's talking where you aren't."}
+  else if(t>=END){$("who").textContent="Twenty to four. Time to cut the cake.";$("line").textContent=solved?"You found him. Wind back and hear whatever you missed.":"Know who has him? Say so. If not, wind back and stand somewhere else."}
+  else{const o=ORDER.filter(k=>lineAt(k,t)).map(k=>"the "+ROOMS[k].n.replace("Room 4","").toLowerCase()).map(s=>s==="the "?"Room 4":s);
+   $("who").textContent=ROOMS[room].n;$("line").textContent="Nobody's talking in here. "+(o.length?`Muffled voices from ${o.length>1?o.slice(0,-1).join(", ")+" and "+o.at(-1):o[0]}.`:"The whole hotel's gone quiet.")}
+ });
+ set("clock",clock(t),v=>{$("clock").textContent=v;$("track").setAttribute("aria-valuenow",Math.floor(t));$("track").setAttribute("aria-valuetext",v)});
+ set("where",room,v=>{$("where").textContent=v?"Listening in: "+ROOMS[v].n:"";document.querySelectorAll(".lab").forEach(b=>b.classList.toggle("on",b.dataset.r===v));const r=ROOMS[v||"K"];$("close").setAttribute("viewBox",`${r.x+4} ${r.y+29} 292 149`)});
+ $("head").style.left=t/END*100+"%";
+ set("play",playing,v=>$("play").textContent=v?"Pause":t>=END?"Rewind":"Play");
+ if(!playing)$("play").textContent=t>=END?"Rewind":"Play";
+}
+function face2(id,w){const o=IDS.filter(x=>x!==id&&P[x].room===w.room).map(x=>where(x,t).x-w.x).sort((a,b)=>Math.abs(a)-Math.abs(b))[0];return o===undefined?(P[id].dir||1):o>=0?1:-1}
+function drawHeard(){
+ LINES.forEach(l=>cells[l.i].classList.toggle("h",heard.has(l.i)));
+ const f=found();document.querySelectorAll("#sec i").forEach(e=>e.classList.toggle("on",f.includes(e.dataset.s)));
+ $("sec").setAttribute("aria-label",`${f.length} of 8 secrets found`);$("seccount").textContent=`${f.length} of 8 secrets overheard`;
+ $("notep").textContent=heard.size?`${heard.size} of ${LINES.length} lines so far. Tap one to go back to that moment.`:"Every line you hear is written down here, so you can put the afternoon back in order.";
+ const ppl=IDS.filter(id=>LINES.some(l=>l.who===id&&heard.has(l.i)));if(filter!=="all"&&!ppl.includes(filter))filter="all";
+ $("chips").innerHTML=heard.size?["all",...ppl].map(id=>`<button data-f="${id}" aria-pressed="${filter===id}">${id==="all"?"Everyone":CAST[id].n}</button>`).join(""):"";
+ const L=LINES.filter(l=>heard.has(l.i)&&(filter==="all"||l.who===filter));
+ $("log").innerHTML=L.length?L.map(l=>`<li><button data-i="${l.i}"><span class="t">${clock(l.t)}</span><span class="r">${ROOMS[l.room].n}</span><span class="x"><b>${CAST[l.who]?CAST[l.who].n:"Phone"}:</b> ${l.text}</span></button></li>`).join(""):`<li class="none">Nothing yet. Pick a room.</li>`;
+}
+/* ---------- moving about ---------- */
+let last=0;
+function tick(now){
+ const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
+ if(playing){t=Math.min(END,t+dt*speed/5);if(t>=END){playing=false;drawn.cap=null}}
+ const cur=room&&!msg&&lineAt(room,t);
+ if(cur){if(dwellLine!==cur.i){dwellLine=cur.i;dwell=0}dwell+=dt;if(dwell>.9&&!heard.has(cur.i)&&!document.querySelector("dialog[open]")){heard.add(cur.i);save();drawHeard()}}else dwellLine=-1;
+ draw(now);requestAnimationFrame(tick);
+}
+function go(r,start=true){msg="";const first=!room;room=r;if(start&&first&&t<END)playing=true;draw()}
+function seek(v){msg="";t=Math.max(0,Math.min(END,v));draw()}
+function step(d){if(!room)room="K";playing=false;const L=byRoom[room],n=d>0?L.find(l=>l.t>t+1e-6):[...L].reverse().find(l=>l.t<t-1e-6&&!(t<l.t+1&&t-l.t<1e-6));if(n)seek(n.t);else seek(d>0?END:0)}
+function toggle(){msg="";if(t>=END){t=0;playing=!!room}else playing=!playing;if(!room&&playing)room="L";draw()}
+$("house").addEventListener("click",e=>{const g=e.target.closest(".room");if(g)go(g.dataset.r)});
+$("house").addEventListener("keydown",e=>{const g=e.target.closest(".room");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();go(g.dataset.r)}});
+$("score").addEventListener("click",e=>{const b=e.target.closest(".lab");if(b)go(b.dataset.r)});
+let drag=false;const tr=$("track"),at=e=>{const b=tr.getBoundingClientRect();return(e.clientX-b.left)/b.width*END};
+tr.addEventListener("pointerdown",e=>{drag=true;tr.setPointerCapture(e.pointerId);const b=tr.getBoundingClientRect(),r=ORDER[Math.max(0,Math.min(5,Math.floor((e.clientY-b.top)/b.height*6)))];go(r,false);let v=at(e);const l=lineAt(r,v);seek(l?l.t:v)});
+tr.addEventListener("pointermove",e=>{if(drag&&Math.abs(at(e)-t)>1)seek(at(e))});
+["pointerup","pointercancel"].forEach(n=>tr.addEventListener(n,()=>drag=false));
+$("play").onclick=toggle;$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+$("speed").onclick=()=>{speed=speed===1?2:1;$("speed").textContent=speed+"×"};
+document.addEventListener("keydown",e=>{if(document.querySelector("dialog[open]")||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();step(e.key==="ArrowRight"?1:-1)}
+ else if(e.key===" "&&!e.target.closest("button")){e.preventDefault();toggle()}
+ else if(/^[1-6]$/.test(e.key))go(ORDER[e.key-1])});
+$("chips").onclick=e=>{const b=e.target.closest("button");if(b){filter=b.dataset.f;drawHeard()}};
+const jump=i=>{const l=LINES[i];playing=false;room=l.room;seek(l.t);window.scrollTo({top:0,behavior:calm.matches?"auto":"smooth"})};
+$("log").onclick=e=>{const b=e.target.closest("button");if(b)jump(+b.dataset.i)};
+function nudge(){
+ const l=LINES.find(l=>l.k&&!heard.has(l.i))||LINES.find(l=>l.s&&!heard.has(l.i));playing=false;
+ if(l){room=l.room;t=Math.max(0,l.t-1);msg=`Stay here, in ${l.room==="D"?"Room 4":"the "+ROOMS[l.room].n.toLowerCase()}, and press Play. Something's about to happen.`}
+ else msg=solved?"You've overheard everything that matters. The rest is just nice.":"You've heard all you need. Follow the groom from hand to hand, then say who has him.";
+ draw();window.scrollTo({top:0,behavior:calm.matches?"auto":"smooth"});
+}
+$("nudge").onclick=$("nudge2").onclick=nudge;
+let sure=0;$("reset").onclick=e=>{if(!sure){sure=1;e.target.textContent="Press again to forget it all";setTimeout(()=>{sure=0;e.target.textContent="Forget everything and start again"},3500);return}
+ sure=0;heard.clear();solved=false;tries=0;t=0;room=null;playing=false;msg="";filter="all";$("gap").innerHTML=gap0;$("accuse").textContent="I know who has him";e.target.textContent="Forget everything and start again";save();drawHeard();draw();window.scrollTo(0,0)};
+/* ---------- naming names ---------- */
+const mug=id=>`<svg viewBox="${id==="biscuit"?"-34 -52 78 56":id==="teddy"?"-26 -74 52 52":"-26 -108 52 62"}" aria-hidden="true">${person(id).replace(/<path class="stain".*?\/>/,"").replace(/<g class="bare">.*?<\/g>/,"")}</svg>`;
+const people=n=>`<div class="pick">${IDS.map(id=>`<label><input type="radio" name="${n}" value="${id}">${mug(id)}${CAST[id].n}</label>`).join("")}</div>`;
+$("ask").innerHTML=`<form method="dialog"><h2 id="askh">Who has the sugar groom?</h2><fieldset><legend>1. Who took him off the cake?</legend>${people("took")}</fieldset><fieldset><legend>2. Why?</legend><div class="pick why">${Object.entries(WHYS).map(([k,v])=>`<label><input type="radio" name="why" value="${k}">${v}</label>`).join("")}</div></fieldset><fieldset><legend>3. Who has him at twenty to four?</legend>${people("has")}</fieldset><p id="verdict" role="status"></p><div class="acts"><button class="btn" type="button" id="say">Say it out loud</button><button class="btn ghost" type="submit">Back to the hotel</button></div></form>`;
+$("accuse").onclick=()=>{playing=false;if(solved)return finale();$("verdict").textContent="";$("ask").showModal()};
+$("say").onclick=()=>{
+ const v=n=>($("ask").querySelector(`[name=${n}]:checked`)||{}).value,a=v("took"),b=v("why"),c=v("has");
+ if(!a||!b||!c){$("verdict").textContent="Answer all three first. The whole ballroom's looking at you.";$("verdict").scrollIntoView({block:"nearest"});return}
+ const n=(a==="teddy")+(b==="warm")+(c==="marcus");tries++;
+ if(n===3){solved=true;save();$("ask").close();finale();return}
+ save();const m=a!=="teddy"?DENY[a]:c!=="marcus"?EMPTY[c]:"Teddy shakes his head very hard. \"That's not why.\"";
+ $("verdict").textContent=`${m} (${["None","One","Two"][n]} of your three answers ${n===2?"are":"is"} right.)`;$("verdict").scrollIntoView({block:"nearest"});
+};
+const CHAIN=[[1,"L","Marcus says the groom's got cold feet. He means Omar forgot his socks. Teddy, six, takes it to heart."],[8,"K","Teddy lifts the groom off the cake. His feet are indeed freezing."],[15,"D","Into a warm sock, feet first, off Dot's radiator. Rolled up against draughts."],[21,"A","Dot takes the socks up to Omar, who thinks one of them's a bit lumpy."],[24,"A","Omar puts them in his jacket pocket. Dot takes the jacket down and hangs it on her door."],[28,"D","Marcus, covered in coffee, borrows the jacket."],[31,"L","Marcus searches the hotel for the groom. He finds some socks."]];
+const gap0=$("gap").innerHTML;
+function finale(){
+ $("gap").innerHTML=`<g transform="scale(1.150)">${topper(true)}</g>`;$("accuse").textContent="Read the ending";
+ const f=found();
+ $("fin").innerHTML=`<div class="end"><div><h2 id="finh">The best man had him</h2><p>Marcus puts a hand in his pocket to prove there's nothing in it, and takes out a pair of socks. One of the socks is wearing a top hat.</p><p>"He's warm now," says Teddy.</p></div><svg viewBox="-34 -52 68 66" aria-hidden="true"><path d="M-30 14V4q0-4 4-4h52q4 0 4 4v10z" fill="#fffefa" stroke="#dfe5dc"/><path d="M-27 1h55" stroke="#e58aa8" stroke-width="5" stroke-dasharray=".1 6.700" stroke-linecap="round"/><g transform="translate(-9 -2) scale(1.150)"><path d="M-8 0q2-10 5-14v-5h6v5q3 4 5 14z" fill="#fff" stroke="#cfd6cc"/><circle cy="-23" r="4.500" fill="#f7dccb"/><path d="M-5-24q5-8 10 0" fill="#7a4a24"/></g><g transform="translate(10 -4) scale(1.150)">${topper(true)}</g></svg></div>
+ <h3>How he got there</h3><ol class="chain">${CHAIN.map(([m,r,x])=>`<li><button data-m="${m}" data-r="${r}"><b>${clock(m)}</b><span>${x}</span></button></li>`).join("")}</ol>
+ <h3>What happened next</h3><p>Gwen stood him back on the cake in his sock, and he stayed in it. They cut the bottom tier, from the front. Omar waltzed, counting out loud, and Nell cried, and then he cried. Marcus's speech went: "I looked everywhere for him, and he was with me the whole time." People still talk about it. The ferrets were very well behaved.</p>
+ <h3>${f.length===8?"All eight secrets overheard":`Secrets overheard: ${f.length} of 8`}</h3><div class="secrets">${IDS.map(id=>f.includes(id)?`<div style="--c:${CAST[id].c}">${SECRET[id]}</div>`:`<div class="no">${CAST[id].n}'s got one. Try ${LINES.find(l=>l.s===id).room==="D"?"Room 4":"the "+ROOMS[LINES.find(l=>l.s===id).room].n.toLowerCase()}.</div>`).join("")}</div>
+ <div class="acts"><button class="btn" id="finx">${f.length===8?"Back to the hotel":"Go back and listen for the rest"}</button></div>`;
+ drawn.cap=null;$("fin").showModal();$("fin").scrollTop=0;$("finx").onclick=()=>$("fin").close();
+ $("fin").querySelector(".chain").onclick=e=>{const b=e.target.closest("button");if(b){$("fin").close();playing=false;room=b.dataset.r;seek(+b.dataset.m);window.scrollTo(0,0)}};
+}
+if(solved){$("gap").innerHTML=`<g transform="scale(1.150)">${topper(true)}</g>`;$("accuse").textContent="Read the ending"}
+drawHeard();draw();requestAnimationFrame(n=>{last=n;tick(n)});
+window.__groom={get state(){return{t,room,playing,speed,solved,tries,heard:heard.size,total:LINES.length,secrets:found(),line:room&&lineAt(room,t)?lineAt(room,t).text:null}},
+ audit(){const bad=[];for(const l of LINES){if(l.who==="phone")continue;for(const d of[0,.5,.95]){const w=where(l.who,l.t+d);if(w.room!==l.room||(w.moving&&LOC[l.who].some((e,i,a)=>i&&a[i-1][1]!==e[1]&&l.t+d>=e[0]&&l.t+d<e[0]+1)))bad.push(`${l.t} ${l.room} ${l.who} is in ${w.room}: ${l.text}`)}}
+  const s=new Set();for(const l of LINES){const k=l.t+l.room;if(s.has(k))bad.push("clash "+k);s.add(k);
+  }return[...new Set(bad)]},
+ crowd(){const o=[];for(let m=0;m<40;m++)for(const r of ORDER){const L=IDS.map(id=>[id,where(id,m+.99)]).filter(([,w])=>w.room===r).sort((a,b)=>a[1].x-b[1].x);for(let i=1;i<L.length;i++)if(L[i][1].x-L[i-1][1].x<34)o.push(`${m} ${r} ${L[i-1][0]}/${L[i][0]}`)}return o}};
+</script></body></html>
