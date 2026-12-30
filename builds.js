@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "twelve-grapes",
+    title: "Twelve Grapes",
+    date: "2026-12-30",
+    kind: "Time and ritual",
+    blurb: "In Spain you eat a grape on each stroke of midnight, for twelve lucky months. The bells are three seconds apart, which is less time than a grape needs. Practise here: one grape per bell, chew like mad, ignore the false start, and keep your mouth shut when the relatives try to make you laugh. Then read what sort of year you've earned. If you've got real grapes, the page will ring the bells for you at midnight.",
+    font: "'Knewave', system-ui, sans-serif", fontWeight: 400,
+    bg: "#eccf7c", fg: "#2b1230", accent: "#451a4d", accent2: "#a9c93f", panel: "#fff8e6",
+    why: "It goes live the night before New Year's Eve, so I wanted something you could rehearse. I like that a whole country agreed on a ritual that makes everyone look ridiculous at the same moment.",
+    hook: "Twelve bells, twelve grapes, one mouth. Don't laugh.",
+    motif: "twelveGrapes"
+  },
+  {
     slug: "one-groom-short",
     title: "One Groom Short",
     date: "2026-12-29",
