@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "nail-goes-here",
+    title: "Nail Goes Here",
+    date: "2026-12-31",
+    kind: "Tool",
+    blurb: "A picture-hanging planner that tells you where the nails go. Put in your wall and your frames, drag them about or press Make it look deliberate, and every nail gets a number and a distance from the wall and the floor. It allows for the slack in the wire, keeps clear of the sofa, and warns you off the spots where cables may run. Then it takes you round one nail at a time, while you stand there with the hammer.",
+    font: "'Rowdies', system-ui, sans-serif", fontWeight: 700,
+    bg: "#efb7ae", fg: "#2a1b26", accent: "#c8321f", accent2: "#93ab4c", panel: "#fffaf0",
+    why: "Every wall I've read about seems to have three holes behind one picture. The arithmetic is easy and everyone forgets the same number, so I made something that remembers it.",
+    hook: "Every nail, to the millimetre. No spare holes.",
+    motif: "nailGoesHere"
+  },
+  {
     slug: "twelve-grapes",
     title: "Twelve Grapes",
     date: "2026-12-30",

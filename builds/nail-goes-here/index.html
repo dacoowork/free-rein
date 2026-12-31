@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nail Goes Here</title>
+<meta name="theme-color" content="#fbf6e9" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#231c22" media="(prefers-color-scheme:dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rowdies:wght@400;700&family=Livvic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--ceil:light-dark(#fbf6e9,#231c22);--ink:light-dark(#2a1b26,#f7ecdf);--soft:light-dark(#6a5563,#c9b5bf);
+--floor:light-dark(#efb7ae,#4b2a35);--floor2:light-dark(#e3a49b,#3d212b);
+--card:light-dark(#fffaf0,#2d232b);--line:light-dark(#d9c6b8,#5a4652);--field:light-dark(#fff,#1d161b);
+--hot:light-dark(#c8321f,#ff7a5e);--onhot:light-dark(#fff,#2a0f0a);--warn:light-dark(#8f4300,#ffbe6b);
+--skirt:light-dark(#fffaf0,#cbbcae);--dim:light-dark(0,.42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--floor);color:var(--ink);font:500 16px/1.5 Livvic,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--ceil);padding:18px max(5vw,16px) 16px;display:flex;flex-wrap:wrap;gap:4px 32px;align-items:end;justify-content:space-between;border-bottom:7px solid var(--line)}
+h1,h2,h3,.big{font-family:Rowdies,"Arial Black",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:700}
+h2{font-size:21px;font-weight:400}
+header p{margin:0;max-width:56ch}
+#room{display:block;width:100%;user-select:none;-webkit-user-select:none}
+.pic{cursor:grab;touch-action:none;outline:none}.pic.drag{cursor:grabbing}
+.thing{cursor:ew-resize;touch-action:none;outline:none}
+main{background:repeating-linear-gradient(90deg,transparent 0 118px,var(--floor2) 118px 121px),var(--floor);padding:16px max(5vw,16px) 48px}
+.in{max-width:1240px;margin:auto}
+button,select,.file{font:600 16px/1.2 Livvic,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:9px;min-height:44px;padding:9px 14px;cursor:pointer}
+button:hover,.file:hover{background:light-dark(#ffe9c9,#46343f)}
+button.go{background:var(--hot);color:var(--onhot);border-color:var(--hot);font-family:Rowdies,"Arial Black",sans-serif;font-weight:400;font-size:18px;padding-inline:20px}
+button.go:hover{background:light-dark(#a92614,#ff977f)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.pic:focus-visible .mould,.thing:focus-visible .edge{stroke:#fff;stroke-width:2.4}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#status{margin:12px 0 18px;padding:0;list-style:none;font-size:17px}
+#status li+li{margin-top:2px}#status .w{color:light-dark(#6d1d0b,#ffd08f);font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.card{background:var(--card);border-radius:14px;padding:18px}
+.card h2{margin-bottom:12px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-bottom:12px}
+label{font-size:15px;font-weight:600}
+input[type=number]{display:block;width:100%;font:600 17px Livvic,sans-serif;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px;margin-top:3px}
+select{display:block;width:100%;margin-top:3px;border-color:var(--line);background:var(--field)}
+input[type=range]{accent-color:var(--hot);width:130px;height:32px;vertical-align:middle}
+input[type=checkbox]{accent-color:var(--hot);width:22px;height:22px;vertical-align:-5px;margin:0 7px 0 0}
+.chk{display:block;padding:9px 0}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.sw button{width:44px;padding:0;border-color:var(--line);border-radius:50%}
+.sw button[aria-pressed=true]{border:4px solid var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.seg button{flex:1 1 auto;border-color:var(--line);padding-inline:10px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.file{display:inline-flex;align-items:center;position:relative;border-color:var(--ink)}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.file:focus-within{outline:3px solid var(--hot);outline-offset:3px}
+ol#nails{list-style:none;margin:0 0 14px;padding:0}
+#nails li{display:grid;grid-template-columns:34px 1fr;gap:2px 10px;padding:9px 0;border-top:2px solid var(--line)}
+#nails .n{grid-row:span 2;width:30px;height:30px;border-radius:50%;background:#e9b93c;color:#2a1b26;display:grid;place-items:center;font-weight:700}
+#nails b{font-weight:700;font-variant-numeric:tabular-nums}
+#nails small{font-size:14px;color:var(--soft)}#nails .w{color:var(--warn);font-weight:700}
+.hint{font-size:15px;color:var(--soft);margin:0 0 12px}
+#walk{background:var(--card);border-radius:14px;padding:18px;margin-bottom:18px}
+#walk .nums{display:flex;flex-wrap:wrap;gap:6px 40px;margin:10px 0 12px}
+#walk .big{font-size:clamp(34px,7vw,56px);display:block;font-variant-numeric:tabular-nums}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.notes div{background:var(--ceil);border-radius:14px;padding:18px}.notes h2{margin-bottom:8px}.notes p{margin:0}
+.notes svg{width:100%;height:130px;display:block;margin-bottom:12px}
+@media(max-width:960px){.cards,.notes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){header{padding-block:12px 10px}header p{font-size:15px;line-height:1.35}main{padding-top:12px}.go{width:100%}.row.arr button:not(.go){flex:1 1 40%}}
+@media print{body,main,header,.card{background:#fff!important;color:#000}main{padding:0}.arr,#walk,.notes,#edit,#wallc,#status .w,.noprint{display:none!important}.cards{display:block}header p{display:none}#nails{columns:2}#nails li{break-inside:avoid}}
+</style>
+</head><body>
+<header><h1>Nail Goes Here</h1><p>Drag the pictures about until they look right. You get the exact spot for every nail, measured from the wall and the floor.</p></header>
+<svg id="room" role="group" aria-label="Your wall. Pictures can be dragged, or moved with the arrow keys."></svg>
+<main><div class="in">
+<section id="walk" hidden aria-live="polite"></section>
+<div class="row arr" id="arr">
+<button class="go" id="salon">Make it look deliberate</button>
+<button id="line">One line</button><button id="tops">Level tops</button><button id="grid">Grid</button><button id="undo">Undo</button>
+<label for="gap">Gap <input type="range" id="gap" min="2" max="16" step="1"> <span id="gapv"></span></label>
+</div>
+<ul id="status" aria-live="polite"></ul>
+<div class="cards">
+<section class="card" id="list"><h2>Where the nails go</h2>
+<div class="seg noprint" id="xref"></div><div class="seg noprint" id="yref"></div>
+<ol id="nails"></ol>
+<div class="row noprint"><button id="start">Take me through it</button><button id="print">Print</button></div></section>
+<section class="card" id="edit"></section>
+<section class="card" id="wallc"><h2>Your wall</h2>
+<div class="f"><label>Width, <span class="u"></span><input type="number" id="W"></label><label>Height, <span class="u"></span><input type="number" id="H"></label></div>
+<div class="f"><label>In front of it<select id="furn"><option value="">Nothing</option><option value="sofa">Sofa</option><option value="bed">Bed</option><option value="side">Sideboard</option><option value="desk">Desk</option></select></label><label>Its height, <span class="u"></span><input type="number" id="FH"></label></div>
+<label id="paintl">Paint</label><div class="sw" id="paint" role="group" aria-labelledby="paintl"></div>
+<div class="seg" id="units"></div>
+<label class="chk"><input type="checkbox" id="sw">Light switch</label>
+<label class="chk"><input type="checkbox" id="so">Socket</label>
+<label class="chk"><input type="checkbox" id="cab">Show where cables may run</label>
+<p class="hint">Drag the furniture, switch and socket to where yours are.</p>
+<button id="reset">Start again</button></section>
+</div>
+<div class="notes">
+<div><svg viewBox="0 0 220 110" aria-hidden="true"><rect x="60" y="22" width="100" height="80" rx="3" fill="#b98247"/><rect x="68" y="30" width="84" height="64" fill="#e8d3ac"/><path d="M66 58L110 36L154 58" fill="none" stroke="#6a5563" stroke-width="2.5"/><circle cx="110" cy="35" r="4" fill="#c8321f"/><path d="M176 22V36M170 22H182M170 36H182" stroke="currentColor" stroke-width="2.5"/><text x="188" y="34" font-size="13" font-weight="700" fill="currentColor">drop</text></svg><h2>Measure the drop</h2><p>Hook a finger under the wire on the back and pull it tight, as the nail will. Measure from there up to the top of the frame. It's the number everyone forgets, and it's why pictures end up low.</p></div>
+<div><svg viewBox="0 0 220 110" aria-hidden="true"><path d="M10 104H210" stroke="currentColor" stroke-width="3"/><path d="M20 48H200" stroke="#c8321f" stroke-width="2.5" stroke-dasharray="7 5"/><rect x="42" y="26" width="34" height="44" fill="#e9b93c"/><rect x="88" y="36" width="42" height="24" fill="#4f8fb8"/><rect x="142" y="18" width="40" height="60" fill="#b04a78"/></svg><h2>Hang the middles, not the tops</h2><p>Many galleries put the middle of each picture 145 to 152 cm (57 to 60 in) from the floor, about eye level. The arrangements here aim for 148 cm, and move up when there's furniture in the way.</p></div>
+<div><svg viewBox="0 0 220 110" aria-hidden="true"><rect x="20" y="8" width="180" height="96" fill="none" stroke="currentColor" stroke-width="2"/><g fill="#e07a1f" opacity=".55"><path d="M20 8H200V24H20zM20 24H36V104H20zM184 24H200V104H184zM98 24H112V104H98zM36 58H98V72H36zM112 58H184V72H112z"/></g><rect x="98" y="58" width="14" height="14" rx="2" fill="#fff" stroke="#2a1b26" stroke-width="2"/></svg><h2>Mind the cables</h2><p>In UK homes, hidden cables should run straight up, down or sideways from a switch or socket, or within 15 cm of the ceiling or a corner. Old wiring ignores this, and other countries differ, so run a cable detector over every spot too.</p></div>
+</div></div></main>
+<script>
+{
+const $=i=>document.getElementById(i),room=$('room'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PAINTS=[['Pickle','#93ab4c'],['Blancmange','#eba6b4'],['Custard','#f0cf72'],['Brick','#bf5c42'],['Duck egg','#9cc7c4'],['Thunder','#56627e'],['Aubergine','#5d3557'],['Rental white','#eeeae0']];
+const FRAMES=['#2a1b26','#fffaf0','#b98247','#d9a62e','#c8321f'];
+const eye=148,EDGE=15;
+// pictures: drawn on a 100 x 100 square and cropped to fit, so the subject stays near the middle
+const ART=[
+['Pear, embarrassed','<path fill="#f5c9a8" d="M0 0H100V100H0z"/><path fill="#7d4a63" d="M0 72H100V100H0z"/><ellipse cx="52" cy="80" rx="27" ry="4" fill="#5d3148"/><path d="M50 22C41 24 41 38 36 46C22 60 31 80 50 80S78 60 64 46C59 38 59 24 50 22z" fill="#b9c23c"/><path d="M50 22C59 24 59 38 64 46C78 60 69 80 50 80C66 70 62 52 56 44C52 36 54 28 50 22z" fill="#98a02a"/><path d="M50 23Q50 15 56 12" stroke="#5a3620" stroke-width="3" fill="none"/><circle cx="43" cy="55" r="2" fill="#2a1b26"/><circle cx="56" cy="55" r="2" fill="#2a1b26"/><path d="M46 64Q50 61 54 64" stroke="#2a1b26" stroke-width="1.8" fill="none"/><ellipse cx="38" cy="61" rx="4.5" ry="3" fill="#e2683f"/><ellipse cx="61" cy="61" rx="4.5" ry="3" fill="#e2683f"/>'],
+['Bungalow with moon','<path fill="#31426e" d="M0 0H100V100H0z"/><circle cx="64" cy="29" r="13" fill="#f8e3a1"/><path fill="#22304f" d="M0 74Q30 64 60 74T100 70V100H0z"/><path fill="#d95f43" d="M22 60L34 46H68L78 60z"/><path fill="#f3dcc0" d="M27 60H73V78H27z"/><path fill="#f8d35c" d="M33 64H43V72H33zM58 64H68V72H58z"/><path fill="#7d3a4f" d="M47 64H54V78H47z"/>'],
+['Horse, first attempt','<path fill="#bfe0d6" d="M0 0H100V100H0z"/><path fill="#5f9a56" d="M0 70H100V100H0z"/><g fill="none" stroke="#8b4a2b" stroke-width="5" stroke-linecap="round"><path d="M34 58V79M42 60V77M58 60V80M66 57V76M70 46Q82 48 80 62"/></g><rect x="28" y="42" width="44" height="19" rx="9" fill="#a9603a"/><path d="M34 52L22 34L30 28L46 46z" fill="#a9603a"/><rect x="12" y="24" width="24" height="13" rx="6" fill="#a9603a"/><path d="M28 25L31 17L35 27z" fill="#8b4a2b"/><circle cx="23" cy="29" r="2.6" fill="#fff"/><circle cx="22" cy="29" r="1.3" fill="#2a1b26"/><path d="M14 33Q18 35 22 33" stroke="#2a1b26" stroke-width="1.3" fill="none"/>'],
+['Two circles not speaking','<path fill="#f4ead5" d="M0 0H100V100H0z"/><circle cx="31" cy="50" r="20" fill="#d8432b"/><circle cx="72" cy="50" r="17" fill="#2f63a8"/><path d="M52 18V82" stroke="#2a1b26" stroke-width="2.5"/>'],
+['Cactus in a bath','<path fill="#f0a08c" d="M0 0H100V100H0z"/><path fill="#f7d9c2" d="M0 76H100V100H0z"/><path d="M50 60V24M50 48H37V36M50 42H63V31" stroke="#3f7d4e" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M50 58V25" stroke="#5c9c62" stroke-width="2.5"/><circle cx="50" cy="17" r="4" fill="#f2cf4a"/><path d="M20 55H80Q80 78 66 78H34Q20 78 20 55z" fill="#fffaf0"/><path d="M17 52H83V57H17z" fill="#ded0c4"/><path d="M34 78L30 85M66 78L70 85" stroke="#c99b3c" stroke-width="4"/>'],
+['Large fish, small bowl','<path fill="#f3c74f" d="M0 0H100V100H0z"/><path fill="#c98524" d="M0 78H100V100H0z"/><circle cx="50" cy="55" r="27" fill="#bfe3ea"/><path d="M25 45H75A27 27 0 1 1 25 45z" fill="#6bb4c9"/><path d="M30 56Q46 38 66 54L77 44V68L66 58Q46 74 30 56z" fill="#e65f2b"/><circle cx="40" cy="54" r="3" fill="#fff"/><circle cx="39.500" cy="54" r="1.500" fill="#2a1b26"/><path d="M36 29H64V33H36z" fill="#eaf7f9"/>'],
+['Tea, spilled','<path fill="#fbf3e2" d="M0 0H100V100H0z"/><circle cx="46" cy="48" r="23" fill="none" stroke="#b77b42" stroke-width="4"/><circle cx="55" cy="56" r="23" fill="none" stroke="#c99461" stroke-width="2.5" opacity=".7"/><circle cx="74" cy="28" r="4" fill="#b77b42"/><circle cx="80" cy="37" r="2" fill="#c99461"/><circle cx="25" cy="77" r="3" fill="#c99461"/>'],
+['The letter Q','<path fill="#2f7f86" d="M0 0H100V100H0z"/><circle cx="49" cy="48" r="22" fill="none" stroke="#f9e6c8" stroke-width="13"/><path d="M54 54L75 78" stroke="#f0795a" stroke-width="12"/>'],
+['Mountain, probably','<path fill="#f7b98a" d="M0 0H100V100H0z"/><circle cx="68" cy="31" r="10" fill="#fff1c9"/><path fill="#a5627f" d="M-5 82L30 38L52 66L68 48L105 84z"/><path fill="#7a4569" d="M30 38L52 66L45 82L36 60z"/><path fill="#fff6ea" d="M30 38L39 50L33 53L28 49L22 48z"/><path fill="#4a2f55" d="M0 76Q40 66 100 80V100H0z"/>'],
+['Nan\'s dog, from memory','<path fill="#93b7e0" d="M0 0H100V100H0z"/><path d="M26 100Q26 74 50 72Q74 74 74 100z" fill="#e9dccb"/><ellipse cx="50" cy="50" rx="21" ry="24" fill="#f5ebdc"/><path d="M31 36Q18 38 21 62Q31 62 34 44zM69 36Q82 38 79 62Q69 62 66 44z" fill="#8a5a3c"/><circle cx="42" cy="46" r="3" fill="#2a1b26"/><circle cx="60" cy="44" r="3" fill="#2a1b26"/><ellipse cx="50" cy="57" rx="6" ry="4" fill="#2a1b26"/><path d="M47 63Q50 74 54 63z" fill="#e2707a"/><path d="M34 78Q50 86 66 78" stroke="#c8321f" stroke-width="5" fill="none"/>']];
+const MIRROR='<path fill="#cfe0e4" d="M0 0H100V100H0z"/><path fill="#e9f3f4" d="M0 62L62 0H86L0 86z"/><path fill="#e9f3f4" d="M30 100L100 30V38L38 100z"/>';
+const FURN={sofa:{n:'sofa',w:190,h:80},bed:{n:'bed',w:160,h:105},side:{n:'sideboard',w:160,h:78},desk:{n:'desk',w:140,h:75}};
+let nid=1;
+const P=(art,w,h,o={})=>({id:nid++,art,w,h,x:0,y:0,two:false,drop:5,sp:0,col:0,round:false,floor:false,tilt:0,photo:'',...o});
+function fresh(){nid=1;const at=(p,x,y,t)=>Object.assign(p,{x,y,tilt:t});return{W:400,H:240,paint:0,gap:6,unit:'cm',xr:'l',yr:'f',f:{t:'sofa',x:205,h:80},sw:{on:true,x:24,y:120},so:{on:true,x:352,y:42},cab:false,p:[
+at(P(0,50,70,{col:2,drop:7}),96,168,-4),at(P(2,60,45,{col:0,two:true,sp:36}),320,150,0),at(P(8,40,50,{col:1}),180,140,5),at(P(5,30,40,{col:4}),233,190,-7),at(P(3,40,30,{col:0}),262,132,4),at(P(9,30,40,{col:3}),148,196,6),at(P(-1,44,44,{col:3,round:true,drop:3}),362,196,0),at(P(7,21,30,{col:1,drop:3}),210,152,-5)]}}
+const KEY='nail-goes-here',ok=v=>v&&Array.isArray(v.p)&&v.W>0&&v.H>0&&v.f&&v.sw&&v.so;
+let S,sel=1,walk=-1,hist=[],vis={},drag=null,guides=[],scale=1,raf=0,seed=0;
+try{const v=JSON.parse(localStorage.getItem(KEY));S=ok(v)?v:fresh()}catch{S=fresh()}
+nid=Math.max(0,...S.p.map(p=>p.id))+1;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const push=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const furn=()=>FURN[S.f.t]?{...FURN[S.f.t],w:Math.min(FURN[S.f.t].w,S.W),h:S.f.h,x:S.f.x}:null;
+const nameOf=p=>p.photo?'Your photo':p.art<0?'Mirror':ART[p.art][0];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+function fmt(cm){if(S.unit=='cm')return(Math.round(cm*10)/10).toFixed(1).replace(/\.0$/,'')+' cm';
+ let e=Math.round(cm/2.54*8),w=Math.floor(e/8),r=e%8,d=8;while(r&&r%2==0){r/=2;d/=2}return(w||!r?w:'')+(r?(w?' ':'')+r+'/'+d:'')+' in'}
+const toU=c=>S.unit=='cm'?Math.round(c*10)/10:Math.round(c/2.54*8)/8,fromU=v=>S.unit=='cm'?v:v*2.54;
+const nailsOf=p=>{if(p.floor)return[];const y=p.y+p.h/2-p.drop;return p.two?[{p,x:p.x-p.sp/2,y,side:'left'},{p,x:p.x+p.sp/2,y,side:'right'}]:[{p,x:p.x,y,side:''}]};
+const nails=()=>S.p.flatMap(nailsOf).sort((a,b)=>a.x-b.x||b.y-a.y);
+function cable(n){if(n.y>S.H-15)return'within 15 cm of the ceiling';if(n.x<15||n.x>S.W-15)return'within 15 cm of a corner';
+ for(const[k,w,h,l]of[['sw',8.6,8.6,'light switch'],['so',14.6,8.6,'socket']])if(S[k].on){if(Math.abs(n.x-S[k].x)<=w/2)return(n.y>S[k].y?'straight above the ':'straight below the ')+l;if(Math.abs(n.y-S[k].y)<=h/2)return'level with the '+l}return''}
+const box=p=>({l:p.x-p.w/2,r:p.x+p.w/2,t:p.y+p.h/2,b:p.y-p.h/2});
+const hit=(a,b,g=0)=>a.l<b.r+g-.01&&a.r>b.l-g+.01&&a.b<b.t+g-.01&&a.t>b.b-g+.01;
+const boxOf=(x,y,w,h)=>({l:x-w/2,r:x+w/2,t:y+h/2,b:y-h/2});
+function blocks(){const o=[];if(S.sw.on)o.push(['light switch',boxOf(S.sw.x,S.sw.y,8.6,8.6)]);if(S.so.on)o.push(['socket',boxOf(S.so.x,S.so.y,14.6,8.6)]);return o}
+function problems(){const o=[],f=furn(),w=S.p.filter(p=>!p.floor),q=p=>nameOf(p);
+ w.forEach((p,i)=>{const b=box(p);for(let j=0;j<i;j++)if(hit(b,box(w[j])))o.push(`${q(w[j])} and ${q(p)} overlap.`);
+ if(f&&hit(b,{l:f.x-f.w/2,r:f.x+f.w/2,t:f.h,b:0}))o.push(`${q(p)} is behind the ${f.n}.`);
+ for(const[n,k]of blocks())if(hit(b,k))o.push(`${q(p)} covers the ${n}.`);
+ if(b.l<0||b.r>S.W||b.t>S.H)o.push(`${q(p)} doesn't fit on the wall there.`)});return o}
+/* ---- arranging ---- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function legal(p,x,y){const b=boxOf(x,y,p.w,p.h);if(b.l<8||b.r>S.W-8||b.t>S.H-8||b.b<50)return false;const f=furn();
+ if(f&&b.l<f.x+f.w/2&&b.r>f.x-f.w/2&&b.b<f.h+EDGE)return false;for(const[,k]of blocks())if(hit(b,k,4))return false;return true}
+const hazard=(pl,dx=0,dy=0)=>pl.reduce((s,q)=>s+nailsOf({...q.p,x:q.x+dx,y:q.y+dy,floor:false}).filter(cable).length,0);
+const bounds=pl=>pl.reduce((a,q)=>({l:Math.min(a.l,q.x-q.p.w/2),r:Math.max(a.r,q.x+q.p.w/2),b:Math.min(a.b,q.y-q.p.h/2),t:Math.max(a.t,q.y+q.p.h/2)}),{l:1e9,r:-1e9,b:1e9,t:-1e9});
+const midX=()=>furn()?S.f.x:S.W/2;
+// slide a finished group to the best legal place: near the middle, near eye level, clear of cables
+function settle(pl){if(!pl.length)return null;const b=bounds(pl),cx=(b.l+b.r)/2,cy=(b.b+b.t)/2;let best=null;
+ for(let dy=-60;dy<=70;dy+=2)for(let dx=-120;dx<=120;dx+=3){const X=midX()-cx+dx,Y=eye-cy+dy;if(!pl.every(q=>legal(q.p,q.x+X,q.y+Y)))continue;
+  const c=hazard(pl,X,Y)*60+Math.abs(dx)*1.1+Math.abs(dy);if(!best||c<best.c)best={c,X,Y}}
+ return best&&{c:best.c,pl:pl.map(q=>({p:q.p,x:q.x+best.X,y:q.y+best.Y}))}}
+function pack(ps,g,r){const big=[...ps].sort((a,b)=>b.w*b.h*(.55+r())-a.w*a.h*(.55+r())),f=furn(),ty=f?Math.max(eye,Math.min(f.h+EDGE+60,S.H-70)):eye,pl=[],left=[];
+ for(const p of big){const c=[];if(!pl.length)for(let y=ty-20;y<=ty+30;y+=5)c.push([midX()+(r()-.5)*40,y]);
+  for(const q of pl)for(const s of[-1,1]){const X=q.x+s*(q.p.w/2+g+p.w/2),Y=q.y+s*(q.p.h/2+g+p.h/2),a=(q.p.h-p.h)/2,d=(q.p.w-p.w)/2;c.push([X,q.y],[X,q.y+a],[X,q.y-a],[X,q.y+q.p.h/2+g/2+p.h/2-p.h],[q.x,Y],[q.x+d,Y],[q.x-d,Y]);
+   for(const z of pl)if(z!=q){c.push([X,z.y+z.p.h/2+g+p.h/2],[X,z.y-z.p.h/2-g-p.h/2],[z.x+z.p.w/2+g+p.w/2,Y],[z.x-z.p.w/2-g-p.w/2,Y])}}
+  let best=null;for(const[x,y]of c){if(!legal(p,x,y))continue;const b=boxOf(x,y,p.w,p.h);if(pl.some(q=>hit(b,box({...q.p,x:q.x,y:q.y}),g)))continue;
+   let k=((x-midX())/1.7)**2+(y-ty)**2+hazard([{p,x,y}])*1500+r()*260;for(const q of pl){if(Math.abs(b.t-q.y-q.p.h/2)<.1)k-=120;if(Math.abs(b.b-q.y+q.p.h/2)<.1)k-=120}if(!best||k<best.k)best={k,x,y}}
+  best?pl.push({p,x:best.x,y:best.y}):left.push(p)}
+ return{pl,left}}
+function salon(ps,g){const r=rng(++seed*7919+ps.length),ty=furn()?Math.max(eye,S.f.h+EDGE+45):eye;let best=null;for(let i=0;i<90;i++){const{pl,left}=pack(ps,g,r);if(!pl.length)continue;const b=bounds(pl),st=pl.length<14&&i%3==0?settle(pl):null,fin=st?st.pl:pl,B=bounds(fin);
+  const area=pl.reduce((s,q)=>s+q.p.w*q.p.h,0),asp=(b.r-b.l)/(b.t-b.b);const c=left.length*5000+hazard(fin)*400+(1-area/((b.r-b.l)*(b.t-b.b)))*700+Math.abs((B.l+B.r)/2-midX())*4+Math.abs((B.b+B.t)/2-ty)*7+Math.max(0,1.25-asp)*200+Math.max(0,asp-3)*60+r()*60;if(!best||c<best.c)best={c,pl:fin,left}}
+ return best||{pl:[],left:ps}}
+function rows(ps,g,mode){ // one line, level tops; falls to two rows if it must
+ const lay=(rs)=>{const pl=[];let y=0;for(const row of rs){const w=row.reduce((s,p)=>s+p.w,0)+g*(row.length-1),h=Math.max(...row.map(p=>p.h));let x=-w/2;for(const p of row){pl.push({p,x:x+p.w/2,y:mode=='tops'?y-p.h/2:y-h/2});x+=p.w+g}y-=h+g}return settle(pl)};
+ for(const n of[1,2,3]){const k=Math.ceil(ps.length/n),rs=[];for(let i=0;i<ps.length;i+=k)rs.push(ps.slice(i,i+k));const s=lay(rs);if(s)return{pl:s.pl,left:[]}}return null}
+function gridOf(ps,g){let best=null;for(let c=1;c<=ps.length;c++){const R=Math.ceil(ps.length/c),cw=Array(c).fill(0),rh=Array(R).fill(0);ps.forEach((p,i)=>{cw[i%c]=Math.max(cw[i%c],p.w);rh[i/c|0]=Math.max(rh[i/c|0],p.h)});
+  const pl=ps.map((p,i)=>{const a=i%c,b=i/c|0;return{p,x:cw.slice(0,a).reduce((s,v)=>s+v+g,0)+cw[a]/2,y:-(rh.slice(0,b).reduce((s,v)=>s+v+g,0)+rh[b]/2)}}),s=settle(pl);if(!s)continue;const k=s.c+(c*R-ps.length)*60+(R==1&&ps.length>3?200:0)+Math.max(0,R-c)*80;if(!best||k<best.k)best={k,pl:s.pl}}return best&&{pl:best.pl,left:[]}}
+function leanAll(){let x=0;for(const p of S.p.filter(p=>p.floor)){x+=p.w/2+6;p.x=clamp(x,p.w/2,S.W-p.w/2);p.y=p.h/2;x+=p.w/2;if(x>S.W-20)x=0}}
+let note='';
+function arrange(kind){push();const order=[...S.p].sort((a,b)=>a.x-b.x);let g=S.gap,r=null;note='';
+ for(;;){r=kind=='salon'?salon(S.p,g):kind=='grid'?gridOf(kind=='grid'?[...S.p].sort((a,b)=>b.h*b.w-a.h*a.w):order,g):rows(order,g,kind);if(r&&!r.left.length||g<=2)break;g=Math.max(2,g-2)}
+ if(!r||r.left.length&&kind!='salon'){hist.pop();note=`There isn't room for ${kind=='grid'?'a grid':'a line'} of these on this wall. Take one down, or try another arrangement.`;return paint()}
+ for(const q of r.pl)Object.assign(q.p,{x:Math.round(q.x*10)/10,y:Math.round(q.y*10)/10,floor:false,tilt:0});
+ for(const p of r.left)Object.assign(p,{floor:true,tilt:0});if(r.left.length){leanAll();note=`${r.left.length==1?nameOf(r.left[0])+" wouldn't":r.left.length+" pictures wouldn't"} fit, so ${r.left.length==1?"it's":"they're"} on the floor.`}
+ else if(g<S.gap)note=`The gaps are ${fmt(g)}, so everything fits.`;
+ commit()}
+/* ---- drawing the room ---- */
+const hex=(h,k)=>{const n=parseInt(h.slice(1),16);return'rgb('+[n>>16,n>>8&255,n&255].map(v=>Math.round(k<0?v*(1+k):v+(255-v)*k)).join()+')'};
+const pyy=y=>S.H-y;
+let VB={};
+function measure(){const cw=room.clientWidth||innerWidth,phone=cw<700,fl=26,m=phone?5:16,maxH=clamp(innerHeight*.62,340,660);scale=Math.min(cw/(S.W+2*m),phone?9:maxH/(S.H+fl));if(phone)scale=Math.min(scale,innerHeight*.6/(S.H+fl));
+ VB={w:cw/scale,h:S.H+fl};VB.x=-(VB.w-S.W)/2;room.setAttribute('viewBox',`${VB.x} 0 ${VB.w} ${VB.h}`);room.style.height=VB.h*scale+'px'}
+function furnSvg(){const f=furn();if(!f)return'';const{w,h}=f,F='var(--floorline)';let s='';
+ if(f.t!=0){const t=S.f.t;
+ if(t=='sofa')s=`<path d="M${-w/2+14} 12V-2M${w/2-14} 12V-2" stroke="#5a3620" stroke-width="5"/><rect class="edge" x="${-w/2+8}" y="${-h}" width="${w-16}" height="${h-8}" rx="10" fill="#e8763f"/><path d="M0 ${-h+4}V${-h*.5}" stroke="#c45a28" stroke-width="1.5"/><rect x="${-w/2+18}" y="${-h*.55}" width="${w/2-19}" height="${h*.3}" rx="6" fill="#f28a52"/><rect x="1" y="${-h*.55}" width="${w/2-19}" height="${h*.3}" rx="6" fill="#f28a52"/><rect x="${-w/2+8}" y="${-h*.28}" width="${w-16}" height="${h*.28-2}" fill="#d5662f"/><rect x="${-w/2}" y="${-h*.68}" width="22" height="${h*.68}" rx="9" fill="#f28a52"/><rect x="${w/2-22}" y="${-h*.68}" width="22" height="${h*.68}" rx="9" fill="#d5662f"/><rect x="${w/2-56}" y="${-h*.8}" width="32" height="30" rx="6" transform="rotate(9 ${w/2-40} ${-h*.6})" fill="#fbe3b4"/>`;
+ if(t=='bed')s=`<rect class="edge" x="${-w/2}" y="${-h}" width="${w}" height="${h+6}" rx="9" fill="#7b4f8f"/><rect x="${-w/2+12}" y="${-h*.68}" width="${w/2-18}" height="28" rx="9" fill="#fffaf0"/><rect x="6" y="${-h*.68}" width="${w/2-18}" height="28" rx="9" fill="#efe2d4"/><path d="M${-w/2-3} ${-h*.42}H${w/2+3}V10H${-w/2-3}z" fill="#f2b84b"/><path d="M${-w/2-3} ${-h*.42}H${w/2+3}V${-h*.42+12}H${-w/2-3}z" fill="#fbd98c"/>`;
+ if(t=='side')s=`<path d="M${-w/2+12} -14L${-w/2+7} 8M${w/2-12} -14L${w/2-7} 8" stroke="#5a3620" stroke-width="4"/><rect class="edge" x="${-w/2}" y="${-h}" width="${w}" height="${h-12}" rx="3" fill="#a8703c"/><path d="M${-w/6} ${-h+6}V-18M${w/6} ${-h+6}V-18" stroke="#7d4e25" stroke-width="1.5"/><circle cx="${-w/6-6}" cy="${-h/2}" r="2.200" fill="#f3d9a4"/><circle cx="${w/6+6}" cy="${-h/2}" r="2.200" fill="#f3d9a4"/><circle cx="0" cy="${-h/2}" r="2.200" fill="#f3d9a4"/>`;
+ if(t=='desk')s=`<path d="M${-w/2+8} ${-h}V8M${w/2-8} ${-h}V8" stroke="#fffaf0" stroke-width="5"/><rect x="${w/2-46}" y="${-h+4}" width="38" height="${h*.55}" fill="#e8dccb"/><path d="M${w/2-46} ${-h+4+h*.27}h38" stroke="#b5a594" stroke-width="1.2"/><rect class="edge" x="${-w/2}" y="${-h}" width="${w}" height="6" rx="2" fill="#a8703c"/>`}
+ return`<g class="thing" data-k="f" tabindex="0" role="button" aria-label="${f.n}, move with left and right arrows" transform="translate(${f.x} ${S.H})"><ellipse cx="0" cy="10" rx="${w*.52}" ry="7" fill="#2a1b26" opacity=".22"/>${s}</g>`}
+function plate(k){if(!S[k].on)return'';const w=k=='sw'?8.6:14.6;return`<g class="thing" data-k="${k}" tabindex="0" role="button" aria-label="${k=='sw'?'Light switch':'Socket'}, move with the arrow keys" transform="translate(${S[k].x} ${pyy(S[k].y)})"><rect x="-13" y="-13" width="26" height="26" fill="transparent"/><rect class="edge" x="${-w/2}" y="-4.300" width="${w}" height="8.600" rx="1" fill="#fffdf8" stroke="#8c7d80" stroke-width=".5"/>${k=='sw'?'<rect x="-1.500" y="-2.500" width="3" height="5" rx=".5" fill="#e6ddd3" stroke="#8c7d80" stroke-width=".3"/>':[-3.6,3.6].map(x=>`<path d="M${x-.4} -2h.8v1.800h-.8zM${x-1.9} .8h1.200v.8h-1.200zM${x+.7} .8h1.200v.8h-1.200z" fill="#3a2b34"/>`).join('')}</g>`}
+function cables(){if(!S.cab)return'';const z=[[0,0,S.W,15],[0,15,15,S.H-15],[S.W-15,15,15,S.H-15]];for(const[k,w]of[['sw',8.6],['so',14.6]])if(S[k].on)z.push([S[k].x-w/2,15,w,S.H-15],[15,pyy(S[k].y)-4.3,S.W-30,8.6]);return'<g pointer-events="none">'+z.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#haz)"/>`).join('')+'</g>'}
+function picSvg(p){const{w,h}=p,c=FRAMES[p.col],t=clamp(Math.min(w,h)*.07,1.6,3.6),m=p.round?0:Math.min(w,h)*.1,iw=w-2*t-2*m,ih=h-2*t-2*m,over=problemIds.has(p.id);
+ const inner=p.photo?`<image href="${esc(p.photo)}" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>`:p.art<0?MIRROR:ART[p.art][1];
+ const asp=iw/ih,vb=p.photo?null:asp>1?`0 ${50-50/asp} 100 ${100/asp}`:`${50-50*asp} 0 ${100*asp} 100`;
+ const art=p.photo?`<image href="${esc(p.photo)}" x="${-iw/2}" y="${-ih/2}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMid slice" ${p.round?`clip-path="url(#c${p.id})"`:''}/>`:`<g ${p.round?`clip-path="url(#c${p.id})"`:''}><svg x="${-iw/2}" y="${-ih/2}" width="${iw}" height="${ih}" viewBox="${vb}" preserveAspectRatio="none">${inner}</svg></g>`;
+ const shape=(W,H,a)=>p.round?`<ellipse rx="${W/2}" ry="${H/2}" ${a}/>`:`<rect x="${-W/2}" y="${-H/2}" width="${W}" height="${H}" ${a}/>`;
+ return(p.round?`<clipPath id="c${p.id}">${shape(iw,ih,'')}</clipPath>`:'')+`<g transform="translate(1.500 2.600)">${shape(w,h,'fill="#2a1b26" opacity=".28"')}</g>`+shape(w,h,`class="mould" fill="${c}"`)+(p.round?'':`<path d="M${-w/2} ${h/2}V${-h/2}H${w/2}l${-t} ${t}H${-w/2+t}V${h/2-t}z" fill="#fff" opacity=".22"/>`+shape(w-2*t,h-2*t,'fill="#fffaf0"'))+art
+ +(sel==p.id&&walk<0?shape(w+3,h+3,'fill="none" stroke="#fff" stroke-width="1.300" stroke-dasharray="4 2.500"'):'')+(over?shape(w+1,h+1,'fill="none" stroke="#c8321f" stroke-width="2"'):'')}
+let problemIds=new Set();
+// a lamp and a plant either side, when the screen is wide enough to show the rest of the room
+function decor(a,b,W,H){if(-a<80)return'';const l=a/2-8,p=(W+b)/2+8,y=H+13,leaf=(r,c,s=1)=>`<path transform="rotate(${r}) scale(${s})" d="M0 0C-16 -22 -13 -52 0 -72C13 -52 16 -22 0 0z" fill="${c}"/>`;
+ return`<g pointer-events="none"><ellipse cx="${l}" cy="${y}" rx="22" ry="5" fill="#2a1b26" opacity=".22"/><path d="M${l} ${y-2}V${H-125}" stroke="#2a1b26" stroke-width="3"/><ellipse cx="${l}" cy="${y-2}" rx="15" ry="3.500" fill="#2a1b26"/>${dark()?`<circle cx="${l}" cy="${H-120}" r="75" fill="url(#lamp)"/>`:''}<path d="M${l-15} ${H-155}H${l+15}L${l+27} ${H-115}H${l-27}z" fill="${dark()?'#ffe3a3':'#f6cf5e'}"/><path d="M${l+5} ${H-155}H${l+15}L${l+27} ${H-115}H${l+9}z" fill="#c9862c" opacity=".35"/>
+ <ellipse cx="${p}" cy="${y}" rx="30" ry="6" fill="#2a1b26" opacity=".22"/><g transform="translate(${p} ${H-24})">${leaf(-58,'#1f5a43')}${leaf(60,'#1f5a43',.95)}${leaf(-30,'#2f7a55',1.3)}${leaf(34,'#2f7a55',1.2)}${leaf(3,'#46996a',1.5)}</g><path d="M${p-20} ${H-28}H${p+20}L${p+15} ${y}H${p-15}z" fill="#3b6ea5"/><path d="M${p+6} ${H-28}H${p+20}L${p+15} ${y}H${p+4}z" fill="#2c5586"/></g>`}
+function findBad(){const w=S.p.filter(p=>!p.floor),s=new Set(),f=furn();w.forEach((p,i)=>{for(let j=0;j<i;j++)if(hit(box(p),box(w[j]))){s.add(p.id);s.add(w[j].id)}if(f&&hit(box(p),{l:f.x-f.w/2,r:f.x+f.w/2,t:f.h,b:0}))s.add(p.id)});return s}
+function drawRoom(){const c=PAINTS[S.paint][1],x0=VB.x,W=S.W,H=S.H,E=x0+VB.w,k=Math.min(26,-x0),st=20;let str='';for(let x=0;x<W;x+=st*2)str+=`<rect x="${x}" y="0" width="${Math.min(st,W-x)}" height="${H}" fill="${hex(c,.1)}"/>`;
+ const boards=[];for(let i=0;i<=26;i++){const a=x0+(VB.w*i/26);boards.push(`M${W/2+(a-W/2)*.86} ${H}L${a} ${VB.h}`)}
+ problemIds=findBad();
+ room.innerHTML=`<defs><pattern id="haz" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#e07a1f" opacity=".16"/><rect width="2.600" height="7" fill="#d4560f" opacity=".6"/></pattern><radialGradient id="lamp"><stop offset="0" stop-color="#ffe0a0" stop-opacity=".6"/><stop offset="1" stop-color="#ffe0a0" stop-opacity="0"/></radialGradient><radialGradient id="glow" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".20"/><stop offset="1" stop-color="#1a0f1c" stop-opacity=".5"/></radialGradient></defs>
+ <rect x="${x0}" width="${VB.w}" height="${VB.h}" fill="${hex(c,-.13)}"/><rect width="${W}" height="${H}" fill="${c}"/>${str}
+ <path d="M${x0} ${H-12}L0 ${H-9}V${H}L${x0} ${H+26}zM${E} ${H-12}L${W} ${H-9}V${H}L${E} ${H+26}z" style="fill:var(--line)"/>
+ <path d="M${x0} ${VB.h}L0 ${H}H${W}L${E} ${VB.h}z" style="fill:var(--floor)"/><path d="${boards.join('')}" style="stroke:var(--floor2)" stroke-width="1" fill="none" clip-path="url(#fl)"/><clipPath id="fl"><path d="M${x0} ${VB.h}L0 ${H}H${W}L${E} ${VB.h}z"/></clipPath>
+ <rect y="${H-9}" width="${W}" height="9" style="fill:var(--skirt)"/><path d="M0 ${H-9}H${W}" stroke="#2a1b26" stroke-opacity=".25" stroke-width=".7"/><path d="M0 0V${H}M${W} 0V${H}" stroke="#2a1b26" stroke-opacity=".3" stroke-width=".8"/>
+ <rect class="night" x="${x0}" width="${VB.w}" height="${H}" fill="url(#glow)" pointer-events="none" style="opacity:light-dark(0,1)"/>
+ ${plate('sw')}${plate('so')}${cables()}<g id="wallpics"></g><g id="over" pointer-events="none"></g>${decor(x0,E,W,H)}${furnSvg()}<g id="floorpics"></g><g id="dims" pointer-events="none"></g>`;
+ room.querySelector('.night').style.opacity=dark()?1:0;
+ for(const p of S.p){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','pic');g.dataset.id=p.id;g.tabIndex=0;g.setAttribute('role','button');g.setAttribute('aria-label',`${nameOf(p)}, ${fmt(p.w)} by ${fmt(p.h)}${p.floor?', on the floor':''}`);g.innerHTML=picSvg(p);$(p.floor?'floorpics':'wallpics').append(g);
+  if(!vis[p.id])vis[p.id]={x:p.x,y:p.y,a:p.tilt,v:0}}
+ place();overlay();wake()}
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+function place(){const w=walk>=0?nails():null;for(const g of room.querySelectorAll('.pic')){const p=S.p.find(q=>q.id==g.dataset.id),v=vis[p.id],dy=p.floor?S.H+9-(p.h/2)+(p.h/2-v.y)*1:pyy(v.y);
+  g.setAttribute('transform',`translate(${v.x} ${p.floor?dy:pyy(v.y)}) rotate(${p.two||p.floor?0:v.a} 0 ${-p.h/2+p.drop})`);
+  let o=1;if(w&&!p.floor){const last=w.reduce((m,n,i)=>n.p==p?i:m,0);o=walk>last?1:w[walk]&&w[walk].p==p?.55:.2}g.setAttribute('opacity',o)}}
+function wake(){if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){raf=0;let busy=false;for(const p of S.p){const v=vis[p.id];if(!v)continue;const held=drag&&drag.p==p,ox=v.x;
+  if(calm||held){v.x=p.x;v.y=p.y}else{v.x+=(p.x-v.x)*.17;v.y+=(p.y-v.y)*.17;if(Math.hypot(p.x-v.x,p.y-v.y)<.05){v.x=p.x;v.y=p.y}else busy=true}
+  if(calm)v.a=p.tilt;else{v.v+=(p.tilt-v.a)*.035-(v.x-ox)*.05;v.v*=.94;v.a=clamp(v.a+v.v,-16,16);if(Math.abs(v.v)<.01&&Math.abs(v.a-p.tilt)<.03){v.a=p.tilt;v.v=0}else busy=true}}
+ place();if(busy||drag)wake()}
+const lab=(x,y,t,o={})=>{const f=(o.f||13)/scale,w=t.length*f*.58+8/scale;x=clamp(x,VB.x+w/2+1,VB.x+VB.w-w/2-1);return`<rect x="${x-w/2}" y="${y-f*.8}" width="${w}" height="${f*1.6}" rx="${3/scale}" fill="#fffaf0"/><text x="${x}" y="${y+f*.35}" font-size="${f}" text-anchor="middle" font-weight="700" fill="#2a1b26">${t}</text>`};
+function overlay(){const N=nails(),r=9.5/scale;let s='',d='';for(const g of guides)s+=g.v!=null?`<path d="M${g.v} 0V${S.H}" stroke="#fff" stroke-width="${1.6/scale}" stroke-dasharray="4 3"/>`:`<path d="M0 ${pyy(g.h)}H${S.W}" stroke="#fff" stroke-width="${1.6/scale}" stroke-dasharray="4 3"/>`;
+ if(walk<0)N.forEach((n,i)=>{s+=`<circle cx="${n.x}" cy="${pyy(n.y)}" r="${r}" fill="${cable(n)?'#e8792a':'#f1c64a'}" stroke="#2a1b26" stroke-width="${1.6/scale}"/><text x="${n.x}" y="${pyy(n.y)+r*.42}" font-size="${r*1.25}" font-weight="700" text-anchor="middle" fill="#2a1b26">${i+1}</text>`});
+ else{N.slice(0,walk).forEach(n=>s+=`<circle cx="${n.x}" cy="${pyy(n.y)}" r="${3/scale}" fill="#f1c64a" stroke="#2a1b26" stroke-width="${1/scale}"/>`);const n=N[walk];if(n){const y=pyy(n.y),xe=S.xr=='l'?0:S.W,ye=S.yr=='f'?S.H:0,sw=3/scale,t=7/scale;
+  const line=`M${xe} ${y}H${n.x}M${n.x} ${ye}V${y}M${xe+(xe?-1:1)*sw/2} ${y-t}V${y+t}M${n.x-t} ${ye}H${n.x+t}`;
+  d=`<path d="${line}" stroke="#fffaf0" stroke-width="${sw*2.2}" fill="none"/><path d="${line}" stroke="#c8321f" stroke-width="${sw}" fill="none"/><circle cx="${n.x}" cy="${y}" r="${7/scale}" fill="#f1c64a" stroke="#2a1b26" stroke-width="${2/scale}"/>`+lab((xe+n.x)/2,y-15/scale,fmt(Math.abs(n.x-xe)),{f:15})+lab(n.x,(ye+y)/2,fmt(Math.abs(n.y-(S.yr=='f'?0:S.H))),{f:15})}}
+ $('over').innerHTML=s;$('dims').innerHTML=d}
+/* ---- panels ---- */
+const seg=(id,cur,opts,fn)=>{$(id).innerHTML=opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v==cur}">${t}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b){fn(b.dataset.v);$(id).querySelector(`[data-v="${b.dataset.v}"]`)?.focus({preventScroll:true})}}};
+function panels(){const N=nails(),up=S.p.filter(p=>!p.floor),pr=problems(),cb=N.filter(cable);
+ const li=[];if(note)li.push(`<li>${esc(note)}</li>`);
+ li.push(up.length?`<li>${up.length} picture${up.length>1?'s':''}, ${N.length} nail${N.length>1?'s':''}. The middle of the group is ${fmt((b=>(b.b+b.t)/2)(bounds(up.map(p=>({p,x:p.x,y:p.y})))))} from the floor.</li>`:'<li>Nothing on the wall yet.</li>');
+ pr.slice(0,2).forEach(t=>li.push(`<li class="w">${esc(t)}</li>`));if(pr.length>2)li.push(`<li class="w">And ${pr.length-2} more like that.</li>`);
+ if(cb.length)li.push(`<li class="w">${cb.length==1?'One nail is':cb.length+' nails are'} where cables may run.</li>`);$('status').innerHTML=li.join('');
+ seg('xref',S.xr,[['l','From left wall'],['r','From right wall']],v=>{S.xr=v;commit()});seg('yref',S.yr,[['f','From floor'],['c','From ceiling']],v=>{S.yr=v;commit()});
+ $('nails').innerHTML=N.length?N.map((n,i)=>`<li><span class="n">${i+1}</span><b>${fmt(X(n))} across, ${fmt(Y(n))} ${S.yr=='f'?'up':'down'}</b><small>${esc(nameOf(n.p))}${n.side?', '+n.side+' nail':''}${cable(n)?` <span class="w">${cable(n)}</span>`:''}</small></li>`).join(''):'<li>Drag a picture up off the floor, or add one.</li>';
+ $('start').disabled=!N.length;$('undo').disabled=!hist.length;$('gap').value=S.gap;$('gapv').textContent=fmt(S.gap);
+ document.querySelectorAll('.u').forEach(e=>e.textContent=S.unit);const f=furn();
+ const set=(i,v)=>{const e=$(i);e.step=S.unit=='cm'?1:.5;if(document.activeElement!=e)e.value=v};set('W',toU(S.W));set('H',toU(S.H));set('FH',f?toU(S.f.h):'');$('FH').disabled=!f;$('furn').value=S.f.t;
+ $('sw').checked=S.sw.on;$('so').checked=S.so.on;$('cab').checked=S.cab;
+ $('paint').innerHTML=PAINTS.map(([n,c],i)=>`<button data-i="${i}" aria-pressed="${i==S.paint}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('');$('paintl').textContent='Paint: '+PAINTS[S.paint][0];
+ seg('units',S.unit,[['cm','Centimetres'],['in','Inches']],v=>{S.unit=v;editor(true);commit()})}
+const X=n=>S.xr=='l'?n.x:S.W-n.x,Y=n=>S.yr=='f'?n.y:S.H-n.y;
+let edId=null;
+function editor(force){const p=S.p.find(q=>q.id==sel);if(!force&&edId===(p?p.id:-1)&&p){$('floorb').textContent=p.floor?'Hang it up':'Take it down';return}edId=p?p.id:-1;
+ const add=`<div class="row"><button id="add">Add a picture</button>${p?'<button id="dup">Another like this</button>':''}</div>`;
+ if(!p){$('edit').innerHTML=`<h2>Your pictures</h2><p class="hint">Tap a picture on the wall to give it its real size.</p>${add}`;return}
+ $('edit').innerHTML=`<h2>${esc(nameOf(p))}</h2><div class="f"><label>Width, ${S.unit}<input type="number" id="pw" step="${S.unit=='cm'?.5:.125}" value="${toU(p.w)}"></label><label>Height, ${S.unit}<input type="number" id="ph" step="${S.unit=='cm'?.5:.125}" value="${toU(p.h)}"></label></div>
+ <div class="seg" id="two"></div><div class="f"><label>Drop, ${S.unit}<input type="number" id="pd" step="${S.unit=='cm'?.5:.125}" value="${toU(p.drop)}"></label><label ${p.two?'':'hidden'}>Between nails, ${S.unit}<input type="number" id="ps" step="${S.unit=='cm'?.5:.125}" value="${toU(p.sp)}"></label></div>
+ <p class="hint">The drop is how far the nail sits below the top of the frame.</p>
+ <label id="fl2">Frame</label><div class="sw" id="fc" role="group" aria-labelledby="fl2">${FRAMES.map((c,i)=>`<button data-i="${i}" aria-pressed="${i==p.col}" aria-label="${['Black','White','Wood','Gold','Red'][i]}" style="background:${c}"></button>`).join('')}</div>
+ <div class="row" style="margin-bottom:10px"><button id="swap">Different picture</button><label class="file">Use my photo<input type="file" id="photo" accept="image/*"></label><button id="turn">Turn it round</button><button id="floorb">${p.floor?'Hang it up':'Take it down'}</button><button id="del">Remove</button></div>${add}`;
+ seg('two',p.two?1:0,[[0,'One nail'],[1,'Two nails']],v=>{push();p.two=v=='1';if(p.two){if(!p.sp)p.sp=Math.round(p.w*.6);p.tilt=0}editor(true);commit()});
+ const num=(i,k,lo,hi)=>{const e=$(i);e.onchange=()=>{const v=fromU(parseFloat(e.value));if(v>=lo&&v<=hi()){push();p[k]=v;p.drop=Math.min(p.drop,p.h*.9);p.sp=Math.min(p.sp,p.w);if(p.floor)p.y=p.h/2;commit()}for(const[a,b]of[['pw','w'],['ph','h'],['pd','drop'],['ps','sp']])if($(a))$(a).value=toU(p[b])}};
+ num('pw','w',5,()=>S.W);num('ph','h',5,()=>S.H);num('pd','drop',0,()=>p.h*.9);num('ps','sp',1,()=>p.w)}
+function commit(){save();if(walk>=0&&walk>nails().length)walk=-1;paint()}
+function paint(){measure();const a=document.activeElement,id=a?.dataset?.id,k=a?.dataset?.k;drawRoom();if(id)room.querySelector(`[data-id="${id}"]`)?.focus({preventScroll:true});else if(k)room.querySelector(`[data-k="${k}"]`)?.focus({preventScroll:true});panels();editor();walkCard()}
+/* ---- one nail at a time ---- */
+function walkCard(){const c=$('walk'),N=nails();c.hidden=walk<0;$('arr').hidden=$('status').hidden=walk>=0;if(walk<0)return;const n=N[walk];
+ c.innerHTML=n?`<h2>Nail ${walk+1} of ${N.length}: ${esc(nameOf(n.p))}${n.side?', '+n.side+' side':''}</h2><div class="nums"><div><span class="big">${fmt(X(n))}</span>from the ${S.xr=='l'?'left':'right'} wall</div><div><span class="big">${fmt(Y(n))}</span>${S.yr=='f'?'up from the floor':'down from the ceiling'}</div></div>${cable(n)?`<p style="color:var(--warn);font-weight:700;margin:0 0 12px">Careful: this one is ${cable(n)}, where cables may run.</p>`:''}<div class="row"><button class="go" id="wn">That one's in</button><button id="wb">${walk?'Back':'Not yet'}</button>${walk?'<button id="wx">Stop</button>':''}</div>`
+ :`<h2>That's all ${N.length>1?N.length+' nails':'of it, one nail'}.</h2><p>Hang them up, stand back, and tell nobody how long it took.</p><div class="row"><button class="go" id="wx">Done</button><button id="wb">Back</button></div>`}
+$('walk').onclick=e=>{const i=e.target.id;if(!i)return;const N=nails();if(i=='wn'){const n=N[walk];walk++;if(!calm&&!n.p.two&&vis[n.p.id])vis[n.p.id].v=2.4}else if(i=='wb')walk--;else if(i=='wx')walk=-1;else return;paint();($(i)||$('wn')||$('wx')||$('start')).focus({preventScroll:true})};
+$('start').onclick=()=>{walk=0;paint();room.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});$('wn').focus({preventScroll:true})};
+/* ---- moving things ---- */
+const pt=e=>{const r=room.getBoundingClientRect();return{x:VB.x+(e.clientX-r.left)/scale,y:S.H-(e.clientY-r.top)/scale}};
+function snap(p){guides=[];const th=6/scale,g=S.gap,cx=[[S.W/2,S.W/2]],cy=[[eye,eye]],f=furn();if(f)cx.push([f.x,f.x]);
+ for(const q of S.p)if(q!=p&&!q.floor){const b=box(q);cx.push([q.x,q.x],[b.l+p.w/2,b.l],[b.r-p.w/2,b.r],[b.r+g+p.w/2,b.r+g],[b.l-g-p.w/2,b.l-g]);cy.push([q.y,q.y],[b.t-p.h/2,b.t],[b.b+p.h/2,b.b],[b.t+g+p.h/2,b.t+g],[b.b-g-p.h/2,b.b-g])}
+ const near=(l,v)=>l.reduce((m,c)=>Math.abs(c[0]-v)<Math.abs((m?m[0]:1e9)-v)?c:m,null);const a=near(cx,p.x),b=near(cy,p.y);if(a&&Math.abs(a[0]-p.x)<th){p.x=a[0];guides.push({v:a[1]})}if(b&&Math.abs(b[0]-p.y)<th){p.y=b[0];guides.push({h:b[1]})}}
+room.addEventListener('pointerdown',e=>{if(walk>=0||e.button)return;const g=e.target.closest('.pic,.thing');if(!g){if(sel){sel=0;paint()}return}const o=pt(e),snapS=JSON.stringify(S);
+ if(g.dataset.id){const p=S.p.find(q=>q.id==g.dataset.id);drag={p,ox:p.x-o.x,oy:p.y-o.y,sx:e.clientX,sy:e.clientY,snapS,moved:false};sel=p.id}else{const t=S[g.dataset.k];drag={t,k:g.dataset.k,ox:t.x-o.x,oy:(t.y||0)-o.y,sx:e.clientX,sy:e.clientY,snapS,moved:false}}
+ try{room.setPointerCapture(e.pointerId)}catch{}wake()});
+room.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;if(!drag.moved){drag.moved=true;hist.push(drag.snapS);note=''}const o=pt(e);
+ if(drag.p){const p=drag.p,was=p.floor;p.x=clamp(o.x+drag.ox,p.w/2,S.W-p.w/2);p.y=clamp(o.y+drag.oy,p.h/2,S.H-p.h/2);p.floor=p.y-p.h/2<14;p.tilt=0;if(p.floor){p.y=p.h/2;guides=[]}else snap(p);if(was!=p.floor)drawRoom()}
+ else moveThing(drag.k,o.x+drag.ox,o.y+drag.oy);
+ light()});
+function moveThing(k,x,y){const w=k=='f'?furn().w/2:k=='sw'?4.3:7.3;S[k].x=clamp(Math.round(x),w,S.W-w);if(k!='f')S[k].y=clamp(Math.round(y),14,S.H-6)}
+function light(){if(drag&&drag.t)drawRoom();else{const b=findBad();if([...b].join()!=[...problemIds].join())drawRoom();else overlay()}panels();wake()}
+const drop=()=>{if(!drag)return;const d=drag;drag=null;guides=[];if(!d.moved&&d.p&&d.p.tilt){hist.push(d.snapS);d.p.tilt=0}if(d.p&&d.moved){d.p.x=Math.round(d.p.x*10)/10;d.p.y=Math.round(d.p.y*10)/10;S.p.sort((a,b)=>(a==d.p)-(b==d.p))}commit()};
+room.addEventListener('pointerup',drop);room.addEventListener('pointercancel',drop);
+room.addEventListener('touchstart',e=>{if(e.target.closest('.pic,.thing')&&walk<0)e.preventDefault()},{passive:false});
+room.addEventListener('keydown',e=>{const g=e.target.closest('.pic,.thing');if(!g||walk>=0)return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key],p=S.p.find(q=>q.id==g.dataset.id);
+ if(d){e.preventDefault();if(!e.repeat)push();const k=e.shiftKey?10:1;if(p){sel=p.id;p.tilt=0;p.x=clamp(p.x+d[0]*k,p.w/2,S.W-p.w/2);p.y=clamp(p.floor&&d[1]>0?p.h/2+20:p.y+d[1]*k,p.h/2,S.H-p.h/2);p.floor=p.y-p.h/2<14;if(p.floor)p.y=p.h/2}else{const t=S[g.dataset.k];moveThing(g.dataset.k,t.x+d[0]*k,(t.y||0)+d[1]*k)}note='';commit()}
+ else if(p&&(e.key=='Enter'||e.key==' ')){e.preventDefault();sel=p.id;if(p.tilt){push();p.tilt=0}commit()}else if(p&&(e.key=='Delete'||e.key=='Backspace')){e.preventDefault();remove(p)}});
+function remove(p){push();S.p=S.p.filter(q=>q!=p);delete vis[p.id];sel=0;note='';commit()}
+function hang(p){ // first clear spot, else the floor
+ let best=null;for(let y=60;y<S.H;y+=4)for(let x=p.w/2+8;x<=S.W-p.w/2-8;x+=4){if(!legal(p,x,y)||S.p.some(q=>q!=p&&!q.floor&&hit(boxOf(x,y,p.w,p.h),box(q),S.gap)))continue;const c=Math.hypot(x-midX(),(y-eye)*1.5)+hazard([{p,x,y}])*80;if(!best||c<best.c)best={c,x,y}}
+ if(best)Object.assign(p,{x:best.x,y:best.y,floor:false});else{p.floor=true;p.y=p.h/2;p.x=clamp(p.x||60,p.w/2,S.W-p.w/2);note=`No clear space for ${nameOf(p)}, so it's on the floor.`}}
+$('edit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=S.p.find(q=>q.id==sel);note='';
+ if(b.id=='add'||b.id=='dup'){if(S.p.length>=24){note='That\'s 24 pictures. Any more and it stops being a wall.';return paint()}push();const used=new Set(S.p.map(q=>q.art)),art=b.id=='dup'?p.art:Math.max(0,ART.findIndex((_,i)=>!used.has(i))),n=b.id=='dup'?{...p,id:nid++,tilt:0}:P(art,30,40,{col:nid%5});S.p.push(n);hang(n);sel=n.id;vis[n.id]={x:n.x,y:n.y,a:0,v:calm||n.two?0:2.5};commit();return}
+ if(!p)return;
+ if(b.id=='del')return remove(p);if(b.parentElement.id=='fc'){push();p.col=+b.dataset.i;editor(true);commit();$('fc').children[p.col].focus({preventScroll:true})}
+ if(b.id=='swap'){push();p.photo='';p.art=p.art>=ART.length-1?-1:p.art+1;p.round=p.art<0;editor(true);commit();$('swap').focus({preventScroll:true})}
+ if(b.id=='turn'){push();[p.w,p.h]=[p.h,p.w];p.sp=Math.min(p.sp,p.w*.8);p.drop=Math.min(p.drop,p.h*.9);if(p.floor)p.y=p.h/2;editor(true);commit();$('turn').focus({preventScroll:true})}
+ if(b.id=='floorb'){push();if(p.floor)hang(p);else{p.floor=true;p.tilt=0;p.y=p.h/2}commit()}});
+$('edit').addEventListener('change',e=>{if(e.target.id!='photo'||!e.target.files[0])return;const p=S.p.find(q=>q.id==sel),u=URL.createObjectURL(e.target.files[0]),im=new Image;im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);push();p.photo=c.toDataURL('image/jpeg',.8);p.round=false;URL.revokeObjectURL(u);editor(true);commit()};im.onerror=()=>{note="That file wouldn't open as a picture.";paint()};im.src=u});
+for(const k of['salon','line','tops','grid'])$(k).onclick=()=>{if(S.p.length)arrange(k)};
+$('undo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());note='';editor(true);commit()};
+$('gap').oninput=e=>{S.gap=+e.target.value;save();$('gapv').textContent=fmt(S.gap)};
+$('reset').onclick=()=>{push();const n=nid;S=fresh();nid=Math.max(n,nid);vis={};sel=0;note='Back to the mess. Undo brings yours back.';commit()};
+$('print').onclick=()=>window.print();
+const wnum=(i,lo,hi,f)=>{$(i).onchange=e=>{const v=fromU(parseFloat(e.target.value));if(v>=lo&&v<=hi){push();f(v);fitIn();commit()}e.target.value=toU({W:S.W,H:S.H,FH:S.f.h}[i])}};
+function fitIn(){for(const p of S.p){p.x=clamp(p.x,p.w/2,Math.max(p.w/2,S.W-p.w/2));if(!p.floor)p.y=clamp(p.y,p.h/2,Math.max(p.h/2,S.H-p.h/2))}const f=furn();if(f)S.f.x=clamp(S.f.x,f.w/2,S.W-f.w/2);for(const k of['sw','so']){S[k].x=clamp(S[k].x,8,S.W-8);S[k].y=clamp(S[k].y,14,S.H-6)}}
+wnum('W',100,1200,v=>S.W=v);wnum('H',180,500,v=>S.H=v);wnum('FH',20,160,v=>S.f.h=v);
+$('furn').onchange=e=>{push();S.f.t=e.target.value;if(FURN[S.f.t])S.f.h=FURN[S.f.t].h;fitIn();commit()};
+for(const k of['sw','so'])$(k).onchange=e=>{push();S[k].on=e.target.checked;commit()};$('cab').onchange=e=>{S.cab=e.target.checked;commit()};
+$('paint').onclick=e=>{const b=e.target.closest('button');if(b){push();S.paint=+b.dataset.i;commit();$('paint').children[S.paint].focus({preventScroll:true})}};
+let lw=0;new ResizeObserver(()=>{if(room.clientWidth!=lw){lw=room.clientWidth;paint()}}).observe(room);
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>paint());
+paint();
+window.__nail={get state(){return JSON.parse(JSON.stringify(S))},get nails(){return nails().map(n=>({x:n.x,y:n.y,id:n.p.id,side:n.side,cable:cable(n)}))},get problems(){return problems()},get walk(){return walk},get settled(){return!raf&&!drag},at(id){const p=S.p.find(q=>q.id==id),r=room.getBoundingClientRect();return{x:r.left+(p.x-VB.x)*scale,y:r.top+(S.H-p.y+(p.floor?9:0))*scale}},get scale(){return scale}};
+}
+</script>
+</body></html>
