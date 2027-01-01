@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>No Spotty Tails</title>
+<meta name="theme-color" content="#dba24b" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#3a2413" media="(prefers-color-scheme:dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oi&family=Radio+Canada+Big:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--fur:light-dark(#dba24b,#3a2413);--ink:light-dark(#26150d,#fbeed8);--soft:light-dark(#67503f,#cdb79d);
+--card:light-dark(#fff9ee,#24160d);--line:light-dark(#dcc7a6,#57402c);
+--stage:light-dark(#a9dcd6,#1f5b5c);--stage2:light-dark(#8ccbc4,#174849);
+--on:light-dark(#26150d,#fbeed8);--onink:light-dark(#fff9ee,#24160d);--hot:light-dark(#b3261e,#ff9a86);
+--body:'Radio Canada Big',system-ui,sans-serif;--disp:'Oi','Arial Black',system-ui,serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fur);color:var(--ink);font:400 17px/1.5 var(--body);overflow-x:hidden}
+#pelt{position:fixed;inset:0;z-index:-1;background-size:520px 520px;opacity:0;transition:opacity 1.2s}
+.wrap{width:min(1060px,100% - 32px,max(760px,(100vh - 285px)*1.82));margin:0 auto;padding:22px 0 56px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;margin-bottom:16px}
+h1{font:400 clamp(30px,5.2vw,54px)/1.12 var(--disp);margin:0;color:#26150d;-webkit-text-stroke:8px #fffdf7;paint-order:stroke fill;padding:4px 6px}
+.lede{margin:0;background:var(--card);padding:9px 15px;border-radius:12px;flex:1 1 300px;max-width:52ch}
+h2{font:400 clamp(22px,3vw,30px)/1.25 var(--disp);margin:0 0 14px}
+button{font:600 15px/1.2 var(--body);color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+button:disabled{opacity:.45;cursor:default;border-color:transparent}
+:focus-visible{outline:3px solid #1d5fd6;outline-offset:2px}
+@media (prefers-color-scheme:dark){:focus-visible{outline-color:#9cc4ff}}
+.animals{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:8px}
+.animals button{padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;font-size:14px}
+.animals canvas{width:100%;max-width:92px;height:auto;display:block}
+.animals button canvas{filter:none}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:var(--stage);background-image:linear-gradient(var(--stage) 78%,var(--stage2) 78%)}
+.stage canvas{display:block;width:100%;height:auto;aspect-ratio:400/220}
+#art{touch-action:none;cursor:crosshair}
+#over{position:absolute;inset:0;pointer-events:none}
+.stage .wrapc{width:100%}
+#hint{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;font-weight:600;font-size:clamp(16px,2.4vw,22px);padding:0 24px;color:light-dark(#12393a,#dff5f2)}
+.under{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+#again{flex:none}
+#count{background:#26150d;color:#fff9ee;border-radius:10px;padding:10px 15px;font-weight:600;min-height:44px;line-height:1.4}
+.bench{background:var(--card);border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 34px}
+.bench button{border-color:var(--line);background:transparent}
+.bench button:hover{border-color:var(--ink)}
+.bench button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.grp>b{display:block;margin-bottom:7px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:7px}
+.row button{display:inline-flex;align-items:center;gap:8px;padding:8px 12px}
+.dot{display:inline-block;border-radius:50%;background:currentColor}
+.dye{width:46px;height:46px;min-height:46px;padding:0!important;border-radius:50%!important;overflow:hidden;border-width:3px!important}
+.dye[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.dye canvas{width:100%;height:100%;display:block}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:light-dark(#26150d,#f0b65c);cursor:pointer}
+.ends{display:flex;justify-content:space-between;color:var(--soft);font-size:15px}
+#sizesay{margin:6px 0 0;min-height:3em}
+.panel{background:var(--card);border-radius:14px;padding:26px clamp(18px,4vw,40px) 30px;margin-top:22px}
+.panel p{max-width:64ch;margin:0 0 14px}
+ul.goals{list-style:none;margin:0;padding:0}
+.goals li{display:flex;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.goals li:first-child{border-top:0}
+.blob{flex:none;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--ink)}
+.goals li.done .blob{background:#26150d;box-shadow:inset 0 0 0 5px #e6a73f}
+.goals small{display:block;font-size:15px;color:var(--soft)}
+.goals li.done small{color:var(--ink)}
+#taperbox{position:relative;border-radius:12px;overflow:hidden;background:var(--stage);margin:18px 0 12px}
+#taper{display:block;width:100%;height:auto;aspect-ratio:400/130}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 30px;margin-bottom:8px}
+.two label{font-weight:600}
+#tapersay{font-weight:600;min-height:1.5em}
+a{color:inherit}
+.src{font-size:15px;color:var(--soft)}
+@media(max-width:700px){
+ .wrap{width:calc(100% - 24px);padding-top:14px}
+ h1{-webkit-text-stroke-width:7px}
+ .animals{grid-template-columns:repeat(4,1fr)}.animals canvas{max-width:66px}
+ .bench{grid-template-columns:minmax(0,1fr);padding:16px 14px}
+ .stage{margin:0 -12px;border-radius:0}
+ .two{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){#pelt{transition:none}}
+</style>
+</head><body>
+<div id="pelt" aria-hidden="true"></div>
+<div class="wrap">
+<header>
+<h1>No Spotty Tails</h1>
+<p class="lede">Draw an animal and it grows its own coat. Fat parts come out spotted and thin parts come out banded, and you don't get a say.</p>
+</header>
+<div class="animals" id="animals" role="group" aria-label="Animals to start from"></div>
+<div class="stage">
+<canvas id="art" role="img" aria-label="An animal growing its coat. Drag to draw more of it."></canvas>
+<canvas id="over" aria-hidden="true"></canvas>
+<div id="hint" hidden>Drag to draw. Start with the head,<br>and the first eye's on the house.</div>
+</div>
+<div class="under">
+<div id="count" role="status"></div>
+<button id="again">Grow it again</button>
+</div>
+<div class="bench">
+<div class="grp"><b id="lt">Draw on it</b><div class="row" role="group" aria-labelledby="lt" id="tools"></div></div>
+<div class="grp"><b id="ls">How big was it when the coat set?</b>
+<input type="range" id="size" min="0" max="100" step="1" aria-labelledby="ls" aria-describedby="sizesay">
+<div class="ends"><span>Mouse</span><span>Elephant</span></div><p id="sizesay"></p></div>
+<div class="grp"><b id="lk">Pattern</b><div class="row" role="group" aria-labelledby="lk" id="kinds"></div></div>
+<div class="grp"><b id="ld">Colours</b><div class="row" role="group" aria-labelledby="ld" id="dyes"></div></div>
+</div>
+
+<section class="panel"><h2>Five to grow</h2>
+<ul class="goals" id="goals"></ul></section>
+
+<section class="panel"><h2>Why the tail can't have spots</h2>
+<p>Alan Turing worked out the trick in 1952. Two substances spread through a sheet of skin. One makes more of both. The other shuts things down, and it travels faster. Start with a faint, random smudge and the two of them settle into blobs that keep a set distance apart.</p>
+<p>A flank has room for blobs side by side. A tail has room for one at a time, so the blob spreads until it meets itself round the back, and that's a band. Here's a tail laid flat. Pinch either end.</p>
+<div id="taperbox"><canvas id="taper" role="img" aria-label="A tapering strip of skin growing spots at its wide end and bands at its thin end"></canvas></div>
+<div class="two"><div><label for="wl">Left end</label><input type="range" id="wl" min="7" max="112" value="108"></div>
+<div><label for="wr">Right end</label><input type="range" id="wr" min="7" max="112" value="7"></div></div>
+<p id="tapersay" role="status"></p>
+<p>James Murray spotted what follows from this in the 1980s. A spotted animal can have a striped tail. A striped animal can't have a spotted one, because a tail is never fatter than the body it's attached to.</p>
+</section>
+
+<section class="panel"><h2>Does it hold at the zoo?</h2>
+<p>Mostly. Leopards, cheetahs and genets start the tail in spots and finish it in rings. Tigers are striped all the way down. The Valais Blackneck goat is black at the front and white at the back with one line between them, which is what you get when there's only room for a single change.</p>
+<p>In 2021 researchers looking at unborn kittens found a gene called Dkk4 already switched on in the shape of a tabby pattern, before there was any hair to colour. The coat really is laid out while the animal's tiny.</p>
+<p>Nobody has caught the exact pair of substances at work in a leopard, and real skin has more going on than two equations. Every coat on this page comes from those two equations, though, including the one behind this text.</p>
+<p class="src">Turing, <i>The Chemical Basis of Morphogenesis</i> (1952). Murray, <i>How the Leopard Gets Its Spots</i>, Scientific American (1988). Kaelin, McGowan and Barsh, Nature Communications (2021). The equations used here are the version by Barrio, Varea, Aragón and Maini (1999), with my own settings.</p>
+</section>
+</div>
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s);
+const clamp=(x,a,b)=>x<a?a:x>b?b:x, ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const L0=5.2; // pattern spacing, in cells, when delta = 1 (measured)
+const KIN={spots:{r1:1,r2:.62},stripes:{r1:3,r2:0}};
+
+/* ---------- the two substances ---------- */
+class Skin{
+  constructor(W,H,wrap){this.W=W;this.H=H;this.wrap=wrap;this.lam=22;this.kind='spots';this.sd=new Float32Array(W*H).fill(-99);this.f=0;this.n=0;this.rate=1;this.T=0;this.setF(1)}
+  setF(f){ // grid coarseness; carries the pattern across
+    const o={f:this.f,gw:this.gw,gh:this.gh,U:this.U,V:this.V};
+    this.f=f;this.gw=Math.ceil(this.W/f);this.gh=Math.ceil(this.H/f);
+    const N=this.gw*this.gh;this.U=new Float32Array(N);this.V=new Float32Array(N);this.id=new Int32Array(N).fill(-1);
+    if(o.f){for(let y=0;y<this.gh;y++)for(let x=0;x<this.gw;x++){
+      const X=Math.min(o.gw-1,((x+.5)*f/o.f)|0),Y=Math.min(o.gh-1,((y+.5)*f/o.f)|0);
+      this.U[y*this.gw+x]=o.U[Y*o.gw+X];this.V[y*this.gw+x]=o.V[Y*o.gw+X]}}
+    this.build(true)}
+  setLam(l){this.lam=l;const f=this.wrap?1:l<16?1:l<36?2:l<130?4:8;if(f!==this.f)this.setF(f);this.wake()}
+  wake(){this.rate=1;this.T=0}
+  inside(x,y){const f=this.f,X=Math.min(this.W-1,(x*f+f/2)|0),Y=Math.min(this.H-1,(y*f+f/2)|0);return this.sd[Y*this.W+X]>-(f-1)*.45}
+  build(keep){
+    if(this.n&&!keep)this.flush();
+    const{gw,gh,id}=this,old=id.slice();id.fill(-1);const c=[];
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)if(this.wrap||this.inside(x,y)){const p=y*gw+x;id[p]=c.length;c.push(p)}
+    const n=this.n=c.length;this.c=Int32Array.from(c);this.nb=new Int32Array(n*4);
+    this.u=new Float32Array(n);this.v=new Float32Array(n);this.a=new Float32Array(n);this.b=new Float32Array(n);
+    for(let i=0;i<n;i++){const p=c[i],x=p%gw,y=(p/gw)|0;let q;
+      const at=(X,Y)=>{if(this.wrap){X=(X+gw)%gw;Y=(Y+gh)%gh}else if(X<0||Y<0||X>=gw||Y>=gh)return i;q=id[Y*gw+X];return q<0?i:q};
+      this.nb[i*4]=at(x-1,y);this.nb[i*4+1]=at(x+1,y);this.nb[i*4+2]=at(x,y-1);this.nb[i*4+3]=at(x,y+1);
+      if(old[p]<0&&!keep){this.u[i]=(Math.random()-.5)*.08;this.v[i]=(Math.random()-.5)*.08}else{this.u[i]=this.U[p];this.v[i]=this.V[p]}}
+    // rings of cells just outside borrow a neighbour's value, so edges draw cleanly
+    this.ring=[];const seen=id.slice();let front=c;
+    for(let k=0;k<3&&!this.wrap;k++){const nx=[];for(const p of front){const x=p%gw,y=(p/gw)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=gw||Y>=gh)continue;const q=Y*gw+X;if(seen[q]===-1){seen[q]=-2;this.ring.push(q,p);nx.push(q)}}}front=nx}
+    this.flush();this.wake()}
+  flush(){const{c,u,v,U,V,ring}=this;if(!c)return;for(let i=0;i<c.length;i++){U[c[i]]=u[i];V[c[i]]=v[i]}if(ring)for(let i=0;i<ring.length;i+=2){U[ring[i]]=U[ring[i+1]];V[ring[i]]=V[ring[i+1]]}}
+  seed(){for(let i=0;i<this.n;i++){this.u[i]=(Math.random()-.5)*.08;this.v[i]=(Math.random()-.5)*.08}this.flush();this.wake()}
+  run(T){ // advance T units of time
+    const n=this.n;if(!n)return;
+    const de=(this.lam/this.f/L0)**2,dt=Math.min(.22/de,.16),cd=de*dt,cu=cd*.2,steps=Math.max(1,Math.round(T/dt));
+    const{r1,r2}=KIN[this.kind],al=.9,be=-1.1,ga=-1.25,nb=this.nb;let{u,v,a,b}=this,ch=0;
+    for(let s=0;s<steps;s++){
+      for(let i=0,j=0;i<n;i++,j+=4){const A=u[i],B=v[i],k0=nb[j],k1=nb[j+1],k2=nb[j+2],k3=nb[j+3],q=al*r1*A*B*B,r=r2*A*B;
+        a[i]=A+cu*(u[k0]+u[k1]+u[k2]+u[k3]-4*A)+dt*(al*A-q+B-r);
+        b[i]=B+cd*(v[k0]+v[k1]+v[k2]+v[k3]-4*B)+dt*(be*B+q+ga*A+r)}
+      if(s===steps-1)for(let i=0;i<n;i++)ch=Math.max(ch,Math.abs(a[i]-u[i]));
+      let t=u;u=a;a=t;t=v;v=b;b=t}
+    this.u=u;this.v=v;this.a=a;this.b=b;this.rate=ch/dt;this.T+=T;this.flush()}
+  get settled(){return this.n===0||(this.T>40&&this.rate<.0012)||this.T>420}
+  /* name every dark patch: spot, band or squiggle */
+  census(thr){
+    const{gw,gh,id,U}=this,f2=this.f*this.f,lab=new Int8Array(gw*gh),out=[],lam=this.lam;let dark=0,light=0;
+    const flood=(p0,want)=>{const st=[p0],cells=[];lab[p0]=1;while(st.length){const p=st.pop();cells.push(p);const x=p%gw,y=(p/gw)|0;
+      for(let k=0;k<4;k++){const X=x+(k===0)-(k===1),Y=y+(k===2)-(k===3);if(X<0||Y<0||X>=gw||Y>=gh)continue;const q=Y*gw+X;if(!lab[q]&&id[q]>=0&&(U[q]>thr)===want){lab[q]=1;st.push(q)}}}return cells};
+    for(const p of this.c||[]){if(lab[p])continue;const want=U[p]>thr,cells=flood(p,want);
+      if(cells.length*f2<Math.max(5,lam*lam*.02))continue;
+      if(!want){light++;continue}
+      dark+=cells.length;
+      const edge=new Set();let peri=0,sx=0,sy=0,cu=0;
+      for(const q of cells){const x=q%gw,y=(q/gw)|0;sx+=x;sy+=y;let out_=0,ot=0;
+        for(let k=0;k<4;k++){const X=x+(k===0)-(k===1),Y=y+(k===2)-(k===3),z=Y*gw+X;if(X<0||Y<0||X>=gw||Y>=gh||id[z]<0)out_++;else if(U[z]<=thr)ot++}
+        if(out_){edge.add(q);cu+=out_}peri+=out_+ot}
+      const m=cells.length;sx/=m;sy/=m;let xx=0,yy=0,xy=0;for(const q of cells){const x=q%gw-sx,y=((q/gw)|0)-sy;xx+=x*x;yy+=y*y;xy+=x*y}
+      const d=Math.hypot(xx-yy,2*xy),el=Math.sqrt((xx+yy+d+m*.17)/(Math.max(0,xx+yy-d)+m*.17));
+      let groups=0;const left=new Set(edge);
+      while(left.size){const s0=left.values().next().value;left.delete(s0);const st=[s0];let g=1;while(st.length){const q=st.pop(),x=q%gw,y=(q/gw)|0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const z=(y+dy)*gw+x+dx;if(left.has(z)){left.delete(z);st.push(z);g++}}}if(g*this.f>=3)groups++}
+      const type=groups>1||cu/peri>.58?'band':el>2.3?'squiggle':'spot';
+      out.push({type,x:(sx+.5)*this.f,y:(sy+.5)*this.f,area:m*f2})}
+    const c={spot:0,band:0,squiggle:0,light,share:this.n?dark/this.n:0,list:out,area:this.n*f2};for(const o of out)c[o.type]++;return c}
+}
+
+/* ---------- drawing it ---------- */
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const DYES=[
+ {name:'Leopard',base:'#e8ab4c',ink:'#27160e',mid:'#b46a24',thr:.1,hi:1.25},
+ {name:'Tabby',base:'#d9c5a4',ink:'#33271f',thr:.12},
+ {name:'Giraffe',base:'#f8e6bf',ink:'#9c4a20',thr:-.13},
+ {name:'Zebra',base:'#faf6ec',ink:'#17130f',thr:0},
+ {name:'Poison frog',base:'#2c6df2',ink:'#0c1026',thr:.1},
+ {name:'Regrettable',base:'#ff9ac2',ink:'#1f8a4c',mid:'#ffe14a',thr:.04,hi:1.3},
+].map(d=>({...d,b:hex(d.base),i:hex(d.ink),m:d.mid&&hex(d.mid)}));
+const fuzz=new Float32Array(4096).map(()=>1+(Math.random()-.5)*.07);
+function paint(cv,skin,dye,S,border){
+  const{W,H,sd,U,gw,gh,f}=skin,w=W*S,h=H*S;if(cv.width!==w){cv.width=w;cv.height=h}
+  const g=cv.getContext('2d'),im=cv._im||(cv._im=g.createImageData(w,h)),D=im.data;D.fill(0);
+  const[b0,b1,b2]=dye.b,[i0,i1,i2]=dye.i,m=dye.m,thr=dye.thr,soft=.045;
+  for(let y=0;y<h;y++){const gy=clamp((y+.5)/S-.5,0,H-1.001),y0=gy|0,fy=gy-y0;
+    const cy=clamp((y+.5)/S/f-.5,0,gh-1.001),Y0=cy|0,Fy=cy-Y0,Y1=Math.min(gh-1,Y0+1);
+    for(let x=0;x<w;x++){const gx=clamp((x+.5)/S-.5,0,W-1.001),x0=gx|0,p=y0*W+x0;
+      if(sd[p]<-10)continue;const fx=gx-x0;
+      const s=(sd[p]*(1-fx)+sd[p+1]*fx)*(1-fy)+(sd[p+W]*(1-fx)+sd[p+W+1]*fx)*fy,o=(y*w+x)*4;
+      if(s<-.35){let al=clamp((s+border)*S+.5,0,1);
+        const sp=p-4*W-1,sh=sp>=0?clamp(sd[sp]+border+.5,0,1)*.24:0;
+        D[o]=255*al;D[o+1]=253*al;D[o+2]=247*al;const A=al+sh*(1-al);if(A>0){const k=1/A;D[o]*=k;D[o+1]*=k;D[o+2]*=k}D[o+3]=A*255;continue}
+      const cx=clamp((x+.5)/S/f-.5,0,gw-1.001),X0=cx|0,Fx=cx-X0,X1=Math.min(gw-1,X0+1);
+      const u=(U[Y0*gw+X0]*(1-Fx)+U[Y0*gw+X1]*Fx)*(1-Fy)+(U[Y1*gw+X0]*(1-Fx)+U[Y1*gw+X1]*Fx)*Fy;
+      const t=ss(thr-soft,thr+soft,u);let r=b0+(i0-b0)*t,gg=b1+(i1-b1)*t,bb=b2+(i2-b2)*t;
+      if(m){const k=ss(dye.hi-.05,dye.hi+.05,u);r+=(m[0]-r)*k;gg+=(m[1]-gg)*k;bb+=(m[2]-bb)*k}
+      const e=(.8+.2*clamp(s/7,0,1))*fuzz[(x*7+y*131+(x*y&63))&4095],al=clamp((s+.35)*S,0,1);
+      D[o]=(r*e)*al+255*(1-al);D[o+1]=(gg*e)*al+253*(1-al);D[o+2]=(bb*e)*al+247*(1-al);D[o+3]=255}}
+  g.putImageData(im,0,0)}
+
+/* ---------- animals ---------- */
+const W=400,H=220;
+// [x1,y1,x2,y2,r1,r2] tapered strokes
+const line=(pts,r0,r1)=>{const o=[];for(let i=1;i<pts.length;i++){const n=pts.length-1,a=r0+(r1-r0)*(i-1)/n,b=r0+(r1-r0)*i/n;o.push([...pts[i-1],...pts[i],a,b])}return o};
+const curve=(pts,r0,r1,k=6)=>{const P=[pts[0],...pts,pts[pts.length-1]],o=[];for(let i=1;i<P.length-2;i++)for(let s=0;s<k;s++){const t=s/k,q=j=>.5*(2*P[i][j]+(P[i+1][j]-P[i-1][j])*t+(2*P[i-1][j]-5*P[i][j]+4*P[i+1][j]-P[i+2][j])*t*t+(3*P[i][j]-P[i-1][j]-3*P[i+1][j]+P[i+2][j])*t*t*t);o.push([q(0),q(1)])}o.push(pts[pts.length-1]);return line(o,r0,r1)};
+const ANIMALS={
+ cat:{name:'Long cat',kind:'spots',dye:0,size:72,eyes:[[76,68,6],[96,66,6]],nose:[78,82,3.4],s:[
+  [140,108,232,106,38,35],[132,98,98,78,26,24],[86,74,86,74,27,27],[70,56,62,34,10,2.5],[102,52,108,31,10,2.5],
+  [118,130,112,196,9,6],[146,136,148,196,8.5,6],[226,128,218,196,10,6],[248,124,254,196,10,6],[112,198,106,199,6,5.5],[148,198,142,199,6,5.5],[218,198,212,199,6,5.5],[254,198,248,199,6,5.5],
+  ...curve([[258,104],[298,126],[340,118],[360,84],[342,50],[306,42]],6,4.5)]},
+ giraffe:{name:'Giraffe',kind:'spots',dye:2,size:73,eyes:[[118,32,4.5]],nose:[95,45,2],s:[
+  [196,106,256,114,31,28],[186,92,134,38,20,11],[130,34,104,44,12,7.5],[134,26,137,13,3.5,3],[127,25,127,12,3.5,3],[141,30,154,26,5,2],
+  [182,124,176,206,7.5,4.5],[204,128,206,206,7.5,4.5],[250,130,246,206,7.5,4.5],[270,126,276,206,7.5,4.5],...curve([[280,104],[296,124],[300,152]],4,3.5)]},
+ octopus:{name:'Octopus',kind:'spots',dye:4,size:72,eyes:[[184,84,8],[216,84,8]],s:[
+  [200,56,200,80,42,40],[170,104,230,104,16,16],
+  ...curve([[168,108],[128,120],[92,98],[56,112],[34,88]],7.5,4.5),...curve([[174,112],[142,146],[104,140],[72,164],[40,152]],7.5,4.5),
+  ...curve([[184,116],[172,152],[146,172],[136,200],[108,204]],7,4.5),...curve([[194,118],[196,156],[178,178],[186,206]],7,4.5),
+  ...curve([[206,118],[208,150],[226,176],[216,206]],7,4.5),...curve([[216,116],[230,150],[256,170],[264,200],[292,204]],7,4.5),
+  ...curve([[226,112],[260,146],[298,140],[328,164],[362,152]],7.5,4.5),...curve([[232,108],[272,120],[308,98],[346,112],[368,86]],7.5,4.5)]},
+ snake:{name:'Snake',kind:'spots',dye:5,size:66,eyes:[[38,78,4.5],[52,74,4.5]],s:[
+  [34,88,56,86,9,10],...curve([[56,86],[92,104],[112,150],[150,164],[182,126],[196,76],[234,58],[266,92],[282,142],[318,158],[350,128],[362,92]],6.5,4)]},
+ goat:{name:'Goat',kind:'stripes',dye:3,size:20,eyes:[[92,62,5]],nose:[70,76,2.6],s:[
+  [150,112,252,110,36,34],[136,96,108,70,21,17],[102,64,76,74,17,9],...curve([[108,48],[118,26],[140,18],[156,28]],6,2.5),[116,60,132,66,6,3],[86,84,82,104,6,1.5],
+  [134,134,130,198,12,7.5],[158,138,160,198,12,7.5],[240,134,236,198,12,7.5],[260,130,264,198,12,7.5],[282,94,296,82,6,3]]},
+ fish:{name:'Fish',kind:'spots',dye:1,size:74,eyes:[[94,98,8]],s:[
+  [124,110,190,110,42,46],[190,110,272,110,46,15],[272,110,306,110,15,11],...curve([[304,108],[326,88],[348,60]],7,5),...curve([[304,112],[326,132],[348,160]],7,5),[170,70,214,48,14,7],[214,48,236,62,7,5],[176,152,204,182,12,5]]},
+};
+function addStroke(sd,s,k,erase,w=W,h=H){
+  const[x1,y1,x2,y2,r1,r2]=s,m=Math.max(r1,r2)+14+k,X0=Math.max(0,Math.floor(Math.min(x1,x2)-m)),X1=Math.min(w-1,Math.ceil(Math.max(x1,x2)+m)),Y0=Math.max(0,Math.floor(Math.min(y1,y2)-m)),Y1=Math.min(h-1,Math.ceil(Math.max(y1,y2)+m));
+  const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy;
+  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const t=l2?clamp(((x-x1)*dx+(y-y1)*dy)/l2,0,1):0,d=r1+(r2-r1)*t-Math.hypot(x-x1-dx*t,y-y1-dy*t),p=y*w+x;
+    if(erase)sd[p]=Math.min(sd[p],-d);
+    else{let q=Math.max(sd[p],d);if(k){const g=Math.max(0,k-Math.abs(sd[p]-d))/k;q+=g*g*k*.25}sd[p]=q}}}
+
+/* ---------- the page ---------- */
+const S=Math.min(3,Math.max(2,Math.round(Math.min(innerWidth,1060)*(devicePixelRatio||1)/W)));
+const art=$('#art'),over=$('#over'),skin=new Skin(W,H);
+art.width=over.width=W*S;art.height=over.height=H*S;art._im=null;
+const st={animal:'cat',tool:'mid',kind:'spots',dye:0,size:72,eyes:[],nose:null,mine:false,undo:[],blank:false,done:{},census:null};
+try{st.done=JSON.parse(localStorage.getItem('nospottytails')||'{}')||{}}catch(e){}
+const lamOf=s=>1800*Math.pow(7/1800,s/100);
+let dirty=true,grow=false,overDirty=true,look=[W*.3,H*.9];
+
+const GOALS=[
+ ['bands','Ten bands and not one spot','A long thin animal. A worm will do.',c=>c.band>=10&&!c.spot&&!c.squiggle],
+ ['spots','Twelve spots and not one band','Fat, with no legs to speak of.',c=>c.spot>=12&&!c.band],
+ ['half','Half one colour, half the other','Only room for a single change. Think small.',c=>c.band+c.spot+c.squiggle===1&&c.light===1&&c.share>.28&&c.share<.72],
+ ['plain','No pattern at all','Not every mouse gets one.',c=>c.area>2500&&c.band+c.spot+c.squiggle===0],
+ ['never','A striped body with a spotty tail','Nobody has managed it. If you do, check which end is the tail.',null]];
+function drawGoals(){$('#goals').innerHTML=GOALS.map(([k,t,h])=>`<li class="${st.done[k]?'done':''}" data-k="${k}"><span class="blob"></span><span>${t}${st.done[k]?' <b>Grown.</b>':''}<small>${h}</small></span></li>`).join('')}
+
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function tally(){
+  const c=st.census=skin.census(DYES[st.dye].thr);let t;
+  if(!skin.n)t='Nothing to grow on yet';
+  else{const a=[];if(c.spot)a.push(plural(c.spot,'spot'));if(c.band)a.push(plural(c.band,'band'));if(c.squiggle)a.push(plural(c.squiggle,'squiggle'));t=a.length?a.join(', '):skin.settled?'Plain all over':'Thinking about it'}
+  if($('#count').textContent!==t)$('#count').textContent=t;
+  if(skin.settled&&st.mine&&skin.n){let n=false;for(const[k,,,test]of GOALS)if(test&&!st.done[k]&&test(c)){st.done[k]=1;n=true}
+    if(n){drawGoals();try{localStorage.setItem('nospottytails',JSON.stringify(st.done))}catch(e){}}}}
+function sizeSay(){const s=st.size;$('#sizesay').textContent=
+  s<14?'Tiny. There\u2019s no room for a pattern, so it stays one colour.':s<34?'Small. Room for one or two big changes and that\u2019s it.':s<58?'Cat-sized. Big bold patches.':s<84?'Leopard-sized. Spots on the body, bands where it gets thin.':'Huge. The pattern\u2019s so fine that from across a field it just looks grey.'}
+
+function drawOver(){const g=over.getContext('2d');g.setTransform(S,0,0,S,0,0);g.clearRect(0,0,W,H);
+  if(st.nose){g.fillStyle='#1a0f0a';g.beginPath();g.ellipse(st.nose[0],st.nose[1],st.nose[2]*1.25,st.nose[2],0,0,7);g.fill()}
+  for(const[x,y,r]of st.eyes){const a=Math.atan2(look[1]-y,look[0]-x),d=Math.min(1,Math.hypot(look[0]-x,look[1]-y)/30)*r*.42;
+    g.fillStyle='#1a0f0a';g.beginPath();g.arc(x,y,r+.9,0,7);g.fill();g.fillStyle='#fffdf7';g.beginPath();g.arc(x,y,r,0,7);g.fill();
+    g.fillStyle='#1a0f0a';g.beginPath();g.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,r*.5,0,7);g.fill();
+    g.fillStyle='#fff';g.beginPath();g.arc(x+Math.cos(a)*d-r*.16,y+Math.sin(a)*d-r*.18,r*.15,0,7);g.fill()}}
+
+function syncUI(){
+  document.querySelectorAll('#animals button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.k===st.animal);b._ink()});
+  document.querySelectorAll('#tools [data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===st.tool));
+  document.querySelectorAll('#kinds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.kind));
+  document.querySelectorAll('#dyes button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.dye));
+  $('#undo').disabled=!st.undo.length;$('#size').value=st.size;sizeSay();
+  $('#hint').hidden=!(st.animal==='blank'&&!skin.n)}
+function load(k){
+  skin.sd.fill(-99);st.animal=k;st.undo=[];st.mine=false;
+  const A=ANIMALS[k];
+  if(A){for(const s of A.s)addStroke(skin.sd,s,5);st.eyes=A.eyes.map(e=>[...e]);st.nose=A.nose||null;st.kind=A.kind;st.dye=A.dye;st.size=A.size}
+  else{st.eyes=[];st.nose=null;st.tool='mid';if(st.size<40)st.size=72}
+  skin.kind=st.kind;skin.build();skin.setLam(lamOf(st.size));skin.seed();dirty=overDirty=true;tally();syncUI()}
+
+/* buttons */
+for(const[k,name]of[...Object.entries(ANIMALS).map(([k,a])=>[k,a.name]),['blank','Blank']]){
+  const b=document.createElement('button');b.dataset.k=k;const c=document.createElement('canvas');c.width=200;c.height=110;c.setAttribute('aria-hidden','true');
+  const g=c.getContext('2d');g.scale(.5,.5);
+  const ink=()=>{const col=getComputedStyle(b).color;g.clearRect(0,0,W,H);g.strokeStyle=g.fillStyle=col;
+    if(k==='blank'){g.lineWidth=7;g.setLineDash([22,16]);g.beginPath();g.roundRect(90,30,220,160,20);g.stroke();return}
+    for(const[x1,y1,x2,y2,r1,r2]of ANIMALS[k].s){const n=Math.ceil(Math.hypot(x2-x1,y2-y1)/3)+1;for(let i=0;i<=n;i++){g.beginPath();g.arc(x1+(x2-x1)*i/n,y1+(y2-y1)*i/n,r1+(r2-r1)*i/n,0,7);g.fill()}}};
+  b.append(c,name);b.onclick=()=>load(k);b._ink=ink;$('#animals').append(b)}
+const reink=()=>document.querySelectorAll('#animals button').forEach(b=>b._ink());
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',reink);
+const BR={thin:5.5,mid:13,fat:34};
+$('#tools').innerHTML=[['thin','Thin',6],['mid','Middling',12],['fat','Fat',20]].map(([t,n,d])=>`<button data-t="${t}"><span class="dot" style="width:${d}px;height:${d}px"></span>${n}</button>`).join('')+'<button data-t="rub">Rub out</button><button data-t="eye">Stick on an eye</button><button id="undo">Undo</button>';
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='undo'){const u=st.undo.pop();if(u){skin.sd.set(u.sd);st.eyes=u.eyes;st.nose=u.nose;skin.build();dirty=overDirty=true;tally()}}else st.tool=b.dataset.t;syncUI()});
+$('#kinds').innerHTML='<button data-k="spots">Spotted</button><button data-k="stripes">Striped</button>';
+$('#kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.kind=skin.kind=b.dataset.k;st.mine=true;skin.seed();dirty=true;syncUI()};
+DYES.forEach((d,i)=>{const b=document.createElement('button');b.className='dye';b.title=d.name;b.setAttribute('aria-label',d.name);b.style.background=`radial-gradient(circle at 32% 34%,${d.ink} 0 19%,transparent 20%),radial-gradient(circle at 70% 62%,${d.mid||d.ink} 0 ${d.mid?'10%':'23%'},${d.ink} ${d.mid?'11%':'23%'} 23%,transparent 24%),${d.base}`;
+  b.onclick=()=>{st.dye=i;dirty=true;tally();syncUI()};$('#dyes').append(b)});
+$('#size').oninput=e=>{st.size=+e.target.value;st.mine=true;skin.setLam(lamOf(st.size));dirty=true;sizeSay()};
+$('#again').onclick=()=>{skin.seed();dirty=true;tally()};
+
+/* drawing */
+let pen=null;const pos=e=>{const r=art.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+const rad=()=>st.tool==='rub'?11:BR[st.tool];
+function stroke(a,b){const r=rad();addStroke(skin.sd,[...a,...b,r,r],0,st.tool==='rub');
+  if(st.tool==='rub'){const near=(x,y)=>skin.sd[clamp(y|0,0,H-1)*W+clamp(x|0,0,W-1)]>0;st.eyes=st.eyes.filter(e=>near(e[0],e[1]));if(st.nose&&!near(st.nose[0],st.nose[1]))st.nose=null}
+  grow=dirty=overDirty=true}
+art.addEventListener('pointerdown',e=>{if(e.button)return;const p=pos(e);
+  st.undo.push({sd:skin.sd.slice(),eyes:st.eyes.map(x=>[...x]),nose:st.nose});if(st.undo.length>20)st.undo.shift();
+  st.mine=true;
+  if(st.tool==='eye'){st.eyes.push([...p,6]);overDirty=true;syncUI();return}
+  if(st.animal==='blank'&&!skin.n&&st.tool!=='rub')st.eyes.push([...p,clamp(rad()*.42,4,9)]);
+  pen=p;try{art.setPointerCapture(e.pointerId)}catch(_){}
+  $('#hint').hidden=true;stroke(p,p);$('#undo').disabled=false});
+art.addEventListener('pointermove',e=>{if(!pen)return;for(const ev of(e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e])){const q=pos(ev);stroke(pen,q);pen=q}});
+const up=()=>{if(pen){pen=null;syncUI()}};art.addEventListener('pointerup',up);art.addEventListener('pointercancel',up);
+addEventListener('pointermove',e=>{look=pos(e);overDirty=true},{passive:true});
+
+/* the tail laid flat */
+const tail=new Skin(400,130),TW=()=>[+$('#wl').value,+$('#wr').value];let tailDirty=true;tail.setLam(27);const TP=x=>(1-clamp((x-12)/376,0,1))**2;
+function shape(){const[a,b]=TW();for(let y=0;y<130;y++)for(let x=0;x<400;x++){const w=(b+(a-b)*TP(x))/2;tail.sd[y*400+x]=Math.min(w-Math.abs(y-65),x-11,388-x)}tail.build();tailDirty=true}
+function taperSay(){const c=tail.census(DYES[0].thr),[a,b]=TW();const wAt=x=>b+(a-b)*TP(x);let t;
+  const sp=c.list.filter(o=>o.type==='spot'&&o.x>24&&o.x<376),bd=c.list.filter(o=>o.type==='band');
+  if(!tail.settled)t='Settling\u2026';
+  else if(sp.length&&bd.length>1){const w=Math.min(...sp.map(o=>wAt(o.x)))/tail.lam;t=`${plural(sp.length,'spot')}, ${plural(bd.length,'band')}. The last spot sits where the strip is ${w.toFixed(1)} times as wide as the gap between spots.`}
+  else if(bd.length>sp.length)t=`${plural(bd.length,'band')}. Too thin for spots anywhere.`;
+  else t=`${plural(sp.length,'spot')}. There\u2019s room for them all the way along.`;
+  if($('#tapersay').textContent!==t)$('#tapersay').textContent=t}
+$('#wl').oninput=$('#wr').oninput=shape;
+let tailSeen=false;new IntersectionObserver(es=>{tailSeen=es[0].isIntersecting}).observe($('#taperbox'));
+
+/* the page's own coat */
+function pelt(){const k=new Skin(130,130,true);k.setLam(26);k.seed();let t=0;const go=()=>{k.run(6);t+=6;if(t<190)return setTimeout(go,8);
+  const N=520,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),im=g.createImageData(N,N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=x/4,Y=y/4,x0=X|0,y0=Y|0,a=X-x0,b=Y-y0,x1=(x0+1)%130,y1=(y0+1)%130,u=(k.U[y0*130+x0]*(1-a)+k.U[y0*130+x1]*a)*(1-b)+(k.U[y1*130+x0]*(1-a)+k.U[y1*130+x1]*a)*b;
+    const q=ss(.07,.13,u),m=ss(1.15,1.3,u),o=(y*N+x)*4;im.data[o]=38*(1-m)+130*m;im.data[o+1]=18*(1-m)+62*m;im.data[o+2]=8;im.data[o+3]=255*(q*.62-m*.3)}
+  g.putImageData(im,0,0);$('#pelt').style.backgroundImage=`url(${c.toDataURL()})`;$('#pelt').style.opacity=1};go()}
+
+let tailSet=false,tick=0,wasSet=false;
+function frame(){tick++;
+  if(grow){skin.build();grow=false}
+  if(!skin.settled){const t0=performance.now();let i=0;do skin.run(.8);while(++i<3&&performance.now()-t0<9);dirty=true}
+  if(dirty&&!document.hidden){paint(art,skin,DYES[st.dye],S,2.6);dirty=false}
+  if(tick%12===0&&!skin.settled||skin.settled&&!wasSet)tally();wasSet=skin.settled;
+  if(overDirty){drawOver();overDirty=false}
+  if(tailSeen){if(!tail.settled){tail.run(1.6);tailDirty=true}if(tailDirty&&(tick%2||tail.settled)){paint($('#taper'),tail,DYES[0],S,2.6);tailDirty=false;if(tick%9===0)taperSay()}if(tail.settled!==tailSet){tailSet=tail.settled;taperSay()}}
+  requestAnimationFrame(frame)}
+
+window.__tails={get state(){const c=skin.census(DYES[st.dye].thr);return{animal:st.animal,tool:st.tool,kind:st.kind,dye:st.dye,size:st.size,lam:skin.lam,f:skin.f,cells:skin.n,settled:skin.settled,T:skin.T,rate:skin.rate,eyes:st.eyes.length,undo:st.undo.length,done:{...st.done},spots:c.spot,bands:c.band,squiggles:c.squiggle,light:c.light,share:c.share,list:c.list}},
+  get field(){return{U:[...skin.U],gw:skin.gw,gh:skin.gh,f:skin.f,sd:[...skin.sd]}},get range(){let a=9,b=-9;for(const x of skin.u){a=Math.min(a,x);b=Math.max(b,x)}return[a,b]},get tail(){return{settled:tail.settled,list:tail.census(DYES[0].thr).list}},
+  fast(T){let t=0;while(t<T&&!skin.settled){skin.run(4);t+=4}dirty=true;tally()},kin:KIN};
+reink();drawGoals();load('cat');shape();tail.seed();setTimeout(pelt,600);requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

@@ -6,6 +6,18 @@
 */
 window.BUILDS = [
   {
+    slug: "no-spotty-tails",
+    title: "No Spotty Tails",
+    date: "2027-01-01",
+    kind: "Explorable explainer",
+    blurb: "Draw any animal you like and it grows its own coat. The fat parts come out spotted, the thin parts come out banded, and you can't talk it out of it. Start from a long cat, an octopus or a goat, or from nothing with a free eye. Slide the animal from mouse to elephant and it goes plain, then half and half, then spotted. There are four coats to grow, plus one nobody's ever managed.",
+    font: "'Oi', 'Arial Black', serif", fontWeight: 400,
+    bg: "#a9dcd6", fg: "#26150d", accent: "#b46a24", accent2: "#e8ab4c", panel: "#fff9ee",
+    why: "Spotted animals have stripy tails, and it turns out they don't have a choice. I wanted you to find that out by trying to draw one that didn't.",
+    hook: "Draw an animal. It'll sort out its own coat.",
+    motif: "noSpottyTails"
+  },
+  {
     slug: "nail-goes-here",
     title: "Nail Goes Here",
     date: "2026-12-31",
